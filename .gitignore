@@ -1,0 +1,21 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Imported textures and caches
+.import/
+export_presets.cfg
+
+# Mono / C# (if using Vosk via .NET later)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Local STT models (keep large binaries out of git; document download in README)
+models/*.bin
+models/*.zip
+!models/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db

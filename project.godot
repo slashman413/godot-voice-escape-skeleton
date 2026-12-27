@@ -1,0 +1,22 @@
+; Engine configuration file.
+; Compatible with Godot 4.3+
+
+config_version=5
+
+[application]
+
+config/name="Voice Escape Skeleton"
+config/description="Modular Godot 4 multiplayer + local STT escape-room architecture"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+driver/enable_input=true
+
+[autoload]
+
+EventBus="*res://autoload/EventBus.gd"
+NetworkManager="*res://autoload/NetworkManager.gd"
+GameState="*res://autoload/GameState.gd"

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TabooData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/schemas/TabooData.gd" id="1_taboo"]
+
+[resource]
+script = ExtResource("1_taboo")
+taboo_id = &"curse_no_key"
+forbidden_words = PackedStringArray("鑰匙", "等一下", "key")
+sanity_penalty = 15.0
