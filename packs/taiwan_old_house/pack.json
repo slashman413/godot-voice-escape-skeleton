@@ -1,0 +1,188 @@
+{
+  "id": "taiwan_old_house",
+  "title": "台灣老宅：古厝神明廳",
+  "subtitle": "道具點香＋牆面浮字＋雙人接力唸咒",
+  "lang": "zh-TW",
+  "initial_sanity": 100,
+  "roles": [
+    "seer",
+    "chanter"
+  ],
+  "role_start_views": {
+    "seer": "altar_room",
+    "chanter": "sealed_door_hall"
+  },
+  "views": {
+    "altar_room": {
+      "title": "神明廳（見咒者視角）",
+      "base_image": "images/altar_locked.png",
+      "alt_image": "images/altar_lit.png",
+      "alt_flag": "incense_lit",
+      "hotspots": [
+        {
+          "id": "pickup_matches",
+          "label": "生鏽火柴盒",
+          "type": "pickup",
+          "item_id": "matches",
+          "item_label": "老式火柴",
+          "rect": [
+            0.19,
+            0.62,
+            0.11,
+            0.1
+          ],
+          "visible_if": [
+            {
+              "not_item": "matches"
+            },
+            {
+              "not_flag": "incense_lit"
+            }
+          ]
+        },
+        {
+          "id": "light_incense",
+          "label": "未點燃的香爐",
+          "type": "use_item",
+          "required_item": "matches",
+          "consume_item": true,
+          "missing_item_message": "香爐裡插著三炷線香，需要火柴點燃。",
+          "rect": [
+            0.43,
+            0.47,
+            0.14,
+            0.12
+          ],
+          "visible_if": [
+            {
+              "not_flag": "incense_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "incense_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "線香燃起紅光，右側泛黃符紙浮現了血字！",
+              "color": "#ffd166"
+            }
+          ]
+        },
+        {
+          "id": "inspect_talisman",
+          "label": "浮現血字的符紙",
+          "type": "inspect",
+          "rect": [
+            0.67,
+            0.24,
+            0.14,
+            0.28
+          ],
+          "closeup_image": "images/clue_talisman.png",
+          "when": [
+            {
+              "has_flag": "incense_lit"
+            }
+          ],
+          "locked_message": "符紙一片空白，也許要先點燃神桌上的線香。",
+          "clue_text": "【雙人接力解封咒】\n見咒者先唸：「黑門已閉，以聲喚影」\n唸咒者須於 6 秒內接唸：「影退門開，生者通行」\n※ 切忌說出禁忌詞：鑰匙、等一下"
+        }
+      ]
+    },
+    "sealed_door_hall": {
+      "title": "封門走廊（唸咒者視角）",
+      "base_image": "images/door_locked.png",
+      "alt_image": "images/door_unlocked.png",
+      "alt_flag": "old_house_escaped",
+      "hotspots": [
+        {
+          "id": "inspect_book",
+          "label": "破舊家譜",
+          "type": "inspect",
+          "rect": [
+            0.18,
+            0.56,
+            0.14,
+            0.13
+          ],
+          "closeup_image": "images/clue_talisman.png",
+          "clue_text": "家譜末尾寫著：『唯有神明廳香火重燃，門上封條才會回應雙聲接力咒。』請聯絡隊友先點香！"
+        },
+        {
+          "id": "check_door",
+          "label": "貼滿封條的木門",
+          "type": "inspect",
+          "rect": [
+            0.38,
+            0.26,
+            0.24,
+            0.44
+          ],
+          "clue_text": "門縫裡滲出陰冷的風。等隊友唸完上半句咒語後，立刻在 6 秒內對麥克風唸出『影退門開，生者通行』！"
+        }
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "house_part1",
+      "display_text": "黑門已閉，以聲喚影",
+      "keywords": [
+        "黑門",
+        "喚影"
+      ],
+      "min_match_ratio": 0.5,
+      "when": [
+        {
+          "has_flag": "incense_lit"
+        }
+      ],
+      "relay_window_sec": 6.0,
+      "on_complete": []
+    },
+    {
+      "id": "house_part2",
+      "display_text": "影退門開，生者通行",
+      "keywords": [
+        "影退",
+        "通行"
+      ],
+      "min_match_ratio": 0.5,
+      "required_prev_spell": "house_part1",
+      "require_different_peer": true,
+      "relay_window_sec": 6.0,
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "old_house_escaped",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "win_game",
+          "message": "封條應聲燃盡，古厝大門敞開，兩人順利逃離神明廳！"
+        }
+      ]
+    }
+  ],
+  "taboos": [
+    {
+      "id": "curse_key",
+      "words": [
+        "鑰匙",
+        "等一下"
+      ],
+      "sanity_penalty": 15
+    }
+  ]
+}

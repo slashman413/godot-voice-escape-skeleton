@@ -1,32 +1,23 @@
-# Voice Escape Skeleton (Godot 4)
+# Voice Escape v2 — 2D 寫實照片可匯入場景包引擎（Godot 4.3+）
 
-A clean, modular, data-driven Godot 4.3+ starter architecture for a **co-op realistic photo escape-room horror game** with **local Speech-to-Text (STT)** chanting and taboo-word mechanics.
+完整模組化的 **2D 寫實照片恐怖密室逃脫引擎**，內建 **WebSocket 即時多人同步**、**瀏覽器 Web Speech API 語音辨識**、**雙層客製化互動系統**，以及三個玩法截然不同的可玩範例場景包。
 
-## Architecture Principles
+## 核心架構（接手維護 3 分鐘看懂）
 
-1. **Data-Driven Content (`data/`)**: Rooms (`RoomData`), spells (`SpellData`), and taboo curses (`TabooData`) are `.tres` Resources. Adding new chapters never touches core networking or voice code.
-2. **Host-Authoritative State (`autoload/GameState.gd`)**: Clients only send lightweight intents (`send_voice_spell_intent`, `send_taboo_intent`). Only the Host evaluates rituals and broadcasts state flags.
-3. **Local STT & Swappable Backends (`core/voice/`)**: Each client runs speech recognition locally and only transmits matched event IDs over RPC. Subclass `STTProvider` to plug in **Vosk** (streaming) or **whisper.cpp** (GDExtension) without touching gameplay scripts.
-4. **Decoupled Signal Bus (`autoload/EventBus.gd`)**: UI, rooms, voice, and networking communicate exclusively through signals.
+- `core/pack/PackLoader.gd`：支援從 `res://packs/` 或外部 `.zip` 檔案動態載入 `pack.json` 與圖片。
+- `core/interaction/RuleEngine.gd` + `InteractionRegistry.gd`：
+  - **第一層（免寫程式）**：在 `pack.json` 自由組合 `inspect`、`pickup`、`use_item`、`keypad`、`toggle`、`view_switch`、`silence_trigger` 與 `when` / `effects` 規則。
+  - **第二層（插件擴充）**：繼承 `BaseInteraction.gd` 並向 `InteractionRegistry.register_custom()` 註冊即可新增專屬小遊戲。
+- `core/room/RoomView.gd` + `shaders/flashlight_vignette.gdshader`：2D 實景底圖切換、跟隨滑鼠的手電筒光圈、隨理智值加劇的閃爍與暗角、百分比座標熱點。
+- `autoload/NetworkManager.gd` + `autoload/GameState.gd`：房主權威狀態同步，支援本機 Node.js 或 Cloudflare Workers 中繼。
 
-## Quick Local Dual-Window Test (Godot 4.3+)
+## 內建三個玩法完全不同的範例場景包
 
-1. Open `project.godot` in Godot 4.3+.
-2. Go to **Debug → Customize Run Instances** and enable **2 instances**.
-3. Press **F5**:
-   - In Window 1, click **Host (127.0.0.1:7777)**.
-   - In Window 2, click **Join Localhost**.
-   - Click **Cast Part 1** in Window 1, then within 6 seconds click **Cast Part 2** in Window 2 → both windows unlock the door (`Door State: UNLOCKED`).
-   - Click **Say Taboo** in either window → both windows sync the sanity penalty.
+1. **`packs/taiwan_old_house/`（台灣老宅：古厝神明廳）**：撿火柴 → 點香 → 牆面浮字 → 雙人 6 秒接力唸咒＋禁忌詞。
+2. **`packs/abandoned_hospital/`（廢棄療養院：B2 藥局）**：病歷找密碼 → 藥櫃密碼鎖（`4072`）→ 保持絕對安靜 5 秒躲巡房 → 對講機報暗號。
+3. **`packs/occult_manor/`（歐美古宅：雙子燭台密室）**：雙邊切換南北燭台開關 → 開啟暗門切換地下密室視角 → 唸出驅魔詞。
 
-## Push to Your GitHub Repo
+## 快速替換為真實照片 & 製作自己的場景包
 
-```bash
-cd godot-voice-escape-skeleton
-git init -b main
-git add .
-git commit -m "chore: bootstrap modular Godot 4 multiplayer + local STT skeleton"
-
-# Using GitHub CLI (create private repo and push in one step):
-gh repo create godot-voice-escape-skeleton --private --source=. --remote=origin --push
-```
+- 直接把 `packs/<場景包>/images/` 裡的 PNG 換成你從 Unsplash / Pexels 找的真實照片即可（支援 `.png` / `.jpg` / `.webp`）。
+- 專案內也附了一份 `sample_external_pack/taiwan_old_house.zip`，啟動遊戲後可直接點左上角 **「匯入外部 .zip 場景包」** 測試外部匯入。

@@ -1,0 +1,198 @@
+{
+  "id": "abandoned_hospital",
+  "title": "廢棄療養院：B2 藥局",
+  "subtitle": "病歷密碼鎖＋保持安靜躲巡房＋對講機報暗號",
+  "lang": "zh-TW",
+  "initial_sanity": 100,
+  "roles": [
+    "seer",
+    "chanter"
+  ],
+  "role_start_views": {
+    "seer": "records_office",
+    "chanter": "pharmacy_ward"
+  },
+  "views": {
+    "records_office": {
+      "title": "病歷檔案室（見咒者視角）",
+      "base_image": "images/records_room.png",
+      "hotspots": [
+        {
+          "id": "read_chart",
+          "label": "沾血病歷表",
+          "type": "inspect",
+          "rect": [
+            0.22,
+            0.55,
+            0.17,
+            0.14
+          ],
+          "closeup_image": "images/clue_chart.png",
+          "clue_text": "【B2 藥櫃密碼：4072】\n緊急撤離無線電暗號：『七號病房申請轉移』\n※ 切勿在麥克風中提到禁忌詞：醫生、救命"
+        },
+        {
+          "id": "wall_intercom",
+          "label": "緊急對講機",
+          "type": "inspect",
+          "rect": [
+            0.65,
+            0.34,
+            0.14,
+            0.18
+          ],
+          "clue_text": "對講機紅燈閃爍：請先讓隊友打開藥櫃並撐過巡房，再對麥克風唸出『七號病房申請轉移』解除電子門鎖。"
+        }
+      ]
+    },
+    "pharmacy_ward": {
+      "title": "B2 封鎖藥局（唸咒者視角）",
+      "base_image": "images/pharmacy_locked.png",
+      "alt_image": "images/pharmacy_unlocked.png",
+      "alt_flag": "hospital_escaped",
+      "hotspots": [
+        {
+          "id": "med_keypad",
+          "label": "藥櫃電子鎖",
+          "type": "keypad",
+          "code": "4072",
+          "hint": "請向檔案室的隊友詢問 4 位數病歷密碼",
+          "rect": [
+            0.34,
+            0.38,
+            0.19,
+            0.22
+          ],
+          "visible_if": [
+            {
+              "not_flag": "cabinet_opened"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "cabinet_opened",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "藥櫃打開了！但警報響起——快點擊『躲避巡房』保持安靜！",
+              "color": "#ffd166"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -10
+            },
+            {
+              "action": "trigger_scare",
+              "intensity": 0.6
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤！警鈴驚動了走廊裡的東西（理智 -10）",
+              "color": "#ff4d6d"
+            }
+          ]
+        },
+        {
+          "id": "patrol_silence",
+          "label": "⚠ 躲避走廊巡房（保持安靜 5 秒）",
+          "type": "silence_trigger",
+          "duration_sec": 5.0,
+          "max_db": -26.0,
+          "rect": [
+            0.6,
+            0.34,
+            0.24,
+            0.2
+          ],
+          "visible_if": [
+            {
+              "has_flag": "cabinet_opened"
+            },
+            {
+              "not_flag": "patrol_survived"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "patrol_survived",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "巡房腳步遠去了！現在快對麥克風報出撤離暗號！",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -20
+            },
+            {
+              "action": "trigger_scare",
+              "intensity": 0.95
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽到你的聲音了！（理智 -20）再躲一次！",
+              "color": "#ff4d6d"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "radio_evac",
+      "display_text": "七號病房申請轉移",
+      "keywords": [
+        "七號",
+        "轉移"
+      ],
+      "min_match_ratio": 0.5,
+      "when": [
+        {
+          "has_flag": "patrol_survived"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "hospital_escaped",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "win_game",
+          "message": "電磁門鎖發出清脆解鎖聲，你們衝出了廢棄療養院 B2！"
+        }
+      ]
+    }
+  ],
+  "taboos": [
+    {
+      "id": "curse_doctor",
+      "words": [
+        "醫生",
+        "救命"
+      ],
+      "sanity_penalty": 15
+    }
+  ]
+}

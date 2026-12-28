@@ -1,41 +1,47 @@
 class_name RitualSync
 extends Node
-## Host-side evaluator for solo spells and 2-player relay rituals.
+## Host-side evaluator for solo voice chants and 2-player timed relay rituals.
 
-var _spells_by_id: Dictionary = {} # StringName -> SpellData
-var _last_cast_time_ms: Dictionary = {} # StringName -> int
-var _last_cast_peer: Dictionary = {} # StringName -> int
+var _spells_by_id: Dictionary = {}
+var _last_cast_time_ms: Dictionary = {}
+var _last_cast_peer: Dictionary = {}
 
 
-func load_spells(spells: Array[SpellData]) -> void:
+func load_spells_from_pack(spells: Array) -> void:
 	_spells_by_id.clear()
-	for spell in spells:
-		if spell != null and spell.spell_id != &"":
-			_spells_by_id[spell.spell_id] = spell
+	_last_cast_time_ms.clear()
+	_last_cast_peer.clear()
+	for spell_var in spells:
+		if typeof(spell_var) == TYPE_DICTIONARY:
+			var sid := str(spell_var.get("id", ""))
+			if not sid.is_empty():
+				_spells_by_id[sid] = spell_var
 
 
-func evaluate_spell(actor_peer_id: int, spell_id: StringName, _confidence: float) -> Dictionary:
+func evaluate_spell(actor_peer_id: int, spell_id: String, _confidence: float) -> Dictionary:
 	if not _spells_by_id.has(spell_id):
-		return {"status": "unknown_spell", "unlocked_flag": &""}
+		return {"status": "unknown_spell", "on_complete": []}
 
-	var spell: SpellData = _spells_by_id[spell_id]
+	var spell: Dictionary = _spells_by_id[spell_id]
 	var now_ms := Time.get_ticks_msec()
+	var prev_spell := str(spell.get("required_prev_spell", ""))
 
-	if spell.required_prev_spell != &"":
-		if not _last_cast_time_ms.has(spell.required_prev_spell):
-			return {"status": "missing_prerequisite", "unlocked_flag": &""}
+	if not prev_spell.is_empty():
+		if not _last_cast_time_ms.has(prev_spell):
+			return {"status": "missing_prerequisite", "on_complete": []}
 
-		var elapsed_sec := float(now_ms - int(_last_cast_time_ms[spell.required_prev_spell])) / 1000.0
-		if elapsed_sec > spell.relay_window_sec:
-			return {"status": "relay_window_expired", "unlocked_flag": &""}
+		var elapsed_sec := float(now_ms - int(_last_cast_time_ms[prev_spell])) / 1000.0
+		if elapsed_sec > float(spell.get("relay_window_sec", 6.0)):
+			return {"status": "relay_window_expired", "on_complete": []}
 
-		var prev_peer := int(_last_cast_peer.get(spell.required_prev_spell, -1))
-		if spell.require_different_peer and multiplayer.multiplayer_peer != null:
-			if multiplayer.get_peers().size() > 0 and prev_peer == actor_peer_id:
-				return {"status": "requires_partner_peer", "unlocked_flag": &""}
+		var prev_peer := int(_last_cast_peer.get(prev_spell, -1))
+		if bool(spell.get("require_different_peer", true)) and NetworkManager.get_peer_count() > 1:
+			if prev_peer == actor_peer_id:
+				return {"status": "requires_partner_peer", "on_complete": []}
 
 	_last_cast_time_ms[spell_id] = now_ms
 	_last_cast_peer[spell_id] = actor_peer_id
 
-	var status := "ritual_completed" if spell.unlocks_flag != &"" else "step_primed"
-	return {"status": status, "unlocked_flag": spell.unlocks_flag}
+	var on_complete: Array = spell.get("on_complete", [])
+	var status := "ritual_completed" if not on_complete.is_empty() else "step_primed"
+	return {"status": status, "on_complete": on_complete}

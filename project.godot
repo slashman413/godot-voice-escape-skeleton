@@ -1,14 +1,14 @@
 ; Engine configuration file.
-; Compatible with Godot 4.3+
+; Compatible with Godot 4.3+ (Desktop + HTML5 Web / GitHub Pages)
 
 config_version=5
 
 [application]
 
-config/name="Voice Escape Skeleton"
-config/description="Modular Godot 4 multiplayer + local STT escape-room architecture"
+config/name="Voice Escape v2 - Scenario Pack Engine"
+config/description="Modular Godot 4 2D Photo Scenario-Pack Horror Escape Engine with WebSocket Sync & Web Speech API"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [audio]
 
@@ -18,5 +18,16 @@ driver/enable_input=true
 [autoload]
 
 EventBus="*res://autoload/EventBus.gd"
+AudioManager="*res://autoload/AudioManager.gd"
 NetworkManager="*res://autoload/NetworkManager.gd"
 GameState="*res://autoload/GameState.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=760
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
