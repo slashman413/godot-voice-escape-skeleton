@@ -1,5 +1,6 @@
 class_name KeypadModal
-extends PanelContainer
+extends Control
+## Full-rect dim + CenterContainer wrapper (fix: panel used to center on (0,0)).
 
 var _config: Dictionary = {}
 var _title_label: Label
@@ -9,14 +10,7 @@ var _input_edit: LineEdit
 
 func _ready() -> void:
 	visible = false
-	custom_minimum_size = Vector2(400, 220)
-	set_anchors_preset(Control.PRESET_CENTER)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	grow_vertical = Control.GROW_DIRECTION_BOTH
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	add_child(vbox)
+	var vbox := _build_centered_panel(Vector2(400, 220))
 
 	_title_label = Label.new()
 	_title_label.add_theme_font_size_override("font_size", 20)
@@ -47,6 +41,36 @@ func _ready() -> void:
 	row.add_child(cancel_btn)
 
 	EventBus.keypad_requested.connect(_on_keypad_requested)
+
+
+func _full_rect(c: Control) -> void:
+	c.anchor_left = 0.0
+	c.anchor_top = 0.0
+	c.anchor_right = 1.0
+	c.anchor_bottom = 1.0
+	c.offset_left = 0.0
+	c.offset_top = 0.0
+	c.offset_right = 0.0
+	c.offset_bottom = 0.0
+
+
+func _build_centered_panel(min_size: Vector2) -> VBoxContainer:
+	_full_rect(self)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.62)
+	_full_rect(dim)
+	add_child(dim)
+	var center := CenterContainer.new()
+	_full_rect(center)
+	add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = min_size
+	center.add_child(panel)
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+	return vbox
 
 
 func _on_keypad_requested(_hotspot_id: String, config: Dictionary) -> void:

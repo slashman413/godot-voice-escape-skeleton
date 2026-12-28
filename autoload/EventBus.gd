@@ -13,6 +13,10 @@ signal role_changed(role_id: String)
 signal inspect_requested(title: String, clue_text: String, closeup_texture: Texture2D)
 signal keypad_requested(hotspot_id: String, config: Dictionary)
 signal silence_challenge_started(duration_sec: float, max_db: float, on_success: Array, on_fail: Array)
+signal silence_challenge_ended(success: bool)
+signal mic_unavailable(reason: String)
+signal voice_engine_stopped(reason: String)
+signal item_selection_cleared
 signal toast_requested(message: String, accent_color: Color)
 signal scare_triggered(intensity: float)
 

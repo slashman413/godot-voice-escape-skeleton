@@ -5,6 +5,8 @@ extends Control
 ## - Pack switcher, ZIP importer, WebSocket room connect, and MockSTT live inside a sleek Menu Drawer.
 
 const CJK_FONT: FontFile = preload("res://assets/fonts/DroidSansFallbackFull.ttf")
+# DroidSansFallbackFull has no Latin/digit glyphs; Liberation Sans covers them.
+const LATIN_FONT: FontFile = preload("res://assets/fonts/LiberationSans-Regular.ttf")
 const RoomViewScript = preload("res://core/room/RoomView.gd")
 const InspectModalScript = preload("res://ui/InspectModal.gd")
 const KeypadModalScript = preload("res://ui/KeypadModal.gd")
@@ -41,8 +43,14 @@ var _quick_spell_box: HBoxContainer
 var _log_box: RichTextLabel
 var _zip_dialog: FileDialog
 
-var _outcome_panel: PanelContainer
+var _outcome_panel: Control
 var _outcome_label: Label
+var _toast_timer: Timer
+var _sanity_value_label: Label
+var _debug_check: CheckBox
+var _last_pack_data: Dictionary = {}
+var _last_builtin_index: int = -1
+var _tutorial_shown: bool = false
 
 
 func _ready() -> void:
@@ -57,11 +65,16 @@ func _ready() -> void:
 
 	if not _builtin_packs.is_empty():
 		_load_builtin_by_index(0)
+	if not _tutorial_shown:
+		_tutorial_shown = true
+		_show_toast("目標：找線索、選道具操作物件，唸出咒語逃出去（別說禁忌詞）。右上「視角」鈕可切換房間／角色視角；點下方道具欄選中道具後再點物件使用。", Color.html("#f4d58d"), 9.0)
 
 
 func _create_horror_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font = CJK_FONT
+	var ui_font := CJK_FONT.duplicate() as FontFile
+	ui_font.fallbacks = [LATIN_FONT]
+	t.default_font = ui_font
 	t.default_font_size = 16
 
 	var panel_sb := StyleBoxFlat.new()
@@ -123,16 +136,24 @@ func _setup_voice_pipeline() -> void:
 	add_child(_spell_matcher)
 
 	_web_stt.transcript_ready.connect(func(t: String, f: bool) -> void: _spell_matcher.process_transcript(t, f))
-	_mock_stt.transcript_ready.connect(func(t: String, f: bool) -> void: _spell_matcher.process_transcript(t, f))
+	_mock_stt.transcript_ready.connect(func(t: String, f: bool) -> void: _spell_matcher.process_transcript(t, f, "manual"))
 
 
 func _connect_events() -> void:
 	EventBus.connection_status_changed.connect(func(t: String) -> void: _conn_status_label.text = t)
 	EventBus.voice_engine_status_changed.connect(func(t: String) -> void: _voice_status_lbl.text = t)
+	EventBus.voice_engine_stopped.connect(func(_r: String) -> void: _reset_voice_button())
+	EventBus.item_selection_cleared.connect(func() -> void:
+		_room_view.selected_item = ""
+		_selected_item_label.text = "手持：無"
+	)
 	EventBus.pack_loaded.connect(_on_pack_loaded)
 	EventBus.room_view_changed.connect(func(_v: String) -> void: _update_room_header())
 	EventBus.role_changed.connect(_on_role_changed)
-	EventBus.sanity_changed.connect(func(v: float) -> void: _sanity_bar.value = v)
+	EventBus.sanity_changed.connect(func(v: float) -> void:
+		_sanity_bar.value = v
+		_sanity_value_label.text = "%d / 100" % int(round(v))
+	)
 	EventBus.inventory_changed.connect(_rebuild_inventory)
 	EventBus.toast_requested.connect(_show_toast)
 	EventBus.game_outcome_reached.connect(_show_outcome)
@@ -148,8 +169,19 @@ func _load_builtin_by_index(idx: int) -> void:
 		return
 	var pack := PackLoader.load_builtin_pack(str(_builtin_packs[idx]["id"]))
 	if not pack.is_empty():
+		_last_pack_data = pack
+		_last_builtin_index = idx
 		_outcome_panel.visible = false
 		GameState.apply_loaded_pack(pack, true)
+
+
+func _replay_current_pack() -> void:
+	_outcome_panel.visible = false
+	if _last_builtin_index >= 0:
+		_load_builtin_by_index(_last_builtin_index)
+	elif not _last_pack_data.is_empty():
+		# External zip pack: reload the same pack, not a builtin one.
+		GameState.apply_loaded_pack(_last_pack_data, false)
 
 
 func _on_zip_selected(zip_path: String) -> void:
@@ -157,6 +189,8 @@ func _on_zip_selected(zip_path: String) -> void:
 	if pack.is_empty():
 		_show_toast("匯入失敗：請確認 ZIP 內含有效的 pack.json", Color.html("#ff4d6d"))
 		return
+	_last_pack_data = pack
+	_last_builtin_index = -1
 	_outcome_panel.visible = false
 	_menu_drawer.visible = false
 	GameState.apply_loaded_pack(pack, false)
@@ -167,6 +201,12 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 	_spell_matcher.configure_from_pack(pack)
 	_room_view.selected_item = ""
 	_selected_item_label.text = "手持：無"
+	_rebuild_inventory(GameState.inventory)
+	# Clear any toast left over from the previous pack.
+	if _toast_timer != null:
+		_toast_timer.stop()
+	_toast_panel.visible = false
+	_show_toast("已載入場景包：%s" % str(pack.get("title", "")), Color.html("#80ed99"), 2.5)
 	_update_room_header()
 
 	var taboo_words: PackedStringArray = PackedStringArray()
@@ -177,6 +217,7 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 
 	for c in _quick_spell_box.get_children():
 		c.queue_free()
+	_quick_spell_box.visible = _debug_check != null and _debug_check.button_pressed
 	for sp_var in pack.get("spells", []):
 		var sp: Dictionary = sp_var
 		var btn := Button.new()
@@ -202,7 +243,8 @@ func _on_role_changed(role_id: String) -> void:
 
 func _rebuild_inventory(items: Array) -> void:
 	for c in _inventory_box.get_children():
-		c.queue_free()
+		_inventory_box.remove_child(c)
+		c.free()
 	if items.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "尚未拾取道具"
@@ -213,6 +255,8 @@ func _rebuild_inventory(items: Array) -> void:
 		var item_id := str(item_var)
 		var btn := Button.new()
 		btn.text = "✦ %s" % item_id
+		if item_id == _room_view.selected_item:
+			btn.modulate = Color(1.0, 0.85, 0.45)
 		btn.pressed.connect(func() -> void:
 			_room_view.selected_item = item_id
 			_selected_item_label.text = "手持：%s" % item_id
@@ -221,10 +265,14 @@ func _rebuild_inventory(items: Array) -> void:
 		_inventory_box.add_child(btn)
 
 
-func _show_toast(msg: String, color: Color) -> void:
+func _show_toast(msg: String, color: Color, duration_sec: float = 4.5) -> void:
 	_toast_label.text = msg
 	_toast_label.modulate = color
 	_toast_panel.visible = not msg.is_empty()
+	if _toast_timer != null:
+		_toast_timer.stop()
+		if not msg.is_empty():
+			_toast_timer.start(duration_sec)
 
 
 func _show_outcome(outcome_type: String, msg: String) -> void:
@@ -232,17 +280,25 @@ func _show_outcome(outcome_type: String, msg: String) -> void:
 	_outcome_panel.visible = true
 
 
+func _reset_voice_button() -> void:
+	_voice_active = false
+	_voice_btn.text = "開啟語音唸咒"
+	_voice_btn.modulate = Color(1, 1, 1)
+
+
 func _on_toggle_voice() -> void:
 	if not _voice_active:
+		var started := _web_stt.start_listening(str(GameState.active_pack.get("lang", "zh-TW")))
+		if not started:
+			_reset_voice_button()
+			return
 		_voice_active = true
 		_voice_btn.text = "● 停止語音監聽"
 		_voice_btn.modulate = Color(1.0, 0.55, 0.55)
-		_web_stt.start_listening(str(GameState.active_pack.get("lang", "zh-TW")))
 	else:
-		_voice_active = false
-		_voice_btn.text = "開啟語音唸咒"
-		_voice_btn.modulate = Color(1, 1, 1)
+		_reset_voice_button()
 		_web_stt.stop_listening()
+		_voice_status_lbl.text = "語音狀態：已停止"
 
 
 func _build_immersive_ui() -> void:
@@ -289,12 +345,23 @@ func _build_immersive_ui() -> void:
 	_sanity_bar.min_value = 0.0
 	_sanity_bar.max_value = 100.0
 	_sanity_bar.value = 100.0
+	_sanity_bar.show_percentage = false
 	_sanity_bar.custom_minimum_size = Vector2(130, 18)
 	stat_row.add_child(_sanity_bar)
+
+	_sanity_value_label = Label.new()
+	_sanity_value_label.text = "100 / 100"
+	stat_row.add_child(_sanity_value_label)
 
 	_taboo_pill = Label.new()
 	_taboo_pill.modulate = Color.html("#ff758f")
 	stat_row.add_child(_taboo_pill)
+
+	_voice_status_lbl = Label.new()
+	_voice_status_lbl.text = "語音狀態：待命（Chrome/Edge 點右上「開啟語音唸咒」）"
+	_voice_status_lbl.add_theme_font_size_override("font_size", 13)
+	_voice_status_lbl.modulate = Color(0.82, 0.80, 0.74, 0.9)
+	left_v.add_child(_voice_status_lbl)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -311,16 +378,19 @@ func _build_immersive_ui() -> void:
 	_role_btn.pressed.connect(func() -> void:
 		GameState.set_local_role("chanter" if GameState.local_role == "seer" else "seer")
 	)
+	_role_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right_h.add_child(_role_btn)
 
 	_voice_btn = Button.new()
 	_voice_btn.text = "開啟語音唸咒"
 	_voice_btn.pressed.connect(_on_toggle_voice)
+	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right_h.add_child(_voice_btn)
 
 	var menu_btn := Button.new()
 	menu_btn.text = "選單 / 連線 / 換場景"
 	menu_btn.pressed.connect(func() -> void: _menu_drawer.visible = not _menu_drawer.visible)
+	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right_h.add_child(menu_btn)
 
 	# 3. Floating Bottom HUD: Toast banner + Sleek Inventory Dock
@@ -344,7 +414,13 @@ func _build_immersive_ui() -> void:
 	bot_v.add_child(_toast_panel)
 	_toast_label = Label.new()
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast_label.custom_minimum_size = Vector2(760, 0)
 	_toast_panel.add_child(_toast_label)
+	_toast_timer = Timer.new()
+	_toast_timer.one_shot = true
+	_toast_timer.timeout.connect(func() -> void: _toast_panel.visible = false)
+	add_child(_toast_timer)
 
 	var inv_panel := PanelContainer.new()
 	inv_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -367,22 +443,30 @@ func _build_immersive_ui() -> void:
 	add_child(KeypadModalScript.new())
 	add_child(SilenceOverlayScript.new())
 
-	_outcome_panel = PanelContainer.new()
+	_outcome_panel = Control.new()
 	_outcome_panel.visible = false
-	_outcome_panel.custom_minimum_size = Vector2(460, 220)
-	_outcome_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_outcome_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_outcome_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_outcome_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_outcome_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var outcome_dim := ColorRect.new()
+	outcome_dim.color = Color(0, 0, 0, 0.66)
+	outcome_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_outcome_panel.add_child(outcome_dim)
+	var outcome_center := CenterContainer.new()
+	outcome_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_outcome_panel.add_child(outcome_center)
+	var outcome_card := PanelContainer.new()
+	outcome_card.custom_minimum_size = Vector2(460, 220)
+	outcome_center.add_child(outcome_card)
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 14)
-	_outcome_panel.add_child(ov)
+	outcome_card.add_child(ov)
 	_outcome_label = Label.new()
 	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_outcome_label.add_theme_font_size_override("font_size", 20)
 	ov.add_child(_outcome_label)
 	var replay_btn := Button.new()
 	replay_btn.text = "重新遊玩本場景包"
-	replay_btn.pressed.connect(func() -> void: _load_builtin_by_index(_pack_option.selected))
+	replay_btn.pressed.connect(_replay_current_pack)
 	ov.add_child(replay_btn)
 	add_child(_outcome_panel)
 
@@ -430,7 +514,7 @@ func _build_immersive_ui() -> void:
 	imp_btn.text = "匯入外部 .zip"
 	imp_btn.pressed.connect(func() -> void:
 		if OS.has_feature("web"):
-			_show_toast("Web 版請將自訂場景包放進 packs/ 目錄", Color.html("#ffd166"))
+			_show_toast("網頁版無法匯入外部 zip（itch.io 版含三個內建場景包）；自訂場景包請用桌面版匯入", Color.html("#ffd166"))
 		else:
 			_zip_dialog.popup_centered(Vector2i(720, 460))
 	)
@@ -441,8 +525,9 @@ func _build_immersive_ui() -> void:
 	n_row.add_theme_constant_override("separation", 8)
 	dv.add_child(n_row)
 	_relay_input = LineEdit.new()
-	_relay_input.text = "ws://127.0.0.1:8787"
-	_relay_input.placeholder_text = "wss://你的中繼伺服器網址"
+	# Web build must not default to localhost (mixed content / unreachable).
+	_relay_input.text = "" if OS.has_feature("web") else "ws://127.0.0.1:8787"
+	_relay_input.placeholder_text = "wss://你的中繼伺服器網址（多人需自架 relay）"
 	_relay_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	n_row.add_child(_relay_input)
 	_room_input = LineEdit.new()
@@ -451,16 +536,19 @@ func _build_immersive_ui() -> void:
 	n_row.add_child(_room_input)
 	var c_btn := Button.new()
 	c_btn.text = "連線加入"
-	c_btn.pressed.connect(func() -> void: NetworkManager.connect_room(_relay_input.text, _room_input.text))
+	c_btn.pressed.connect(func() -> void:
+		var url := _relay_input.text.strip_edges()
+		if OS.has_feature("web") and url.begins_with("ws://"):
+			_conn_status_label.text = "網頁版不能連 ws://（mixed content），請填自架 relay 的 wss:// 網址"
+			return
+		NetworkManager.connect_room(url, _room_input.text)
+	)
 	n_row.add_child(c_btn)
 
 	_conn_status_label = Label.new()
-	_conn_status_label.text = "單機預覽模式"
+	_conn_status_label.text = "單機模式（多人連線需自架 relay 伺服器並填入 wss:// 網址，網頁版無法連本機 ws://127.0.0.1）"
+	_conn_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(_conn_status_label)
-
-	_voice_status_lbl = Label.new()
-	_voice_status_lbl.text = "語音狀態：待命（網頁版 Chrome/Edge 可直接點擊右上「開啟語音唸咒」）"
-	dv.add_child(_voice_status_lbl)
 
 	# Mock voice simulation row
 	var m_row := HBoxContainer.new()
@@ -485,7 +573,14 @@ func _build_immersive_ui() -> void:
 	)
 	m_row.add_child(m_btn)
 
+	_debug_check = CheckBox.new()
+	_debug_check.text = "開發者除錯（顯示咒語全文模擬鈕）"
+	_debug_check.button_pressed = false
+	_debug_check.toggled.connect(func(on: bool) -> void: _quick_spell_box.visible = on)
+	dv.add_child(_debug_check)
+
 	_quick_spell_box = HBoxContainer.new()
+	_quick_spell_box.visible = false
 	_quick_spell_box.add_theme_constant_override("separation", 6)
 	dv.add_child(_quick_spell_box)
 

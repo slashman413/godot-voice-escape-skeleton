@@ -29,7 +29,12 @@ func evaluate_spell(actor_peer_id: int, spell_id: String, _confidence: float) ->
 		if not _last_cast_time_ms.has(prev_spell):
 			return {"status": "missing_prerequisite", "on_complete": []}
 		var elapsed_sec := float(now_ms - int(_last_cast_time_ms[prev_spell])) / 1000.0
-		if elapsed_sec > float(spell.get("relay_window_sec", 6.0)):
+		var window_sec := float(spell.get("relay_window_sec", 6.0))
+		if NetworkManager.get_peer_count() <= 1:
+			# Solo: the same player must switch view / re-open input and
+			# chant the second half themselves; 6s was not enough.
+			window_sec = maxf(window_sec, 30.0)
+		if elapsed_sec > window_sec:
 			return {"status": "relay_window_expired", "on_complete": []}
 		var prev_peer := int(_last_cast_peer.get(prev_spell, -1))
 		if bool(spell.get("require_different_peer", true)) and NetworkManager.get_peer_count() > 1:

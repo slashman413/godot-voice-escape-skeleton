@@ -17,6 +17,7 @@ func load_pack_audio(audio_map: Dictionary) -> void:
 
 func play_sfx(name_or_path: String) -> void:
 	if _pack_audio.has(name_or_path):
+		_sfx_player.volume_db = 0.0
 		_sfx_player.stream = _pack_audio[name_or_path]
 		_sfx_player.play()
 		return

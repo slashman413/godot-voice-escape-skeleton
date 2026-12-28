@@ -43,16 +43,21 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 
 		"use_item":
 			var required_item := str(hotspot.get("required_item", ""))
-			if selected_item != required_item and not GameState.has_item(required_item):
+			if not GameState.has_item(required_item):
 				AudioManager.play_sfx("click")
 				EventBus.toast_requested.emit(str(hotspot.get("missing_item_message", "需要特定道具才能使用這裡。")), Color.html("#f4a261"))
 				return
-			if not selected_item.is_empty() and selected_item != required_item:
-				EventBus.toast_requested.emit("這件道具在這裡沒有作用。", Color.html("#f4a261"))
+			if selected_item.is_empty():
+				AudioManager.play_sfx("click")
+				EventBus.toast_requested.emit("先點下方道具欄，選中要用的道具再操作這裡。", Color.html("#e9c46a"))
+				return
+			if selected_item != required_item:
+				EventBus.toast_requested.emit("這件道具在這裡沒有作用，換一件試試。", Color.html("#f4a261"))
 				return
 			var effects: Array = hotspot.get("effects", []).duplicate(true)
 			if bool(hotspot.get("consume_item", true)):
 				effects.push_front({"action": "consume_item", "item": required_item})
+				EventBus.item_selection_cleared.emit()
 			_dispatch_effects_if_any(effects)
 
 		"toggle":

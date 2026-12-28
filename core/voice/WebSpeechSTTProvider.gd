@@ -12,15 +12,15 @@ func is_supported() -> bool:
 	return bool(JavaScriptBridge.eval("Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)"))
 
 
-func start_listening(lang: String = "zh-TW") -> void:
+func start_listening(lang: String = "zh-TW") -> bool:
 	if not OS.has_feature("web"):
-		EventBus.voice_engine_status_changed.emit("桌面模式：請開右上選單使用模擬語音")
-		return
+		EventBus.voice_engine_status_changed.emit("語音狀態：桌面版不支援即時辨識，請開選單用模擬語音打字")
+		return false
 	if not is_supported():
-		EventBus.voice_engine_status_changed.emit("此瀏覽器不支援 Web Speech API")
-		return
+		EventBus.voice_engine_status_changed.emit("語音狀態：此瀏覽器不支援 Web Speech API，請用 Chrome/Edge 或模擬語音打字")
+		return false
 	if _is_listening:
-		return
+		return true
 
 	_is_listening = true
 	_js_on_result = JavaScriptBridge.create_callback(_on_js_result)
@@ -47,7 +47,11 @@ func start_listening(lang: String = "zh-TW") -> void:
 				if (window._godotSttOnResult) window._godotSttOnResult(text, Boolean(res.isFinal));
 			}
 		};
-		rec.onerror = (event) => { if (window._godotSttOnStatus) window._godotSttOnStatus('語音錯誤: ' + event.error); };
+		rec.onerror = (event) => {
+			const fatal = ['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error);
+			if (fatal) window._godotSpeechActive = false;
+			if (window._godotSttOnStatus) window._godotSttOnStatus((fatal ? 'FATAL:' : '語音錯誤: ') + event.error);
+		};
 		rec.onend = () => {
 			if (window._godotSpeechActive) { try { rec.start(); } catch (e) {} }
 			else if (window._godotSttOnStatus) { window._godotSttOnStatus('語音已停止'); }
@@ -58,6 +62,7 @@ func start_listening(lang: String = "zh-TW") -> void:
 	""" % [lang, lang]
 
 	JavaScriptBridge.eval(js_code)
+	return true
 
 
 func stop_listening() -> void:
@@ -77,5 +82,13 @@ func _on_js_result(args: Array) -> void:
 
 
 func _on_js_status(args: Array) -> void:
-	if args.size() >= 1:
-		EventBus.voice_engine_status_changed.emit(str(args[0]))
+	if args.size() < 1:
+		return
+	var msg := str(args[0])
+	if msg.begins_with("FATAL:"):
+		_is_listening = false
+		var reason := msg.trim_prefix("FATAL:")
+		EventBus.voice_engine_status_changed.emit("語音狀態：麥克風權限被拒或無裝置（%s），已停止監聽" % reason)
+		EventBus.voice_engine_stopped.emit(reason)
+	else:
+		EventBus.voice_engine_status_changed.emit(msg)

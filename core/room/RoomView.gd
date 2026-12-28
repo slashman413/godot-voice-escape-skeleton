@@ -11,22 +11,34 @@ var _hotspot_layer: Control
 var _flashlight_rect: ColorRect
 var _flashlight_mat: ShaderMaterial
 var _scare_rect: ColorRect
+var _base_darkness: float = 0.70
+var _pointer_pos: Vector2 = Vector2(0.5, 0.5)
+var _pointer_last_msec: int = -100000
 
 
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
+	# Letterbox: whole photo visible, black bars; hotspots map onto the
+	# displayed image rect so they stay aligned at any aspect ratio.
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.01, 0.01, 0.015)
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(backdrop)
+
 	_photo_rect = TextureRect.new()
 	_photo_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_photo_rect)
 
 	_hotspot_layer = Control.new()
-	_hotspot_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hotspot_layer.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_hotspot_layer)
+	resized.connect(_update_hotspot_layer_rect)
 
 	_flashlight_rect = ColorRect.new()
 	_flashlight_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -49,16 +61,51 @@ func _ready() -> void:
 	EventBus.scare_triggered.connect(_on_scare_triggered)
 
 
+func _input(event: InputEvent) -> void:
+	# Flashlight follows touch as well as mouse.
+	if event is InputEventScreenTouch and event.pressed:
+		_note_pointer(event.position)
+	elif event is InputEventScreenDrag:
+		_note_pointer(event.position)
+	elif event is InputEventMouseMotion:
+		_note_pointer(event.position)
+
+
+func _note_pointer(global_pos: Vector2) -> void:
+	if size.x <= 1.0 or size.y <= 1.0:
+		return
+	var local := global_pos - global_position
+	_pointer_pos = Vector2(clampf(local.x / size.x, 0.0, 1.0), clampf(local.y / size.y, 0.0, 1.0))
+	_pointer_last_msec = Time.get_ticks_msec()
+
+
 func _process(_delta: float) -> void:
 	if size.x <= 1.0 or size.y <= 1.0:
 		return
-	var local_mouse := get_local_mouse_position()
-	var uv := Vector2(
-		clampf(local_mouse.x / size.x, 0.0, 1.0),
-		clampf(local_mouse.y / size.y, 0.0, 1.0)
-	)
+	var pointer_fresh := Time.get_ticks_msec() - _pointer_last_msec < 3000
+	var uv := _pointer_pos if pointer_fresh else Vector2(0.5, 0.5)
 	_flashlight_mat.set_shader_parameter("light_pos", uv)
 	_flashlight_mat.set_shader_parameter("aspect_ratio", size.x / size.y)
+	# No recent pointer (touch device / idle): lift the darkness so the
+	# room is readable instead of near-black.
+	_flashlight_mat.set_shader_parameter("darkness", _base_darkness if pointer_fresh else _base_darkness * 0.42)
+
+
+func _displayed_image_rect() -> Rect2:
+	if _photo_rect.texture == null or size.x <= 1.0 or size.y <= 1.0:
+		return Rect2(Vector2.ZERO, size)
+	var tex_size := _photo_rect.texture.get_size()
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return Rect2(Vector2.ZERO, size)
+	var scale := minf(size.x / tex_size.x, size.y / tex_size.y)
+	var disp := tex_size * scale
+	return Rect2((size - disp) * 0.5, disp)
+
+
+func _update_hotspot_layer_rect() -> void:
+	var r := _displayed_image_rect()
+	_hotspot_layer.position = r.position
+	_hotspot_layer.size = r.size
 
 
 func refresh_view() -> void:
@@ -93,6 +140,8 @@ func refresh_view() -> void:
 			img_key = alt_img
 
 	_photo_rect.texture = textures.get(img_key, null)
+	_update_hotspot_layer_rect()
+	call_deferred("_update_hotspot_layer_rect")
 
 	for hs_var in view.get("hotspots", []):
 		if typeof(hs_var) != TYPE_DICTIONARY:
@@ -167,7 +216,7 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 func _on_sanity_changed(new_sanity: float) -> void:
 	var stress := clampf(1.0 - (new_sanity / 100.0), 0.0, 1.0)
 	_flashlight_mat.set_shader_parameter("flicker_strength", 0.025 + stress * 0.26)
-	_flashlight_mat.set_shader_parameter("darkness", 0.70 + stress * 0.22)
+	_base_darkness = 0.70 + stress * 0.22
 
 
 func _on_scare_triggered(intensity: float) -> void:

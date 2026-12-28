@@ -99,6 +99,14 @@ func sync_full_state_to_peer(peer_id: int) -> void:
 func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 	var cmd := str(payload.get("cmd", ""))
 	match cmd:
+		"load_builtin_pack":
+			# Host switched packs: peers load the same builtin pack locally.
+			# (broadcast_from_host also delivers to the host itself; skip there.)
+			if not NetworkManager.is_host():
+				var pid := str(payload.get("pack_id", ""))
+				var pack := PackLoader.load_builtin_pack(pid)
+				if not pack.is_empty():
+					apply_loaded_pack(pack, false)
 		"intent_effects":
 			if NetworkManager.is_host() and outcome == "playing":
 				rule_engine.execute_effects_on_host(from_peer_id, payload.get("effects", []))
@@ -109,6 +117,11 @@ func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 			if NetworkManager.is_host() and outcome == "playing":
 				_host_apply_taboo(from_peer_id, str(payload.get("taboo_id", "")), str(payload.get("matched_word", "")), float(payload.get("penalty", 15.0)))
 		"state_snapshot":
+			var snap_pack_id := str(payload.get("pack_id", ""))
+			if not snap_pack_id.is_empty() and snap_pack_id != current_pack_id:
+				var snap_pack := PackLoader.load_builtin_pack(snap_pack_id)
+				if not snap_pack.is_empty():
+					apply_loaded_pack(snap_pack, false)
 			var snap_flags: Variant = payload.get("flags", {})
 			if typeof(snap_flags) == TYPE_DICTIONARY:
 				flags = snap_flags.duplicate(true)
@@ -168,18 +181,29 @@ func _host_evaluate_spell(actor_peer_id: int, spell_id: String, confidence: floa
 		"actor_peer_id": actor_peer_id,
 	})
 	if status == "step_primed":
+		var solo := NetworkManager.get_peer_count() <= 1
 		NetworkManager.broadcast_from_host({
 			"cmd": "state_toast",
-			"message": "前半段咒語已共鳴！請隊友於 6 秒內接唸後半段！",
+			"message": "前半段咒語已共鳴！請在 30 秒內接唸後半段！" if solo else "前半段咒語已共鳴！請隊友接唸後半段！",
 			"color": "#ffd166",
 		})
 		NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "unlock"})
 	elif status == "ritual_completed":
 		rule_engine.execute_effects_on_host(actor_peer_id, result.get("on_complete", []))
-	elif status in ["missing_prerequisite", "relay_window_expired", "requires_partner_peer"]:
+	elif status in ["missing_prerequisite", "relay_window_expired", "requires_partner_peer", "unknown_spell"]:
+		var reason := "儀式尚未對齊"
+		match status:
+			"missing_prerequisite":
+				reason = "後半段沒有反應：要先唸完前半段咒語，才能接唸這一句"
+			"relay_window_expired":
+				reason = "接唸太慢，咒語共鳴已消散：請從前半段重新唸起"
+			"requires_partner_peer":
+				reason = "這一句必須由另一位隊友接唸（多人模式）"
+			"unknown_spell":
+				reason = "這不是本場景的咒語"
 		NetworkManager.broadcast_from_host({
 			"cmd": "state_toast",
-			"message": "儀式尚未對齊（%s）" % status,
+			"message": reason,
 			"color": "#ef476f",
 		})
 
