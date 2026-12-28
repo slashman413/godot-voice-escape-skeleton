@@ -4,11 +4,11 @@ extends RefCounted
 ## 1) Built-in res://packs/<pack_id>/pack.json (Web & Desktop safe)
 ## 2) External .zip file via Godot 4 ZIPReader (Desktop FileDialog or Web upload bytes)
 
-const BUILTIN_PACK_IDS: PackedStringArray = PackedStringArray([
+const BUILTIN_PACK_IDS: Array = [
 	"taiwan_old_house",
 	"abandoned_hospital",
 	"occult_manor",
-])
+]
 
 
 static func list_builtin_packs() -> Array[Dictionary]:
