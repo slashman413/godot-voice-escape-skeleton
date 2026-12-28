@@ -1,6 +1,5 @@
 class_name RitualSync
 extends Node
-## Host-side evaluator for solo voice chants and 2-player timed relay rituals.
 
 var _spells_by_id: Dictionary = {}
 var _last_cast_time_ms: Dictionary = {}
@@ -29,11 +28,9 @@ func evaluate_spell(actor_peer_id: int, spell_id: String, _confidence: float) ->
 	if not prev_spell.is_empty():
 		if not _last_cast_time_ms.has(prev_spell):
 			return {"status": "missing_prerequisite", "on_complete": []}
-
 		var elapsed_sec := float(now_ms - int(_last_cast_time_ms[prev_spell])) / 1000.0
 		if elapsed_sec > float(spell.get("relay_window_sec", 6.0)):
 			return {"status": "relay_window_expired", "on_complete": []}
-
 		var prev_peer := int(_last_cast_peer.get(prev_spell, -1))
 		if bool(spell.get("require_different_peer", true)) and NetworkManager.get_peer_count() > 1:
 			if prev_peer == actor_peer_id:

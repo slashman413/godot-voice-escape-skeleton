@@ -1,7 +1,6 @@
 .godot/
 *.translation
 .import/
-export_presets.cfg
 build/
 relay-server/node_modules/
 relay-server/cloudflare-worker/.wrangler/

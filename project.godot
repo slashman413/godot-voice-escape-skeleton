@@ -1,12 +1,12 @@
 ; Engine configuration file.
-; Compatible with Godot 4.3+ (Desktop + HTML5 Web / GitHub Pages)
+; Compatible with Godot 4.3+ (Desktop + HTML5 Web / itch.io / GitHub Pages)
 
 config_version=5
 
 [application]
 
-config/name="Voice Escape v2 - Scenario Pack Engine"
-config/description="Modular Godot 4 2D Photo Scenario-Pack Horror Escape Engine with WebSocket Sync & Web Speech API"
+config/name="Voice Escape v2.5"
+config/description="Photorealistic 2D Scenario-Pack Horror Escape Engine with WebSocket Sync & Web Speech API"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
@@ -25,7 +25,13 @@ GameState="*res://autoload/GameState.gd"
 [display]
 
 window/size/viewport_width=1280
-window/size/viewport_height=760
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/DroidSansFallbackFull.ttf"
 
 [rendering]
 

@@ -1,6 +1,5 @@
 class_name SpellMatcher
 extends Node
-## Matches local STT transcripts against the active Scenario Pack's spells & taboo words.
 
 @export var trigger_cooldown_ms: int = 1500
 
@@ -19,19 +18,16 @@ func process_transcript(raw_text: String, is_final: bool = true) -> void:
 	var normalized := _normalize(raw_text)
 	if normalized.is_empty():
 		return
-
 	EventBus.local_transcript_received.emit(raw_text, is_final)
 	var now_ms := Time.get_ticks_msec()
 
-	# 1. Check taboo words immediately (even on interim transcripts)
 	for taboo_var in active_taboos:
 		var taboo: Dictionary = taboo_var
 		for word_var in taboo.get("words", []):
 			var word := str(word_var)
 			var norm_word := _normalize(word)
 			if not norm_word.is_empty() and normalized.contains(norm_word):
-				var key := "taboo:" + str(taboo.get("id", word))
-				if _can_trigger(key, now_ms):
+				if _can_trigger("taboo:" + str(taboo.get("id", word)), now_ms):
 					NetworkManager.send_intent_to_host({
 						"cmd": "intent_taboo",
 						"taboo_id": str(taboo.get("id", "taboo")),
@@ -43,7 +39,6 @@ func process_transcript(raw_text: String, is_final: bool = true) -> void:
 	if not is_final:
 		return
 
-	# 2. Match best qualifying spell
 	var best_spell: Dictionary = {}
 	var best_score: float = 0.0
 	for spell_var in active_spells:
@@ -52,8 +47,7 @@ func process_transcript(raw_text: String, is_final: bool = true) -> void:
 		if not conds.is_empty() and not GameState.rule_engine.check_conditions(conds):
 			continue
 		var score := _score_spell(normalized, spell)
-		var min_ratio := float(spell.get("min_match_ratio", 0.5))
-		if score >= min_ratio and score > best_score:
+		if score >= float(spell.get("min_match_ratio", 0.5)) and score > best_score:
 			best_score = score
 			best_spell = spell
 

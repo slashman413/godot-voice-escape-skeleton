@@ -1,6 +1,5 @@
 class_name MockSTTProvider
 extends STTProvider
-## Text-simulated STT provider for desktop testing without a microphone.
 
 
 func simulate_speech(text: String) -> void:

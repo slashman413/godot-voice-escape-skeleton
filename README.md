@@ -1,23 +1,12 @@
-# Voice Escape v2 — 2D 寫實照片可匯入場景包引擎（Godot 4.3+）
+# Voice Escape v2.5 — 寫實照片恐怖密室引擎（itch.io / GitHub Pages 專用精修版）
 
-完整模組化的 **2D 寫實照片恐怖密室逃脫引擎**，內建 **WebSocket 即時多人同步**、**瀏覽器 Web Speech API 語音辨識**、**雙層客製化互動系統**，以及三個玩法截然不同的可玩範例場景包。
+## v2.5 修正與升級項目
+1. **徹底解決網頁版中文字變方框（□□□）**：內建 `assets/fonts/DroidSansFallbackFull.ttf`（僅 3.9 MB），已在 `project.godot` 與暗黑主題全域掛載。
+2. **全面換裝 13 張寫實電影級恐怖場景照與特寫**：三個場景包（台灣老宅、廢棄療養院、歐美古宅）皆含「狀態變化前後」的對照寫實底圖與特寫線索照，所有熱點座標已對齊實際物件位置。
+3. **全螢幕沉浸式暗黑 UI**：移除原本上下灰條與除錯欄，改為全螢幕手電筒實景畫面＋半透明懸浮 HUD，將選包、外部 `.zip` 匯入、房號連線與模擬語音收進右上角「選單 / 連線 / 換場景」。
+4. **附帶 `export_presets.cfg`**：已預先設好 `Thread Support = OFF` 與 `*.json, *.jpg, *.png, *.webp, *.ttf` 匯出白名單，一鍵即可匯出給 itch.io。
 
-## 核心架構（接手維護 3 分鐘看懂）
-
-- `core/pack/PackLoader.gd`：支援從 `res://packs/` 或外部 `.zip` 檔案動態載入 `pack.json` 與圖片。
-- `core/interaction/RuleEngine.gd` + `InteractionRegistry.gd`：
-  - **第一層（免寫程式）**：在 `pack.json` 自由組合 `inspect`、`pickup`、`use_item`、`keypad`、`toggle`、`view_switch`、`silence_trigger` 與 `when` / `effects` 規則。
-  - **第二層（插件擴充）**：繼承 `BaseInteraction.gd` 並向 `InteractionRegistry.register_custom()` 註冊即可新增專屬小遊戲。
-- `core/room/RoomView.gd` + `shaders/flashlight_vignette.gdshader`：2D 實景底圖切換、跟隨滑鼠的手電筒光圈、隨理智值加劇的閃爍與暗角、百分比座標熱點。
-- `autoload/NetworkManager.gd` + `autoload/GameState.gd`：房主權威狀態同步，支援本機 Node.js 或 Cloudflare Workers 中繼。
-
-## 內建三個玩法完全不同的範例場景包
-
-1. **`packs/taiwan_old_house/`（台灣老宅：古厝神明廳）**：撿火柴 → 點香 → 牆面浮字 → 雙人 6 秒接力唸咒＋禁忌詞。
-2. **`packs/abandoned_hospital/`（廢棄療養院：B2 藥局）**：病歷找密碼 → 藥櫃密碼鎖（`4072`）→ 保持絕對安靜 5 秒躲巡房 → 對講機報暗號。
-3. **`packs/occult_manor/`（歐美古宅：雙子燭台密室）**：雙邊切換南北燭台開關 → 開啟暗門切換地下密室視角 → 唸出驅魔詞。
-
-## 快速替換為真實照片 & 製作自己的場景包
-
-- 直接把 `packs/<場景包>/images/` 裡的 PNG 換成你從 Unsplash / Pexels 找的真實照片即可（支援 `.png` / `.jpg` / `.webp`）。
-- 專案內也附了一份 `sample_external_pack/taiwan_old_house.zip`，啟動遊戲後可直接點左上角 **「匯入外部 .zip 場景包」** 測試外部匯入。
+## 一分鐘更新到 itch.io (`slashman413.itch.io/voice-escape-v2`)
+1. 解壓縮並用 Godot 4.3+ 開啟 `project.godot`（第一次打開會自動匯入字型與圖片，約 5 秒）。
+2. 點選上方選單 **Project → Export**，直接選擇已建好的 **Web (itch.io / GitHub Pages)**，按下 **Export Project** 匯出到 `build/web/index.html`。
+3. 將 `build/web/` 內的所有檔案壓縮成一個 `.zip`，上傳覆蓋到你的 itch.io 專案並勾選「This file will be played in the browser」即可！

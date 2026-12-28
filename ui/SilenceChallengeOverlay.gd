@@ -1,6 +1,5 @@
 class_name SilenceChallengeOverlay
 extends PanelContainer
-## Live 'STAY SILENT' horror challenge using MicCapture dB (plus manual noise test button).
 
 var _active: bool = false
 var _remaining: float = 0.0
@@ -14,17 +13,18 @@ var _db_label: Label
 
 func _ready() -> void:
 	visible = false
-	custom_minimum_size = Vector2(440, 190)
+	custom_minimum_size = Vector2(460, 200)
 	set_anchors_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
+	vbox.add_theme_constant_override("separation", 12)
 	add_child(vbox)
 
 	var header := Label.new()
-	header.text = "⚠ 腳步聲正在門外經過！保持絕對安靜！"
+	header.text = "腳步聲正在門外經過！保持絕對安靜！"
+	header.add_theme_font_size_override("font_size", 20)
 	header.modulate = Color(1.0, 0.35, 0.4)
 	vbox.add_child(header)
 
@@ -32,11 +32,12 @@ func _ready() -> void:
 	vbox.add_child(_timer_label)
 
 	_db_label = Label.new()
+	_db_label.text = "麥克風收音警戒中..."
 	vbox.add_child(_db_label)
 
 	var noise_btn := Button.new()
-	noise_btn.text = "（測試用）模擬不小心發出聲音"
-	noise_btn.pressed.connect(func() -> void: _fail_challenge())
+	noise_btn.text = "（測試用）模擬發出聲響"
+	noise_btn.pressed.connect(_fail_challenge)
 	vbox.add_child(noise_btn)
 
 	EventBus.silence_challenge_started.connect(_start)
@@ -56,7 +57,7 @@ func _process(delta: float) -> void:
 	if not _active:
 		return
 	_remaining -= delta
-	_timer_label.text = "剩餘安靜時間：%.1f 秒（音量上限 %.0f dB）" % [maxf(0.0, _remaining), _max_db]
+	_timer_label.text = "剩餘安靜時間：%.1f 秒（上限 %.0f dB）" % [maxf(0.0, _remaining), _max_db]
 	if _remaining <= 0.0:
 		_active = false
 		visible = false

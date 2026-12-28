@@ -14,40 +14,40 @@
   },
   "views": {
     "records_office": {
-      "title": "病歷檔案室（見咒者視角）",
-      "base_image": "images/records_room.png",
+      "title": "病歷檔案室（見咒者）",
+      "base_image": "images/records_room.jpg",
       "hotspots": [
         {
           "id": "read_chart",
           "label": "沾血病歷表",
           "type": "inspect",
           "rect": [
-            0.22,
-            0.55,
-            0.17,
-            0.14
+            0.04,
+            0.47,
+            0.34,
+            0.24
           ],
-          "closeup_image": "images/clue_chart.png",
-          "clue_text": "【B2 藥櫃密碼：4072】\n緊急撤離無線電暗號：『七號病房申請轉移』\n※ 切勿在麥克風中提到禁忌詞：醫生、救命"
+          "closeup_image": "images/clue_chart.jpg",
+          "clue_text": "【B2 藥櫃密碼：4072】\n緊急撤離無線電暗號：『七號病房申請轉移』\n※ 切勿說出禁忌詞：醫生、救命"
         },
         {
           "id": "wall_intercom",
           "label": "緊急對講機",
           "type": "inspect",
           "rect": [
-            0.65,
-            0.34,
-            0.14,
-            0.18
+            0.79,
+            0.16,
+            0.15,
+            0.32
           ],
-          "clue_text": "對講機紅燈閃爍：請先讓隊友打開藥櫃並撐過巡房，再對麥克風唸出『七號病房申請轉移』解除電子門鎖。"
+          "clue_text": "紅燈閃爍中：等隊友解開藥櫃並撐過巡房後，對麥克風唸出『七號病房申請轉移』即可解鎖出口。"
         }
       ]
     },
     "pharmacy_ward": {
-      "title": "B2 封鎖藥局（唸咒者視角）",
-      "base_image": "images/pharmacy_locked.png",
-      "alt_image": "images/pharmacy_unlocked.png",
+      "title": "B2 封鎖藥局（唸咒者）",
+      "base_image": "images/pharmacy_locked.jpg",
+      "alt_image": "images/pharmacy_unlocked.jpg",
       "alt_flag": "hospital_escaped",
       "hotspots": [
         {
@@ -55,12 +55,12 @@
           "label": "藥櫃電子鎖",
           "type": "keypad",
           "code": "4072",
-          "hint": "請向檔案室的隊友詢問 4 位數病歷密碼",
+          "hint": "請向檔案室隊友詢問 4 位數病歷密碼",
           "rect": [
-            0.34,
-            0.38,
-            0.19,
-            0.22
+            0.29,
+            0.28,
+            0.21,
+            0.54
           ],
           "visible_if": [
             {
@@ -79,7 +79,7 @@
             },
             {
               "action": "show_toast",
-              "message": "藥櫃打開了！但警報響起——快點擊『躲避巡房』保持安靜！",
+              "message": "藥櫃解鎖！警報響起——快點擊右側鐵門躲避巡房！",
               "color": "#ffd166"
             }
           ],
@@ -94,22 +94,22 @@
             },
             {
               "action": "show_toast",
-              "message": "密碼錯誤！警鈴驚動了走廊裡的東西（理智 -10）",
+              "message": "密碼錯誤！警鈴引來了腳步聲（理智 -10）",
               "color": "#ff4d6d"
             }
           ]
         },
         {
           "id": "patrol_silence",
-          "label": "⚠ 躲避走廊巡房（保持安靜 5 秒）",
+          "label": "躲避走廊巡房（保持安靜 5 秒）",
           "type": "silence_trigger",
           "duration_sec": 5.0,
           "max_db": -26.0,
           "rect": [
-            0.6,
-            0.34,
-            0.24,
-            0.2
+            0.66,
+            0.18,
+            0.22,
+            0.66
           ],
           "visible_if": [
             {
@@ -131,7 +131,7 @@
             },
             {
               "action": "show_toast",
-              "message": "巡房腳步遠去了！現在快對麥克風報出撤離暗號！",
+              "message": "腳步聲遠去了！現在快對麥克風報出『七號病房申請轉移』！",
               "color": "#80ed99"
             }
           ],
@@ -146,7 +146,7 @@
             },
             {
               "action": "show_toast",
-              "message": "它聽到你的聲音了！（理智 -20）再躲一次！",
+              "message": "它聽到你的聲音了！（理智 -20）再試一次！",
               "color": "#ff4d6d"
             }
           ]
@@ -180,7 +180,7 @@
         },
         {
           "action": "win_game",
-          "message": "電磁門鎖發出清脆解鎖聲，你們衝出了廢棄療養院 B2！"
+          "message": "出口指示燈轉為綠光，厚重鐵門緩緩開啟，你們衝出了 B2 藥局！"
         }
       ]
     }

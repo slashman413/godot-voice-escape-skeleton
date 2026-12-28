@@ -1,6 +1,5 @@
 class_name WebSpeechSTTProvider
 extends STTProvider
-## Browser-native Speech-to-Text via Web Speech API (Chrome/Edge on HTTPS / GitHub Pages).
 
 var _is_listening: bool = false
 var _js_on_result: Variant = null
@@ -15,10 +14,10 @@ func is_supported() -> bool:
 
 func start_listening(lang: String = "zh-TW") -> void:
 	if not OS.has_feature("web"):
-		EventBus.voice_engine_status_changed.emit("桌面模式請使用下方語音模擬欄（匯出 Web 後啟用瀏覽器語音）")
+		EventBus.voice_engine_status_changed.emit("桌面模式：請開右上選單使用模擬語音")
 		return
 	if not is_supported():
-		EventBus.voice_engine_status_changed.emit("此瀏覽器不支援 Web Speech API（建議使用 Chrome / Edge）")
+		EventBus.voice_engine_status_changed.emit("此瀏覽器不支援 Web Speech API")
 		return
 	if _is_listening:
 		return
@@ -40,7 +39,7 @@ func start_listening(lang: String = "zh-TW") -> void:
 		rec.continuous = true;
 		rec.interimResults = true;
 		window._godotSpeechActive = true;
-		rec.onstart = () => { if (window._godotSttOnStatus) window._godotSttOnStatus('語音監聽中 (%s)...'); };
+		rec.onstart = () => { if (window._godotSttOnStatus) window._godotSttOnStatus('麥克風監聽中 (%s)'); };
 		rec.onresult = (event) => {
 			for (let i = event.resultIndex; i < event.results.length; i++) {
 				const res = event.results[i];

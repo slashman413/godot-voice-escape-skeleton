@@ -1,6 +1,10 @@
 extends Control
-## Main shell combining Lobby/Pack Picker, ZIP Importer, RoomView, Inventory, and Voice Panel.
+## Full-screen immersive dark horror UI shell.
+## - Bundled CJK font (DroidSansFallbackFull.ttf) eliminates all Web tofu boxes.
+## - Clean floating glassmorphic HUD keeps 100% of the screen focused on photorealistic rooms.
+## - Pack switcher, ZIP importer, WebSocket room connect, and MockSTT live inside a sleek Menu Drawer.
 
+const CJK_FONT: FontFile = preload("res://assets/fonts/DroidSansFallbackFull.ttf")
 const RoomViewScript = preload("res://core/room/RoomView.gd")
 const InspectModalScript = preload("res://ui/InspectModal.gd")
 const KeypadModalScript = preload("res://ui/KeypadModal.gd")
@@ -11,35 +15,40 @@ var _web_stt: WebSpeechSTTProvider
 var _mock_stt: MockSTTProvider
 var _spell_matcher: SpellMatcher
 
-var _pack_option: OptionButton
-var _builtin_packs: Array[Dictionary] = []
-var _zip_dialog: FileDialog
-
-var _relay_input: LineEdit
-var _room_input: LineEdit
-var _status_label: Label
-var _role_btn: Button
-var _sanity_bar: ProgressBar
-var _taboo_label: Label
-
 var _room_view: RoomView
-var _inventory_box: HBoxContainer
-var _selected_item_label: Label
+var _title_label: Label
+var _sanity_bar: ProgressBar
+var _taboo_pill: Label
+var _toast_panel: PanelContainer
 var _toast_label: Label
-
+var _role_btn: Button
 var _voice_btn: Button
 var _voice_active: bool = false
-var _voice_status: Label
+var _voice_status_lbl: Label
+
+var _inventory_box: HBoxContainer
+var _selected_item_label: Label
+
+# Collapsible Menu / Multiplayer / Debug Drawer
+var _menu_drawer: PanelContainer
+var _pack_option: OptionButton
+var _builtin_packs: Array[Dictionary] = []
+var _relay_input: LineEdit
+var _room_input: LineEdit
+var _conn_status_label: Label
 var _mock_input: LineEdit
 var _quick_spell_box: HBoxContainer
 var _log_box: RichTextLabel
+var _zip_dialog: FileDialog
+
 var _outcome_panel: PanelContainer
 var _outcome_label: Label
 
 
 func _ready() -> void:
+	theme = _create_horror_theme()
 	_setup_voice_pipeline()
-	_build_ui()
+	_build_immersive_ui()
 	_connect_events()
 
 	_builtin_packs = PackLoader.list_builtin_packs()
@@ -50,16 +59,66 @@ func _ready() -> void:
 		_load_builtin_by_index(0)
 
 
+func _create_horror_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font = CJK_FONT
+	t.default_font_size = 16
+
+	var panel_sb := StyleBoxFlat.new()
+	panel_sb.bg_color = Color(0.055, 0.050, 0.062, 0.90)
+	panel_sb.border_color = Color(0.55, 0.44, 0.28, 0.55)
+	panel_sb.set_border_width_all(1)
+	panel_sb.set_corner_radius_all(10)
+	panel_sb.set_content_margin_all(14)
+	t.set_stylebox("panel", "PanelContainer", panel_sb)
+
+	var btn_norm := StyleBoxFlat.new()
+	btn_norm.bg_color = Color(0.11, 0.10, 0.12, 0.86)
+	btn_norm.border_color = Color(0.65, 0.54, 0.36, 0.50)
+	btn_norm.set_border_width_all(1)
+	btn_norm.set_corner_radius_all(7)
+	btn_norm.content_margin_left = 12
+	btn_norm.content_margin_right = 12
+	btn_norm.content_margin_top = 7
+	btn_norm.content_margin_bottom = 7
+
+	var btn_hover := btn_norm.duplicate()
+	btn_hover.bg_color = Color(0.20, 0.15, 0.13, 0.94)
+	btn_hover.border_color = Color(0.96, 0.80, 0.48, 0.95)
+
+	t.set_stylebox("normal", "Button", btn_norm)
+	t.set_stylebox("hover", "Button", btn_hover)
+	t.set_stylebox("pressed", "Button", btn_hover)
+	t.set_color("font_color", "Button", Color.html("#f2e8cf"))
+	t.set_color("font_hover_color", "Button", Color.html("#fff8e8"))
+
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.08, 0.06, 0.07, 0.9)
+	bar_bg.set_corner_radius_all(5)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = Color(0.72, 0.16, 0.22, 0.95)
+	bar_fill.set_corner_radius_all(5)
+	t.set_stylebox("background", "ProgressBar", bar_bg)
+	t.set_stylebox("fill", "ProgressBar", bar_fill)
+
+	var edit_sb := StyleBoxFlat.new()
+	edit_sb.bg_color = Color(0.07, 0.07, 0.09, 0.92)
+	edit_sb.border_color = Color(0.45, 0.38, 0.28, 0.6)
+	edit_sb.set_border_width_all(1)
+	edit_sb.set_corner_radius_all(6)
+	edit_sb.set_content_margin_all(7)
+	t.set_stylebox("normal", "LineEdit", edit_sb)
+
+	return t
+
+
 func _setup_voice_pipeline() -> void:
 	_mic_capture = MicCapture.new()
 	add_child(_mic_capture)
-
 	_web_stt = WebSpeechSTTProvider.new()
 	add_child(_web_stt)
-
 	_mock_stt = MockSTTProvider.new()
 	add_child(_mock_stt)
-
 	_spell_matcher = SpellMatcher.new()
 	add_child(_spell_matcher)
 
@@ -68,9 +127,10 @@ func _setup_voice_pipeline() -> void:
 
 
 func _connect_events() -> void:
-	EventBus.connection_status_changed.connect(func(t: String) -> void: _status_label.text = t)
-	EventBus.voice_engine_status_changed.connect(func(t: String) -> void: _voice_status.text = t)
+	EventBus.connection_status_changed.connect(func(t: String) -> void: _conn_status_label.text = t)
+	EventBus.voice_engine_status_changed.connect(func(t: String) -> void: _voice_status_lbl.text = t)
 	EventBus.pack_loaded.connect(_on_pack_loaded)
+	EventBus.room_view_changed.connect(func(_v: String) -> void: _update_room_header())
 	EventBus.role_changed.connect(_on_role_changed)
 	EventBus.sanity_changed.connect(func(v: float) -> void: _sanity_bar.value = v)
 	EventBus.inventory_changed.connect(_rebuild_inventory)
@@ -79,15 +139,14 @@ func _connect_events() -> void:
 	EventBus.game_log_appended.connect(func(m: String) -> void: _log_box.append_text(m + "\n"))
 	EventBus.local_transcript_received.connect(func(t: String, f: bool) -> void:
 		if f:
-			_log_box.append_text("[STT] %s\n" % t)
+			_log_box.append_text("[語音] %s\n" % t)
 	)
 
 
 func _load_builtin_by_index(idx: int) -> void:
 	if idx < 0 or idx >= _builtin_packs.size():
 		return
-	var pack_id := str(_builtin_packs[idx]["id"])
-	var pack := PackLoader.load_builtin_pack(pack_id)
+	var pack := PackLoader.load_builtin_pack(str(_builtin_packs[idx]["id"]))
 	if not pack.is_empty():
 		_outcome_panel.visible = false
 		GameState.apply_loaded_pack(pack, true)
@@ -99,23 +158,23 @@ func _on_zip_selected(zip_path: String) -> void:
 		_show_toast("匯入失敗：請確認 ZIP 內含有效的 pack.json", Color.html("#ff4d6d"))
 		return
 	_outcome_panel.visible = false
+	_menu_drawer.visible = false
 	GameState.apply_loaded_pack(pack, false)
-	_show_toast("已成功匯入外部場景包：%s" % str(pack.get("title", "")), Color.html("#80ed99"))
+	_show_toast("已載入外部場景包：%s" % str(pack.get("title", "")), Color.html("#80ed99"))
 
 
 func _on_pack_loaded(pack: Dictionary) -> void:
 	_spell_matcher.configure_from_pack(pack)
 	_room_view.selected_item = ""
-	_selected_item_label.text = "目前手持：無"
+	_selected_item_label.text = "手持：無"
+	_update_room_header()
 
-	# Show active taboo hint
 	var taboo_words: PackedStringArray = PackedStringArray()
 	for t in pack.get("taboos", []):
 		for w in t.get("words", []):
 			taboo_words.append(str(w))
-	_taboo_label.text = "禁忌詞：%s" % (", ".join(taboo_words) if not taboo_words.is_empty() else "無")
+	_taboo_pill.text = "禁忌詞：%s" % ("、".join(taboo_words) if not taboo_words.is_empty() else "無")
 
-	# Populate quick voice test buttons from pack spells
 	for c in _quick_spell_box.get_children():
 		c.queue_free()
 	for sp_var in pack.get("spells", []):
@@ -127,8 +186,18 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 		_quick_spell_box.add_child(btn)
 
 
+func _update_room_header() -> void:
+	var pack := GameState.active_pack
+	if pack.is_empty():
+		return
+	var views: Dictionary = pack.get("views", {})
+	var v_title := str(views.get(GameState.current_view_id, {}).get("title", ""))
+	_title_label.text = "%s  ｜  %s" % [str(pack.get("title", "")), v_title]
+
+
 func _on_role_changed(role_id: String) -> void:
-	_role_btn.text = "目前視角：%s（點此切換預覽）" % role_id.to_upper()
+	var label_zh := "見咒者" if role_id == "seer" else "唸咒者"
+	_role_btn.text = "視角：%s" % label_zh
 
 
 func _rebuild_inventory(items: Array) -> void:
@@ -136,16 +205,17 @@ func _rebuild_inventory(items: Array) -> void:
 		c.queue_free()
 	if items.is_empty():
 		var empty_lbl := Label.new()
-		empty_lbl.text = "（道具欄空白）"
+		empty_lbl.text = "尚未拾取道具"
+		empty_lbl.modulate = Color(0.75, 0.72, 0.68, 0.75)
 		_inventory_box.add_child(empty_lbl)
 		return
 	for item_var in items:
 		var item_id := str(item_var)
 		var btn := Button.new()
-		btn.text = "[道具] %s" % item_id
+		btn.text = "✦ %s" % item_id
 		btn.pressed.connect(func() -> void:
 			_room_view.selected_item = item_id
-			_selected_item_label.text = "目前手持：%s" % item_id
+			_selected_item_label.text = "手持：%s" % item_id
 			AudioManager.play_sfx("click")
 		)
 		_inventory_box.add_child(btn)
@@ -154,176 +224,276 @@ func _rebuild_inventory(items: Array) -> void:
 func _show_toast(msg: String, color: Color) -> void:
 	_toast_label.text = msg
 	_toast_label.modulate = color
+	_toast_panel.visible = not msg.is_empty()
 
 
 func _show_outcome(outcome_type: String, msg: String) -> void:
-	_outcome_label.text = ("【脫逃成功】\n" if outcome_type == "won" else "【挑戰失敗】\n") + msg
+	_outcome_label.text = ("【脫逃成功】\n\n" if outcome_type == "won" else "【挑戰失敗】\n\n") + msg
 	_outcome_panel.visible = true
 
 
 func _on_toggle_voice() -> void:
 	if not _voice_active:
 		_voice_active = true
-		_voice_btn.text = "停止瀏覽器語音"
-		var lang := str(GameState.active_pack.get("lang", "zh-TW"))
-		_web_stt.start_listening(lang)
+		_voice_btn.text = "● 停止語音監聽"
+		_voice_btn.modulate = Color(1.0, 0.55, 0.55)
+		_web_stt.start_listening(str(GameState.active_pack.get("lang", "zh-TW")))
 	else:
 		_voice_active = false
-		_voice_btn.text = "開啟瀏覽器語音"
+		_voice_btn.text = "開啟語音唸咒"
+		_voice_btn.modulate = Color(1, 1, 1)
 		_web_stt.stop_listening()
 
 
-func _build_ui() -> void:
-	var root_vbox := VBoxContainer.new()
-	root_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root_vbox.add_theme_constant_override("separation", 6)
-	add_child(root_vbox)
+func _build_immersive_ui() -> void:
+	# 1. Full-screen 2D Photorealistic Room Stage (100% viewport!)
+	_room_view = RoomViewScript.new()
+	_room_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_room_view)
 
-	# --- Top bar: Pack selector, ZIP import, Network ---
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 8)
-	root_vbox.add_child(top_bar)
+	# 2. Floating Top HUD Strip (translucent, minimal)
+	var top_margin := MarginContainer.new()
+	top_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top_margin.add_theme_constant_override("margin_left", 18)
+	top_margin.add_theme_constant_override("margin_right", 18)
+	top_margin.add_theme_constant_override("margin_top", 14)
+	top_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top_margin)
 
-	_pack_option = OptionButton.new()
-	_pack_option.item_selected.connect(_load_builtin_by_index)
-	top_bar.add_child(_pack_option)
+	var top_hbox := HBoxContainer.new()
+	top_hbox.add_theme_constant_override("separation", 12)
+	top_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_margin.add_child(top_hbox)
 
-	var import_btn := Button.new()
-	import_btn.text = "匯入外部 .zip 場景包"
-	import_btn.pressed.connect(func() -> void:
-		if OS.has_feature("web"):
-			_show_toast("Web 版可將場景包放於 packs/ 或透過 JS FileReader 匯入", Color.html("#ffd166"))
-		else:
-			_zip_dialog.popup_centered(Vector2i(720, 460))
-	)
-	top_bar.add_child(import_btn)
+	# Top-Left: Title + Sanity + Taboo pill
+	var hud_left := PanelContainer.new()
+	top_hbox.add_child(hud_left)
+	var left_v := VBoxContainer.new()
+	left_v.add_theme_constant_override("separation", 6)
+	hud_left.add_child(left_v)
 
-	_role_btn = Button.new()
-	_role_btn.text = "目前視角：SEER（點此切換預覽）"
-	_role_btn.pressed.connect(func() -> void:
-		var next_role := "chanter" if GameState.local_role == "seer" else "seer"
-		GameState.set_local_role(next_role)
-	)
-	top_bar.add_child(_role_btn)
+	_title_label = Label.new()
+	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.modulate = Color.html("#f4d58d")
+	left_v.add_child(_title_label)
 
-	_relay_input = LineEdit.new()
-	_relay_input.text = "ws://127.0.0.1:8787"
-	_relay_input.custom_minimum_size = Vector2(180, 0)
-	top_bar.add_child(_relay_input)
+	var stat_row := HBoxContainer.new()
+	stat_row.add_theme_constant_override("separation", 12)
+	left_v.add_child(stat_row)
 
-	_room_input = LineEdit.new()
-	_room_input.text = "DEMO"
-	_room_input.custom_minimum_size = Vector2(72, 0)
-	top_bar.add_child(_room_input)
-
-	var conn_btn := Button.new()
-	conn_btn.text = "連線開房"
-	conn_btn.pressed.connect(func() -> void: NetworkManager.connect_room(_relay_input.text, _room_input.text))
-	top_bar.add_child(conn_btn)
-
-	_status_label = Label.new()
-	_status_label.text = "Offline (Solo preview mode)"
-	top_bar.add_child(_status_label)
-
-	# --- HUD status strip ---
-	var hud_bar := HBoxContainer.new()
-	hud_bar.add_theme_constant_override("separation", 16)
-	root_vbox.add_child(hud_bar)
-
-	var sanity_lbl := Label.new()
-	sanity_lbl.text = "理智值"
-	hud_bar.add_child(sanity_lbl)
+	var san_lbl := Label.new()
+	san_lbl.text = "理智"
+	stat_row.add_child(san_lbl)
 
 	_sanity_bar = ProgressBar.new()
 	_sanity_bar.min_value = 0.0
 	_sanity_bar.max_value = 100.0
 	_sanity_bar.value = 100.0
-	_sanity_bar.custom_minimum_size = Vector2(160, 20)
-	hud_bar.add_child(_sanity_bar)
+	_sanity_bar.custom_minimum_size = Vector2(130, 18)
+	stat_row.add_child(_sanity_bar)
 
-	_taboo_label = Label.new()
-	_taboo_label.modulate = Color(1.0, 0.55, 0.55)
-	hud_bar.add_child(_taboo_label)
+	_taboo_pill = Label.new()
+	_taboo_pill.modulate = Color.html("#ff758f")
+	stat_row.add_child(_taboo_pill)
 
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_hbox.add_child(spacer)
+
+	# Top-Right: Quick floating action buttons
+	var right_h := HBoxContainer.new()
+	right_h.add_theme_constant_override("separation", 8)
+	top_hbox.add_child(right_h)
+
+	_role_btn = Button.new()
+	_role_btn.text = "視角：見咒者"
+	_role_btn.pressed.connect(func() -> void:
+		GameState.set_local_role("chanter" if GameState.local_role == "seer" else "seer")
+	)
+	right_h.add_child(_role_btn)
+
+	_voice_btn = Button.new()
+	_voice_btn.text = "開啟語音唸咒"
+	_voice_btn.pressed.connect(_on_toggle_voice)
+	right_h.add_child(_voice_btn)
+
+	var menu_btn := Button.new()
+	menu_btn.text = "選單 / 連線 / 換場景"
+	menu_btn.pressed.connect(func() -> void: _menu_drawer.visible = not _menu_drawer.visible)
+	right_h.add_child(menu_btn)
+
+	# 3. Floating Bottom HUD: Toast banner + Sleek Inventory Dock
+	var bot_margin := MarginContainer.new()
+	bot_margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bot_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bot_margin.add_theme_constant_override("margin_left", 24)
+	bot_margin.add_theme_constant_override("margin_right", 24)
+	bot_margin.add_theme_constant_override("margin_bottom", 16)
+	bot_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bot_margin)
+
+	var bot_v := VBoxContainer.new()
+	bot_v.add_theme_constant_override("separation", 8)
+	bot_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bot_margin.add_child(bot_v)
+
+	_toast_panel = PanelContainer.new()
+	_toast_panel.visible = false
+	_toast_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bot_v.add_child(_toast_panel)
 	_toast_label = Label.new()
-	_toast_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hud_bar.add_child(_toast_label)
+	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_panel.add_child(_toast_label)
 
-	# --- Main stage (2D Photo RoomView + Modals) ---
-	var stage_holder := Control.new()
-	stage_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_vbox.add_child(stage_holder)
+	var inv_panel := PanelContainer.new()
+	inv_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bot_v.add_child(inv_panel)
+	var inv_h := HBoxContainer.new()
+	inv_h.add_theme_constant_override("separation", 14)
+	inv_panel.add_child(inv_h)
 
-	_room_view = RoomViewScript.new()
-	_room_view.set_anchors_preset(Control.PRESET_FULL_RECT)
-	stage_holder.add_child(_room_view)
+	_selected_item_label = Label.new()
+	_selected_item_label.text = "手持：無"
+	_selected_item_label.modulate = Color.html("#f4d58d")
+	inv_h.add_child(_selected_item_label)
 
-	stage_holder.add_child(InspectModalScript.new())
-	stage_holder.add_child(KeypadModalScript.new())
-	stage_holder.add_child(SilenceOverlayScript.new())
+	_inventory_box = HBoxContainer.new()
+	_inventory_box.add_theme_constant_override("separation", 8)
+	inv_h.add_child(_inventory_box)
+
+	# 4. Modals (Inspect, Keypad, Silence Challenge, Outcome)
+	add_child(InspectModalScript.new())
+	add_child(KeypadModalScript.new())
+	add_child(SilenceOverlayScript.new())
 
 	_outcome_panel = PanelContainer.new()
 	_outcome_panel.visible = false
-	_outcome_panel.custom_minimum_size = Vector2(420, 180)
+	_outcome_panel.custom_minimum_size = Vector2(460, 220)
 	_outcome_panel.set_anchors_preset(Control.PRESET_CENTER)
 	_outcome_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_outcome_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var ovbox := VBoxContainer.new()
-	_outcome_panel.add_child(ovbox)
+	var ov := VBoxContainer.new()
+	ov.add_theme_constant_override("separation", 14)
+	_outcome_panel.add_child(ov)
 	_outcome_label = Label.new()
 	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ovbox.add_child(_outcome_label)
+	_outcome_label.add_theme_font_size_override("font_size", 20)
+	ov.add_child(_outcome_label)
 	var replay_btn := Button.new()
-	replay_btn.text = "重新開始本場景包"
+	replay_btn.text = "重新遊玩本場景包"
 	replay_btn.pressed.connect(func() -> void: _load_builtin_by_index(_pack_option.selected))
-	ovbox.add_child(replay_btn)
-	stage_holder.add_child(_outcome_panel)
+	ov.add_child(replay_btn)
+	add_child(_outcome_panel)
 
-	# --- Inventory & Voice bottom dock ---
-	var inv_row := HBoxContainer.new()
-	inv_row.add_theme_constant_override("separation", 12)
-	root_vbox.add_child(inv_row)
+	# 5. Collapsible Menu / Multiplayer / Voice Simulation Drawer (hidden by default!)
+	_menu_drawer = PanelContainer.new()
+	_menu_drawer.visible = false
+	_menu_drawer.custom_minimum_size = Vector2(680, 460)
+	_menu_drawer.set_anchors_preset(Control.PRESET_CENTER)
+	_menu_drawer.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_menu_drawer.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_menu_drawer)
 
-	_selected_item_label = Label.new()
-	_selected_item_label.text = "目前手持：無"
-	inv_row.add_child(_selected_item_label)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 10)
+	_menu_drawer.add_child(dv)
 
-	_inventory_box = HBoxContainer.new()
-	_inventory_box.add_theme_constant_override("separation", 6)
-	inv_row.add_child(_inventory_box)
+	var d_head := HBoxContainer.new()
+	dv.add_child(d_head)
+	var d_title := Label.new()
+	d_title.text = "場景包選單 ＆ 多人即時連線"
+	d_title.add_theme_font_size_override("font_size", 20)
+	d_title.modulate = Color.html("#f4d58d")
+	d_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	d_head.add_child(d_title)
+	var d_close := Button.new()
+	d_close.text = "✕ 回到遊戲"
+	d_close.pressed.connect(func() -> void: _menu_drawer.visible = false)
+	d_head.add_child(d_close)
 
-	var voice_row := HBoxContainer.new()
-	voice_row.add_theme_constant_override("separation", 8)
-	root_vbox.add_child(voice_row)
+	# Pack selector row
+	var p_row := HBoxContainer.new()
+	p_row.add_theme_constant_override("separation", 8)
+	dv.add_child(p_row)
+	var p_lbl := Label.new()
+	p_lbl.text = "選擇場景包："
+	p_row.add_child(p_lbl)
+	_pack_option = OptionButton.new()
+	_pack_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pack_option.item_selected.connect(func(i: int) -> void:
+		_load_builtin_by_index(i)
+		_menu_drawer.visible = false
+	)
+	p_row.add_child(_pack_option)
+	var imp_btn := Button.new()
+	imp_btn.text = "匯入外部 .zip"
+	imp_btn.pressed.connect(func() -> void:
+		if OS.has_feature("web"):
+			_show_toast("Web 版請將自訂場景包放進 packs/ 目錄", Color.html("#ffd166"))
+		else:
+			_zip_dialog.popup_centered(Vector2i(720, 460))
+	)
+	p_row.add_child(imp_btn)
 
-	_voice_btn = Button.new()
-	_voice_btn.text = "開啟瀏覽器語音"
-	_voice_btn.pressed.connect(_on_toggle_voice)
-	voice_row.add_child(_voice_btn)
+	# Multiplayer row
+	var n_row := HBoxContainer.new()
+	n_row.add_theme_constant_override("separation", 8)
+	dv.add_child(n_row)
+	_relay_input = LineEdit.new()
+	_relay_input.text = "ws://127.0.0.1:8787"
+	_relay_input.placeholder_text = "wss://你的中繼伺服器網址"
+	_relay_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	n_row.add_child(_relay_input)
+	_room_input = LineEdit.new()
+	_room_input.text = "DEMO"
+	_room_input.custom_minimum_size = Vector2(90, 0)
+	n_row.add_child(_room_input)
+	var c_btn := Button.new()
+	c_btn.text = "連線加入"
+	c_btn.pressed.connect(func() -> void: NetworkManager.connect_room(_relay_input.text, _room_input.text))
+	n_row.add_child(c_btn)
 
-	_voice_status = Label.new()
-	_voice_status.text = "語音待命"
-	voice_row.add_child(_voice_status)
+	_conn_status_label = Label.new()
+	_conn_status_label.text = "單機預覽模式"
+	dv.add_child(_conn_status_label)
 
+	_voice_status_lbl = Label.new()
+	_voice_status_lbl.text = "語音狀態：待命（網頁版 Chrome/Edge 可直接點擊右上「開啟語音唸咒」）"
+	dv.add_child(_voice_status_lbl)
+
+	# Mock voice simulation row
+	var m_row := HBoxContainer.new()
+	m_row.add_theme_constant_override("separation", 8)
+	dv.add_child(m_row)
 	_mock_input = LineEdit.new()
-	_mock_input.placeholder_text = "（本機模擬語音）輸入唸出的咒語或禁忌詞後按 Enter..."
+	_mock_input.placeholder_text = "無麥克風測試：直接輸入咒語或禁忌詞按 Enter..."
 	_mock_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mock_input.text_submitted.connect(func(t: String) -> void:
 		_mock_input.clear()
 		_mock_stt.simulate_speech(t)
+		_menu_drawer.visible = false
 	)
-	voice_row.add_child(_mock_input)
+	m_row.add_child(_mock_input)
+	var m_btn := Button.new()
+	m_btn.text = "送出模擬語音"
+	m_btn.pressed.connect(func() -> void:
+		var t := _mock_input.text
+		_mock_input.clear()
+		_mock_stt.simulate_speech(t)
+		_menu_drawer.visible = false
+	)
+	m_row.add_child(m_btn)
 
 	_quick_spell_box = HBoxContainer.new()
 	_quick_spell_box.add_theme_constant_override("separation", 6)
-	root_vbox.add_child(_quick_spell_box)
+	dv.add_child(_quick_spell_box)
 
 	_log_box = RichTextLabel.new()
-	_log_box.custom_minimum_size = Vector2(0, 74)
+	_log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log_box.scroll_following = true
-	root_vbox.add_child(_log_box)
+	dv.add_child(_log_box)
 
-	# Desktop ZIP file picker
 	_zip_dialog = FileDialog.new()
 	_zip_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_zip_dialog.access = FileDialog.ACCESS_FILESYSTEM

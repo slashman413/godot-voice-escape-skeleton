@@ -1,6 +1,5 @@
 class_name MicCapture
 extends Node
-## Captures microphone PCM from muted "Record" AudioBus and emits live dB levels for silence/shout puzzles.
 
 @export var record_bus_name: StringName = &"Record"
 @export var vad_threshold_db: float = -35.0

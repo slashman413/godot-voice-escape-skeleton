@@ -1,6 +1,6 @@
 class_name RuleEngine
 extends Node
-## Evaluates declarative 'when' conditions and executes 'effects' actions on the Host.
+## Declarative 'when' condition checker and Host-side 'effects' executor.
 
 
 func check_conditions(conditions: Array) -> bool:
@@ -28,8 +28,7 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 		if typeof(eff_var) != TYPE_DICTIONARY:
 			continue
 		var eff: Dictionary = eff_var
-		var action := str(eff.get("action", ""))
-		match action:
+		match str(eff.get("action", "")):
 			"set_flag":
 				NetworkManager.broadcast_from_host({
 					"cmd": "state_flag",
@@ -38,47 +37,30 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 				})
 			"toggle_flag":
 				var key := str(eff.get("key", ""))
-				var next_val := not GameState.has_flag(key)
 				NetworkManager.broadcast_from_host({
 					"cmd": "state_flag",
 					"key": key,
-					"value": next_val,
+					"value": not GameState.has_flag(key),
 				})
 			"give_item":
 				var item_id := str(eff.get("item", ""))
 				if not item_id.is_empty() and not GameState.inventory.has(item_id):
 					var next_inv := GameState.inventory.duplicate()
 					next_inv.append(item_id)
-					NetworkManager.broadcast_from_host({
-						"cmd": "state_inventory",
-						"items": next_inv,
-					})
+					NetworkManager.broadcast_from_host({"cmd": "state_inventory", "items": next_inv})
 			"consume_item":
 				var item_id := str(eff.get("item", ""))
 				if GameState.inventory.has(item_id):
 					var next_inv := GameState.inventory.duplicate()
 					next_inv.erase(item_id)
-					NetworkManager.broadcast_from_host({
-						"cmd": "state_inventory",
-						"items": next_inv,
-					})
+					NetworkManager.broadcast_from_host({"cmd": "state_inventory", "items": next_inv})
 			"modify_sanity":
-				var delta := float(eff.get("delta", 0.0))
-				var next_sanity := clampf(GameState.sanity + delta, 0.0, 100.0)
-				NetworkManager.broadcast_from_host({
-					"cmd": "state_sanity",
-					"value": next_sanity,
-				})
+				var next_sanity := clampf(GameState.sanity + float(eff.get("delta", 0.0)), 0.0, 100.0)
+				NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": next_sanity})
 			"play_sfx":
-				NetworkManager.broadcast_from_host({
-					"cmd": "state_sfx",
-					"sfx": str(eff.get("sfx", "click")),
-				})
+				NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": str(eff.get("sfx", "click"))})
 			"trigger_scare":
-				NetworkManager.broadcast_from_host({
-					"cmd": "state_scare",
-					"intensity": float(eff.get("intensity", 0.8)),
-				})
+				NetworkManager.broadcast_from_host({"cmd": "state_scare", "intensity": float(eff.get("intensity", 0.8))})
 			"show_toast":
 				NetworkManager.broadcast_from_host({
 					"cmd": "state_toast",
@@ -94,5 +76,5 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 			"log":
 				NetworkManager.broadcast_from_host({
 					"cmd": "state_log",
-					"message": "[EVENT] (Peer %d) %s" % [actor_peer_id, str(eff.get("message", ""))],
+					"message": "[EVENT] (P%d) %s" % [actor_peer_id, str(eff.get("message", ""))],
 				})

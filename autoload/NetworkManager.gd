@@ -1,6 +1,5 @@
 extends Node
-## WebSocket room relay transport (identical on HTML5 Web / GitHub Pages and Desktop).
-## Only transmits lightweight JSON intents and Host-authoritative state broadcasts.
+## WebSocket room relay transport (identical on HTML5 Web / itch.io and Desktop).
 
 signal message_received(from_peer_id: int, payload: Dictionary)
 
@@ -18,7 +17,7 @@ func connect_room(relay_base_url: String, target_room_code: String) -> Error:
 	var clean_base := relay_base_url.strip_edges().trim_suffix("/")
 	var clean_room := target_room_code.strip_edges().to_upper()
 	if clean_base.is_empty() or clean_room.is_empty():
-		EventBus.connection_status_changed.emit("Invalid relay URL or room code")
+		EventBus.connection_status_changed.emit("請輸入有效的中繼網址與房號")
 		return ERR_INVALID_PARAMETER
 
 	room_code = clean_room
@@ -27,11 +26,11 @@ func connect_room(relay_base_url: String, target_room_code: String) -> Error:
 	var err := _socket.connect_to_url(full_url)
 	if err != OK:
 		_socket = null
-		EventBus.connection_status_changed.emit("Connect failed: %s" % error_string(err))
+		EventBus.connection_status_changed.emit("連線失敗: %s" % error_string(err))
 		return err
 
 	_was_open = false
-	EventBus.connection_status_changed.emit("Connecting to %s..." % full_url)
+	EventBus.connection_status_changed.emit("連線中 %s..." % room_code)
 	EventBus.game_log_appended.emit("[NET] Connecting to %s" % full_url)
 	return OK
 
@@ -44,7 +43,7 @@ func disconnect_room() -> void:
 	connected_peers.clear()
 	local_peer_id = 1
 	host_peer_id = 1
-	EventBus.connection_status_changed.emit("Offline (Solo preview mode)")
+	EventBus.connection_status_changed.emit("單機預覽模式")
 
 
 func is_online() -> bool:
@@ -100,7 +99,7 @@ func _process(_delta: float) -> void:
 	if state == WebSocketPeer.STATE_OPEN:
 		if not _was_open:
 			_was_open = true
-			EventBus.connection_status_changed.emit("Connected to room %s..." % room_code)
+			EventBus.connection_status_changed.emit("已連線至房間 %s..." % room_code)
 		while _socket.get_available_packet_count() > 0:
 			_handle_raw_packet(_socket.get_packet().get_string_from_utf8())
 	elif state == WebSocketPeer.STATE_CLOSED:
@@ -108,8 +107,8 @@ func _process(_delta: float) -> void:
 		_socket = null
 		_was_open = false
 		connected_peers.clear()
-		EventBus.connection_status_changed.emit("Disconnected (code %d)" % code)
-		EventBus.game_log_appended.emit("[NET] Disconnected (code %d)" % code)
+		EventBus.connection_status_changed.emit("已斷線 (%d)" % code)
+		EventBus.game_log_appended.emit("[NET] Closed (%d)" % code)
 
 
 func _handle_raw_packet(raw_text: String) -> void:
@@ -126,7 +125,6 @@ func _handle_raw_packet(raw_text: String) -> void:
 			var assigned_role := "seer" if is_host() else "chanter"
 			GameState.set_local_role(assigned_role)
 			_refresh_status_label()
-			EventBus.game_log_appended.emit("[NET] Joined %s as Peer %d (%s)" % [room_code, local_peer_id, assigned_role])
 
 		"peer_joined":
 			var joined_id := int(msg.get("peer_id", 0))
@@ -163,8 +161,7 @@ func _update_peer_list(raw_peers: Variant) -> void:
 
 
 func _refresh_status_label() -> void:
-	var role_label := "HOST (Seer)" if is_host() else "CLIENT (Chanter)"
+	var role_label := "房主" if is_host() else "隊友"
 	EventBus.connection_status_changed.emit(
-		"Room %s | Peer %d %s | Players: %d"
-		% [room_code, local_peer_id, role_label, connected_peers.size()]
+		"房號 %s｜%s (P%d)｜%d 人在線" % [room_code, role_label, local_peer_id, connected_peers.size()]
 	)

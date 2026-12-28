@@ -1,7 +1,7 @@
 {
   "id": "occult_manor",
   "title": "歐美古宅：雙子燭台密室",
-  "subtitle": "同步燭台開關＋切換地下密室視角＋驅魔咒語",
+  "subtitle": "同步點亮雙子燭台＋進入地下密室＋驅魔咒語",
   "lang": "zh-TW",
   "initial_sanity": 100,
   "roles": [
@@ -15,17 +15,26 @@
   "views": {
     "manor_hall": {
       "title": "古宅禮拜堂",
-      "base_image": "images/manor_hall.png",
+      "base_image": "images/manor_hall.jpg",
+      "alt_image": "images/manor_hall_lit.jpg",
+      "alt_when": [
+        {
+          "has_flag": "north_candle"
+        },
+        {
+          "has_flag": "south_candle"
+        }
+      ],
       "hotspots": [
         {
           "id": "toggle_north_candle",
-          "label": "切換北方燭台",
+          "label": "北方燭台",
           "type": "toggle",
           "rect": [
-            0.19,
-            0.42,
-            0.13,
-            0.24
+            0.12,
+            0.32,
+            0.15,
+            0.56
           ],
           "effects": [
             {
@@ -38,20 +47,20 @@
             },
             {
               "action": "show_toast",
-              "message": "北方燭台狀態已切換！",
+              "message": "已切換北方燭台！",
               "color": "#ffd166"
             }
           ]
         },
         {
           "id": "toggle_south_candle",
-          "label": "切換南方燭台",
+          "label": "南方燭台",
           "type": "toggle",
           "rect": [
-            0.68,
-            0.42,
-            0.13,
-            0.24
+            0.73,
+            0.32,
+            0.15,
+            0.56
           ],
           "effects": [
             {
@@ -64,21 +73,21 @@
             },
             {
               "action": "show_toast",
-              "message": "南方燭台狀態已切換！",
+              "message": "已切換南方燭台！",
               "color": "#ffd166"
             }
           ]
         },
         {
           "id": "enter_crypt",
-          "label": "開啟暗門：進入地下密室",
+          "label": "進入地下密室",
           "type": "view_switch",
           "target_view": "secret_crypt",
           "rect": [
-            0.38,
-            0.34,
+            0.39,
             0.24,
-            0.34
+            0.22,
+            0.54
           ],
           "when": [
             {
@@ -88,13 +97,13 @@
               "has_flag": "south_candle"
             }
           ],
-          "locked_message": "石門緊閉，需要將左右兩側的雙子燭台都點亮。"
+          "locked_message": "石門被鐵鍊鎖死，必須先同時點亮左右兩座燭台。"
         }
       ]
     },
     "secret_crypt": {
       "title": "地下招魂密室",
-      "base_image": "images/manor_crypt.png",
+      "base_image": "images/manor_crypt.jpg",
       "hotspots": [
         {
           "id": "back_to_hall",
@@ -103,23 +112,23 @@
           "target_view": "manor_hall",
           "rect": [
             0.04,
-            0.8,
-            0.16,
+            0.78,
+            0.18,
             0.1
           ]
         },
         {
           "id": "read_stone_tablet",
-          "label": "檢視祭壇石碑",
+          "label": "祭壇刻紋石碑",
           "type": "inspect",
           "rect": [
-            0.4,
-            0.22,
-            0.2,
-            0.26
+            0.31,
+            0.25,
+            0.16,
+            0.36
           ],
-          "closeup_image": "images/clue_tablet.png",
-          "clue_text": "石碑刻著封閉裂縫的驅魔詞：\n『驅散暗影，封閉裂縫』\n※ 禁忌詞：鏡子、名字（唸出即遭反噬）"
+          "closeup_image": "images/clue_tablet.jpg",
+          "clue_text": "石碑刻著封閉裂縫的驅魔詞：\n『驅散暗影，封閉裂縫』\n※ 禁忌詞：鏡子、名字（說出口即遭反噬）"
         }
       ]
     }
@@ -153,7 +162,7 @@
         },
         {
           "action": "win_game",
-          "message": "法陣紫光散去，古宅裂縫徹底封閉，你們平安重返黎明！"
+          "message": "紫色法陣光芒熄滅，石門裂縫徹底封印，你們重見黎明！"
         }
       ]
     }
