@@ -6,6 +6,7 @@ var _config: Dictionary = {}
 var _title_label: Label
 var _hint_label: Label
 var _input_edit: LineEdit
+var _web_input: WebTextInput
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_input_edit.custom_minimum_size.y = 54
 	_input_edit.text_submitted.connect(func(_t: String) -> void: _submit())
 	vbox.add_child(_input_edit)
+	_web_input = WebTextInput.attach(_input_edit, "輸入密碼", true)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -88,7 +90,10 @@ func _on_keypad_requested(_hotspot_id: String, config: Dictionary) -> void:
 	_hint_label.text = str(config.get("hint", "請輸入隊友找到的密碼"))
 	_input_edit.text = ""
 	visible = true
-	_input_edit.grab_focus()
+	if WebTextInput.is_touch_web():
+		_web_input.open_overlay()
+	else:
+		_input_edit.grab_focus()
 
 
 func _submit() -> void:

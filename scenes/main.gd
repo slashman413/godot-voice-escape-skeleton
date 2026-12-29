@@ -13,6 +13,7 @@ const KeypadModalScript = preload("res://ui/KeypadModal.gd")
 const SilenceOverlayScript = preload("res://ui/SilenceChallengeOverlay.gd")
 const ScareOverlayScript = preload("res://ui/ScareOverlay.gd")
 const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
+const WebTextInputScript = preload("res://ui/WebTextInput.gd")
 
 var _mic_capture: MicCapture
 var _web_stt: WebSpeechSTTProvider
@@ -674,10 +675,12 @@ func _build_immersive_ui() -> void:
 	_relay_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_relay_input.custom_minimum_size.x = 10
 	n_row.add_child(_relay_input)
+	WebTextInputScript.attach(_relay_input, "中繼伺服器網址")
 	_room_input = LineEdit.new()
 	_room_input.text = "DEMO"
 	_room_input.custom_minimum_size = Vector2(76, 52)
 	n_row.add_child(_room_input)
+	WebTextInputScript.attach(_room_input, "房間代碼")
 	var c_btn := Button.new()
 	c_btn.text = "連線"
 	c_btn.pressed.connect(func() -> void:
@@ -709,6 +712,7 @@ func _build_immersive_ui() -> void:
 		_menu_drawer.visible = false
 	)
 	m_row.add_child(_mock_input)
+	WebTextInputScript.attach(_mock_input, "輸入咒語或禁忌詞", true)
 	var m_btn := Button.new()
 	m_btn.text = "送出"
 	m_btn.pressed.connect(func() -> void:
