@@ -1,9 +1,13 @@
 {
   "id": "taiwan_old_house",
-  "title": "台灣老宅：古厝神明廳",
-  "subtitle": "道具點香＋血字符咒＋雙人接力唸咒",
+  "title": "台灣老宅：阿嬤的名字",
+  "subtitle": "歸鄉者與井裡的聲音",
   "lang": "zh-TW",
   "initial_sanity": 100,
+  "ambience": "amb_taiwan",
+  "documents_total": 8,
+  "intro_title": "歸鄉",
+  "intro": "十年沒回老宅了。\n\n三天前你收到一封沒有署名的信，只有一句話：「妳阿嬤把名字留在屋裡，趁它還沒學會，回去拿。」\n\n阿嬤過世時，村裡沒有人記得她的全名——連戶政資料上都只剩下「林門陳氏」。雨下個不停，神明廳的香是冷的。\n\n（探索房間、收集文件拼湊真相；咒語被拆散藏在文件裡，需要你自己組合。別說禁忌詞。）",
   "roles": [
     "seer",
     "chanter"
@@ -20,39 +24,18 @@
       "alt_flag": "incense_lit",
       "hotspots": [
         {
-          "id": "pickup_matches",
-          "label": "生鏽火柴盒",
-          "type": "pickup",
-          "item_id": "老式火柴",
-          "item_label": "老式火柴",
-          "rect": [
-            0.3,
-            0.56,
-            0.1,
-            0.09
-          ],
-          "visible_if": [
-            {
-              "not_item": "老式火柴"
-            },
-            {
-              "not_flag": "incense_lit"
-            }
-          ]
-        },
-        {
           "id": "light_incense",
-          "label": "古銅香爐",
+          "label": "冰冷的香爐",
           "type": "use_item",
-          "required_item": "老式火柴",
-          "consume_item": true,
-          "missing_item_message": "香爐冰冷，先在供桌左側找找能點火的東西。",
           "rect": [
             0.43,
             0.46,
             0.14,
             0.18
           ],
+          "required_item": "老式火柴",
+          "consume_item": true,
+          "missing_item_message": "香爐冰冷，香灰結成硬塊。得先找到能點火的東西——灶腳那邊看看。",
           "visible_if": [
             {
               "not_flag": "incense_lit"
@@ -70,14 +53,14 @@
             },
             {
               "action": "show_toast",
-              "message": "線香燃起紅光，右側牆上的符紙浮現出血字！",
+              "message": "線香燃起紅光。右側牆上的符紙，慢慢浮出血字……",
               "color": "#ffd166"
             }
           ]
         },
         {
           "id": "inspect_talisman",
-          "label": "血字符咒",
+          "label": "牆上褪色的紙",
           "type": "inspect",
           "rect": [
             0.83,
@@ -86,13 +69,270 @@
             0.45
           ],
           "closeup_image": "images/clue_talisman.jpg",
+          "inspect_title": "血字符咒（殘）",
           "when": [
             {
               "has_flag": "incense_lit"
             }
           ],
-          "locked_message": "符紙上的字跡暗淡模糊，也許要先點燃神桌上的香火。",
-          "clue_text": "【雙人接力解封咒】\n見咒者先唸：「黑門已閉，以聲喚影」\n唸咒者須於 6 秒內接唸：「影退門開，生者通行」\n※ 切忌說出禁忌詞：鑰匙、等一下"
+          "locked_message": "紙上的字跡暗淡模糊，像被水泡過。也許要先讓這屋子有點香火氣。",
+          "clue_text": "血字只浮現了一半：\n\n「黑門已閉，……」\n\n後半句被撕掉了。撕痕很新——是阿嬤自己撕的，她把後半句藏去了別的地方。\n\n※ 這屋子忌諱兩個詞，說出口它就會學：開門的那件東西、和拖住人的那句話。"
+        },
+        {
+          "id": "place_tablet",
+          "label": "空著的神主牌位",
+          "type": "use_item",
+          "rect": [
+            0.55,
+            0.3,
+            0.12,
+            0.2
+          ],
+          "required_item": "沉香木牌",
+          "consume_item": false,
+          "missing_item_message": "牌位空著，只剩一圈灰塵的形狀。原本供著的木牌不見了。",
+          "visible_if": [
+            {
+              "not_flag": "tablet_placed"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "tablet_placed",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "木牌歸位。屋裡的雨聲，忽然小了一點。",
+              "color": "#80ed99"
+            }
+          ]
+        },
+        {
+          "id": "to_kitchen",
+          "label": "← 灶腳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "kitchen"
+        },
+        {
+          "id": "to_grandma",
+          "label": "阿嬤的房間 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.17,
+            0.1
+          ],
+          "target_view": "grandma_room",
+          "when": [
+            {
+              "has_flag": "incense_lit"
+            }
+          ],
+          "locked_message": "房門被潮氣脹死了，推不開。屋裡太冷、太濕了——先讓神明廳有點香火。",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_tw_grandma",
+              "sanity": -5,
+              "message": "門縫裡，有人站著。……眨眼就不見了。"
+            }
+          ]
+        }
+      ]
+    },
+    "kitchen": {
+      "title": "灶腳（見咒者）",
+      "base_image": "images/kitchen.jpg",
+      "hotspots": [
+        {
+          "id": "pickup_matches",
+          "label": "灶邊的小鐵盒",
+          "type": "pickup",
+          "rect": [
+            0.28,
+            0.58,
+            0.11,
+            0.09
+          ],
+          "item_id": "老式火柴",
+          "item_label": "老式火柴",
+          "visible_if": [
+            {
+              "not_item": "老式火柴"
+            },
+            {
+              "not_flag": "incense_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_tw_kitchen",
+              "sanity": -4,
+              "message": "灶邊的影子，剛才是不是動了一下？"
+            }
+          ]
+        },
+        {
+          "id": "pickup_hook",
+          "label": "牆上掛著的東西",
+          "type": "pickup",
+          "rect": [
+            0.68,
+            0.3,
+            0.1,
+            0.16
+          ],
+          "item_id": "鐵鉤",
+          "item_label": "鐵鉤",
+          "visible_if": [
+            {
+              "not_item": "鐵鉤"
+            }
+          ]
+        },
+        {
+          "id": "doc_recipe",
+          "label": "油膩的筆記本",
+          "type": "inspect",
+          "rect": [
+            0.45,
+            0.62,
+            0.14,
+            0.12
+          ],
+          "inspect_title": "文件一・阿嬤的食譜本",
+          "clue_text": "蘿蔔糕、鹹湯圓、拜拜的牲禮……最後一頁字跡忽然變了：\n\n「井水不能喝。聽到井裡有人叫你名字，不要應。應了，它就知道你回來了。」\n\n下面畫著一個小小的井，和一個叉。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_1",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_calendar",
+          "label": "牆上的舊日曆",
+          "type": "inspect",
+          "rect": [
+            0.12,
+            0.22,
+            0.12,
+            0.2
+          ],
+          "inspect_title": "文件二・撕不完的日曆",
+          "clue_text": "日曆停在十年前的今天。每一頁的日期都被紅筆圈起來，旁邊寫著同一個字：「等」。\n\n最後一頁寫著：「它學會『等一下』那天，我就知道它在學我們說話了。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_2",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "back_altar",
+          "label": "神明廳 →",
+          "type": "view_switch",
+          "rect": [
+            0.82,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "altar_room"
+        }
+      ]
+    },
+    "grandma_room": {
+      "title": "阿嬤的房間（見咒者）",
+      "base_image": "images/grandma_room.jpg",
+      "hotspots": [
+        {
+          "id": "doc_letter",
+          "label": "梳妝台上的信",
+          "type": "inspect",
+          "rect": [
+            0.2,
+            0.55,
+            0.15,
+            0.12
+          ],
+          "inspect_title": "文件三・沒有寄出的信",
+          "clue_text": "「小禾：\n\n妳看到這封信，表示我已經不在了，也表示大家開始忘記我——那是代價，我自己選的。\n\n年輕時我是乩身，井裡那個東西要借村子的水路進來，我用自己的名字把它釘在井底。名字被它含在嘴裡含了五十年，家人就一點一點忘記我。\n\n封印要血親的聲音重釘。咒語我拆成四片，藏在屋子各處，免得它偷聽學全。對聯是順序：先關門，再喚影；先退影，再通人。\n\n阿嬤」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_3",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_pillow",
+          "label": "枕頭下鼓鼓的",
+          "type": "inspect",
+          "rect": [
+            0.58,
+            0.6,
+            0.14,
+            0.1
+          ],
+          "inspect_title": "文件四・枕下紙條",
+          "clue_text": "紙條上只有四個字，墨跡很深：\n\n「以聲喚影」\n\n背面畫著一扇關上的門。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_4",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_redthread",
+          "label": "抽屜裡的紅色東西",
+          "type": "pickup",
+          "rect": [
+            0.75,
+            0.45,
+            0.1,
+            0.1
+          ],
+          "item_id": "紅線",
+          "item_label": "紅線",
+          "visible_if": [
+            {
+              "not_item": "紅線"
+            }
+          ]
+        },
+        {
+          "id": "back_altar2",
+          "label": "← 神明廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "altar_room"
         }
       ]
     },
@@ -103,8 +343,8 @@
       "alt_flag": "old_house_escaped",
       "hotspots": [
         {
-          "id": "inspect_book",
-          "label": "泛黃家譜",
+          "id": "doc_genealogy",
+          "label": "泛黃的冊子",
           "type": "inspect",
           "rect": [
             0.18,
@@ -112,11 +352,19 @@
             0.15,
             0.14
           ],
-          "clue_text": "家譜末尾寫著：『唯有神明廳香火重燃，門上封條才會回應雙聲接力咒。』請通知隊友先點燃香爐！"
+          "inspect_title": "文件五・林家族譜",
+          "clue_text": "族譜上每個名字都工工整整，唯獨阿嬤那一格被水漬糊掉，只剩「林門陳氏」四個字。\n\n旁邊有人用鉛筆輕輕寫：「她叫陳阿——」後面被橡皮擦擦掉了，擦得很用力。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_5",
+              "sanity": 4
+            }
+          ]
         },
         {
           "id": "check_door",
-          "label": "貼滿封條的木門",
+          "label": "貼滿封條的門",
           "type": "inspect",
           "rect": [
             0.4,
@@ -124,7 +372,196 @@
             0.2,
             0.46
           ],
-          "clue_text": "門縫裡滲出陰冷的風。等隊友唸完上半句後，立刻在 6 秒內唸出『影退門開，生者通行』！"
+          "inspect_title": "封條上的字",
+          "clue_text": "封條邊緣捲起，底下露出半行舊字：\n\n「影退門開，……」\n\n後半被封條蓋住了。門縫裡有風，風裡有很輕的、模仿人說話的聲音。"
+        },
+        {
+          "id": "to_courtyard",
+          "label": "天井 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "courtyard"
+        }
+      ]
+    },
+    "courtyard": {
+      "title": "天井中庭（唸咒者）",
+      "base_image": "images/courtyard.jpg",
+      "hotspots": [
+        {
+          "id": "well_bucket",
+          "label": "井邊的水缸",
+          "type": "use_item",
+          "rect": [
+            0.35,
+            0.55,
+            0.16,
+            0.2
+          ],
+          "required_item": "鐵鉤",
+          "consume_item": false,
+          "missing_item_message": "水缸底沉著什麼，黑黑的一塊，手搆不到。需要長一點的工具。",
+          "visible_if": [
+            {
+              "not_flag": "tablet_found"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "tablet_found",
+              "value": true
+            },
+            {
+              "action": "give_item",
+              "item": "沉香木牌"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "pickup"
+            },
+            {
+              "action": "show_toast",
+              "message": "鐵鉤勾起一塊沉香木牌，上面刻著一個被磨掉一半的名字。",
+              "color": "#80ed99"
+            },
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_tw_courtyard",
+              "sanity": -6,
+              "message": "井邊有人影走過——那走路的姿勢，是阿嬤。"
+            }
+          ]
+        },
+        {
+          "id": "doc_stele",
+          "label": "牆角的石碑",
+          "type": "inspect",
+          "rect": [
+            0.68,
+            0.5,
+            0.13,
+            0.2
+          ],
+          "inspect_title": "文件六・石碑拓片",
+          "clue_text": "石碑是阿嬤年輕時立的，字被雨打得很淺：\n\n「……生者通行」\n\n碑座刻著小字：「唸咒的人，站門邊；見咒的人，站神明廳。兩邊的聲音要在它學會之前接上。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_6",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_rite",
+          "label": "井欄上的黃紙",
+          "type": "inspect",
+          "rect": [
+            0.15,
+            0.45,
+            0.12,
+            0.14
+          ],
+          "inspect_title": "文件七・井邊祭文",
+          "clue_text": "「祭文：以名釘之，以聲封之。\n\n若後人集齊我留下的所有字，井邊小祠的門會開——我的名字在那裡。拿回名字的人，要替我記得。\n\n記得，是最重的封印。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_7",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "hidden_shrine",
+          "label": "井邊的暗處",
+          "type": "view_switch",
+          "rect": [
+            0.52,
+            0.32,
+            0.08,
+            0.14
+          ],
+          "subtle": true,
+          "target_view": "well_shrine",
+          "when": [
+            {
+              "docs_at_least": 7
+            }
+          ],
+          "locked_message": "井邊的暗處有什麼，但你還看不清。阿嬤留下的字，你還沒集齊。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        },
+        {
+          "id": "back_hall",
+          "label": "← 封門走廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "sealed_door_hall"
+        }
+      ]
+    },
+    "well_shrine": {
+      "title": "井邊小祠（隱藏）",
+      "base_image": "images/well_shrine.jpg",
+      "hotspots": [
+        {
+          "id": "doc_will",
+          "label": "小祠裡的木盒",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.16
+          ],
+          "inspect_title": "文件八・阿嬤的遺書",
+          "clue_text": "木盒裡是一張戶口名簿影本，和阿嬤的字：\n\n「我叫陳阿緞。\n\n緞子的緞。我娘說，女孩子的名字要像布一樣，柔軟但撕不破。\n\n小禾，妳唸咒的時候，心裡想著這個名字。它含了五十年，該吐出來了。」\n\n雨聲裡，有什麼東西在井底，第一次安靜下來。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_tw_8",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "back_courtyard",
+          "label": "← 天井",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "courtyard",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_tw_well",
+              "sanity": -6,
+              "message": "井口探出一張臉——它在學阿嬤的臉，還沒學像。"
+            }
+          ]
         }
       ]
     }
@@ -157,6 +594,11 @@
       "required_prev_spell": "house_part1",
       "require_different_peer": true,
       "relay_window_sec": 6.0,
+      "when": [
+        {
+          "has_flag": "tablet_placed"
+        }
+      ],
       "on_complete": [
         {
           "action": "set_flag",
@@ -169,7 +611,13 @@
         },
         {
           "action": "win_game",
-          "message": "封條應聲碎落，古厝木門在月光中敞開，你們成功逃出了神明廳！"
+          "message": "封條應聲碎落，木門在雨聲中敞開。\n\n你走出老宅時回頭看了一眼——神明廳的香還亮著，像有人剛拜完。村裡的人還是想不起阿嬤的名字，但你記得她叫阿嬤，這就夠了。\n\n井底的聲音沒有跟出來。這一次。",
+          "hidden_when": [
+            {
+              "docs_at_least": 8
+            }
+          ],
+          "hidden_message": "封條碎落的瞬間，你在心裡唸出那個名字：陳阿緞。\n\n井底傳來一聲很長的嘆息，像含了五十年的東西終於吐出來。雨停了。\n\n隔天，戶政事務所的資料不知怎地恢復了：陳阿緞，民國二十八年生。村裡的老人忽然都想起來了——「阿緞啊，她年輕時可是乩身呢。」\n\n你把木牌擦乾淨，重新供上神明廳。這次，牌位上刻的是全名。"
         }
       ]
     }

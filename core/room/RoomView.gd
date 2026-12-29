@@ -172,9 +172,11 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 	# Subtle glowing outline at rest; crisp antique-gold label appears on hover
+	var subtle := bool(hs.get("subtle", false))
+	var is_exit := str(hs.get("type", "")) == "view_switch"
 	var idle_style := StyleBoxFlat.new()
-	idle_style.bg_color = Color(0.0, 0.0, 0.0, 0.03)
-	idle_style.border_color = Color(0.95, 0.84, 0.58, 0.22)
+	idle_style.bg_color = Color(0.0, 0.0, 0.0, 0.02)
+	idle_style.border_color = Color(0.95, 0.84, 0.58, 0.05 if subtle else 0.13)
 	idle_style.set_border_width_all(1)
 	idle_style.set_corner_radius_all(8)
 
@@ -197,7 +199,8 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	lbl.grow_vertical = Control.GROW_DIRECTION_BOTH
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.modulate = Color(0.96, 0.90, 0.74, 0.62)
+	var rest_alpha := 0.55 if is_exit else 0.0
+	lbl.modulate = Color(0.96, 0.90, 0.74, rest_alpha)
 
 	var lbl_bg := StyleBoxFlat.new()
 	lbl_bg.bg_color = Color(0.05, 0.04, 0.04, 0.72)
@@ -207,7 +210,7 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	btn.add_child(lbl)
 
 	btn.mouse_entered.connect(func() -> void: lbl.modulate = Color(1.0, 0.95, 0.78, 1.0))
-	btn.mouse_exited.connect(func() -> void: lbl.modulate = Color(0.96, 0.90, 0.74, 0.62))
+	btn.mouse_exited.connect(func() -> void: lbl.modulate = Color(0.96, 0.90, 0.74, rest_alpha))
 	btn.pressed.connect(func() -> void: InteractionRegistry.execute_hotspot(hs, pack, selected_item))
 
 	_hotspot_layer.add_child(btn)

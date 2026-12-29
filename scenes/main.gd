@@ -11,6 +11,7 @@ const RoomViewScript = preload("res://core/room/RoomView.gd")
 const InspectModalScript = preload("res://ui/InspectModal.gd")
 const KeypadModalScript = preload("res://ui/KeypadModal.gd")
 const SilenceOverlayScript = preload("res://ui/SilenceChallengeOverlay.gd")
+const ScareOverlayScript = preload("res://ui/ScareOverlay.gd")
 
 var _mic_capture: MicCapture
 var _web_stt: WebSpeechSTTProvider
@@ -51,6 +52,9 @@ var _debug_check: CheckBox
 var _last_pack_data: Dictionary = {}
 var _last_builtin_index: int = -1
 var _tutorial_shown: bool = false
+var _scare_overlay: ScareOverlay
+var _docs_label: Label
+var _last_random_scare_ms: int = -100000
 
 
 func _ready() -> void:
@@ -67,7 +71,7 @@ func _ready() -> void:
 		_load_builtin_by_index(0)
 	if not _tutorial_shown:
 		_tutorial_shown = true
-		_show_toast("目標：找線索、選道具操作物件，唸出咒語逃出去（別說禁忌詞）。右上「視角」鈕可切換房間／角色視角；點下方道具欄選中道具後再點物件使用。", Color.html("#f4d58d"), 9.0)
+		_show_toast("目標：探索房間、收集文件拼湊真相，選道具操作物件，唸出咒語逃出去（別說禁忌詞）。畫面微光處可調查，滑鼠移過去會顯示；右上「視角」鈕切換角色，門口標示可移動房間。", Color.html("#f4d58d"), 9.0)
 
 
 func _create_horror_theme() -> Theme:
@@ -148,13 +152,17 @@ func _connect_events() -> void:
 		_selected_item_label.text = "手持：無"
 	)
 	EventBus.pack_loaded.connect(_on_pack_loaded)
-	EventBus.room_view_changed.connect(func(_v: String) -> void: _update_room_header())
+	EventBus.room_view_changed.connect(func(_v: String) -> void:
+		_update_room_header()
+		_maybe_random_scare()
+	)
 	EventBus.role_changed.connect(_on_role_changed)
 	EventBus.sanity_changed.connect(func(v: float) -> void:
 		_sanity_bar.value = v
 		_sanity_value_label.text = "%d / 100" % int(round(v))
 	)
 	EventBus.inventory_changed.connect(_rebuild_inventory)
+	EventBus.state_flag_changed.connect(func(_k: StringName, _v: Variant) -> void: _update_docs_label())
 	EventBus.toast_requested.connect(_show_toast)
 	EventBus.game_outcome_reached.connect(_show_outcome)
 	EventBus.game_log_appended.connect(func(m: String) -> void: _log_box.append_text(m + "\n"))
@@ -162,6 +170,18 @@ func _connect_events() -> void:
 		if f:
 			_log_box.append_text("[語音] %s\n" % t)
 	)
+
+
+func _maybe_random_scare() -> void:
+	# Low sanity: something may cross the room. Rare, with a long cooldown.
+	if GameState.sanity >= 40.0 or GameState.outcome != "playing":
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_random_scare_ms < 90000:
+		return
+	if randf() < 0.18:
+		_last_random_scare_ms = now
+		NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [{"action": "jump_scare", "kind": "walk", "sanity": -4, "message": "有什麼東西從你面前走過去了……"}]})
 
 
 func _load_builtin_by_index(idx: int) -> void:
@@ -208,6 +228,10 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 	_toast_panel.visible = false
 	_show_toast("已載入場景包：%s" % str(pack.get("title", "")), Color.html("#80ed99"), 2.5)
 	_update_room_header()
+	_update_docs_label()
+	var intro := str(pack.get("intro", ""))
+	if not intro.is_empty():
+		EventBus.inspect_requested.emit(str(pack.get("intro_title", pack.get("title", ""))), intro, null)
 
 	var taboo_words: PackedStringArray = PackedStringArray()
 	for t in pack.get("taboos", []):
@@ -225,6 +249,13 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 		var phrase := str(sp.get("display_text", ""))
 		btn.pressed.connect(func() -> void: _mock_stt.simulate_speech(phrase))
 		_quick_spell_box.add_child(btn)
+
+
+func _update_docs_label() -> void:
+	if _docs_label == null:
+		return
+	var total := GameState.docs_total()
+	_docs_label.text = "文件 %d/%d" % [GameState.doc_count(), total] if total > 0 else ""
 
 
 func _update_room_header() -> void:
@@ -276,7 +307,12 @@ func _show_toast(msg: String, color: Color, duration_sec: float = 4.5) -> void:
 
 
 func _show_outcome(outcome_type: String, msg: String) -> void:
-	_outcome_label.text = ("【脫逃成功】\n\n" if outcome_type == "won" else "【挑戰失敗】\n\n") + msg
+	var head := "【脫逃成功】"
+	if outcome_type == "won_hidden":
+		head = "【隱藏結局】"
+	elif outcome_type != "won":
+		head = "【挑戰失敗】"
+	_outcome_label.text = head + "\n\n" + msg
 	_outcome_panel.visible = true
 
 
@@ -353,6 +389,9 @@ func _build_immersive_ui() -> void:
 	_sanity_value_label.text = "100 / 100"
 	stat_row.add_child(_sanity_value_label)
 
+	_docs_label = Label.new()
+	_docs_label.modulate = Color.html("#a7c4bc")
+	stat_row.add_child(_docs_label)
 	_taboo_pill = Label.new()
 	_taboo_pill.modulate = Color.html("#ff758f")
 	stat_row.add_child(_taboo_pill)
@@ -442,6 +481,8 @@ func _build_immersive_ui() -> void:
 	add_child(InspectModalScript.new())
 	add_child(KeypadModalScript.new())
 	add_child(SilenceOverlayScript.new())
+	_scare_overlay = ScareOverlayScript.new()
+	add_child(_scare_overlay)
 
 	_outcome_panel = Control.new()
 	_outcome_panel.visible = false
@@ -462,6 +503,8 @@ func _build_immersive_ui() -> void:
 	outcome_card.add_child(ov)
 	_outcome_label = Label.new()
 	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outcome_label.custom_minimum_size = Vector2(620, 0)
 	_outcome_label.add_theme_font_size_override("font_size", 20)
 	ov.add_child(_outcome_label)
 	var replay_btn := Button.new()
@@ -578,6 +621,12 @@ func _build_immersive_ui() -> void:
 	_debug_check.button_pressed = false
 	_debug_check.toggled.connect(func(on: bool) -> void: _quick_spell_box.visible = on)
 	dv.add_child(_debug_check)
+
+	var scare_check := CheckBox.new()
+	scare_check.text = "Jump scare 驚嚇效果（光敏／心臟不適可關閉）"
+	scare_check.button_pressed = true
+	scare_check.toggled.connect(func(on: bool) -> void: _scare_overlay.enabled = on)
+	dv.add_child(scare_check)
 
 	_quick_spell_box = HBoxContainer.new()
 	_quick_spell_box.visible = false

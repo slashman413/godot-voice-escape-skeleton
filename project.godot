@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="Voice Escape v2.5"
+config/name="Voice Escape v3.0"
 config/description="Photorealistic 2D Scenario-Pack Horror Escape Engine with WebSocket Sync & Web Speech API"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")

@@ -78,7 +78,7 @@ func process_transcript(raw_text: String, is_final: bool = true, source: String 
 
 	if best_spell.is_empty():
 		if blocked_by_prereq:
-			EventBus.toast_requested.emit("咒語唸對了，但還沒有反應：先完成場景機關（點香／開櫃／點燭台）再唸。", Color.html("#ffd166"))
+			EventBus.toast_requested.emit("咒語唸對了，但還沒有反應：先完成場景機關、集齊條件再唸。", Color.html("#ffd166"))
 		elif partial_match:
 			EventBus.toast_requested.emit("只唸對一部分咒語，沒有反應：請完整唸出整句。", Color.html("#ffd166"))
 		elif source == "manual":

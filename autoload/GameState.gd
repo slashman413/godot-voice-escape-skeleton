@@ -35,6 +35,7 @@ func apply_loaded_pack(pack_data: Dictionary, broadcast_to_peers: bool = false) 
 
 	ritual_sync.load_spells_from_pack(pack_data.get("spells", []))
 	AudioManager.load_pack_audio(pack_data.get("_audio", {}))
+	AudioManager.set_ambience(str(pack_data.get("ambience", "")))
 
 	var roles: Array = pack_data.get("roles", ["seer", "chanter"])
 	if not roles.has(local_role) and not roles.is_empty():
@@ -81,6 +82,18 @@ func has_flag(key: String) -> bool:
 
 func has_item(item_id: String) -> bool:
 	return inventory.has(item_id)
+
+
+func doc_count() -> int:
+	var n := 0
+	for k in flags.keys():
+		if str(k).begins_with("doc_") and bool(flags[k]):
+			n += 1
+	return n
+
+
+func docs_total() -> int:
+	return int(active_pack.get("documents_total", 0))
 
 
 func sync_full_state_to_peer(peer_id: int) -> void:
@@ -158,6 +171,8 @@ func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 		"state_scare":
 			AudioManager.play_sfx("scare")
 			EventBus.scare_triggered.emit(float(payload.get("intensity", 0.8)))
+		"state_jump_scare":
+			EventBus.jump_scare_requested.emit(str(payload.get("kind", "shadow")), str(payload.get("message", "")))
 		"state_outcome":
 			outcome = str(payload.get("outcome", "won"))
 			EventBus.game_outcome_reached.emit(outcome, str(payload.get("message", "")))

@@ -1,9 +1,13 @@
 {
   "id": "abandoned_hospital",
-  "title": "廢棄療養院：B2 藥局",
-  "subtitle": "病歷密碼鎖＋保持安靜躲巡房＋對講機報暗號",
+  "title": "廢棄療養院：夜班的人",
+  "subtitle": "姊姊失蹤的第十年",
   "lang": "zh-TW",
   "initial_sanity": 100,
+  "ambience": "amb_hospital",
+  "documents_total": 8,
+  "intro_title": "夜班",
+  "intro": "姊姊陳以安十年前在這間療養院上夜班，然後「離職」了。\n\n沒有離職證明，沒有最後一通電話。院方說她偷了管制藥品跑了，家人信了十年——除了你。\n\n今晚 B2 的封鎖要拆除了。你從維修通道溜進來，手機沒訊號，空調還在運轉，心電圖的聲音從某間病房傳出來，規律得不像廢棄了十年。\n\n（收集文件拼湊真相；密碼要從文件推理，不要亂試。別說禁忌詞——有人在聽。）",
   "roles": [
     "seer",
     "chanter"
@@ -18,21 +22,49 @@
       "base_image": "images/records_room.jpg",
       "hotspots": [
         {
-          "id": "read_chart",
-          "label": "沾血病歷表",
+          "id": "doc_handover",
+          "label": "桌上的交班本",
           "type": "inspect",
           "rect": [
             0.04,
             0.47,
-            0.34,
-            0.24
+            0.2,
+            0.2
           ],
-          "closeup_image": "images/clue_chart.jpg",
-          "clue_text": "【B2 藥櫃密碼：4072】\n緊急撤離無線電暗號：『七號病房申請轉移』\n※ 切勿說出禁忌詞：醫生、救命"
+          "inspect_title": "文件一・交班紀錄",
+          "clue_text": "最後一頁是姊姊的字，日期是她失蹤那天：\n\n「夜班：陳以安（員工編號 A-114072）。七號房阿哲又說牆裡有人走路，我去看了，沒有。\n\n院長今晚又來 B2 了。他不查房，他只去藥局。\n\n如果我沒交班，找藥櫃。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_1",
+              "sanity": 4
+            }
+          ],
+          "closeup_image": "images/clue_chart.jpg"
+        },
+        {
+          "id": "doc_chart",
+          "label": "抽屜裡的病歷",
+          "type": "inspect",
+          "rect": [
+            0.3,
+            0.55,
+            0.14,
+            0.14
+          ],
+          "inspect_title": "文件二・七號病房病歷",
+          "clue_text": "病人：林阿哲，17 歲。入院日期：3 月 14 日。診斷欄被塗改過三次，最後寫的是「適應障礙」。\n\n用藥紀錄全是代號：X-7、X-7、X-7。簽名醫師那一欄，永遠是同一個潦草的簽名。\n\n備註（姊姊的字）：「他不是病人。他是被選的。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_2",
+              "sanity": 4
+            }
+          ]
         },
         {
           "id": "wall_intercom",
-          "label": "緊急對講機",
+          "label": "牆上的對講機",
           "type": "inspect",
           "rect": [
             0.79,
@@ -40,28 +72,264 @@
             0.15,
             0.32
           ],
-          "clue_text": "紅燈閃爍中：等隊友解開藥櫃並撐過巡房後，對麥克風唸出『七號病房申請轉移』即可解鎖出口。"
+          "inspect_title": "緊急對講機",
+          "clue_text": "紅燈還亮著，線路是通的。面板上貼著姊姊的字條：\n\n「撤離暗號的格式：__號病房申請__。\n前半在病房裡，後半……你知道的，他等了十年。」"
+        },
+        {
+          "id": "to_nurse",
+          "label": "護理站 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "nurse_station"
+        }
+      ]
+    },
+    "nurse_station": {
+      "title": "護理站（見咒者）",
+      "base_image": "images/nurse_station.jpg",
+      "hotspots": [
+        {
+          "id": "doc_schedule",
+          "label": "牆上的值班表",
+          "type": "inspect",
+          "rect": [
+            0.15,
+            0.25,
+            0.16,
+            0.22
+          ],
+          "inspect_title": "文件三・值班表",
+          "clue_text": "十年前的班表，姊姊的名字被紅筆劃掉，旁邊寫「離職」。\n\n但劃掉的那一格底下，她自己寫的小字還在：「B2 藥櫃密碼，記不住就想我的員工編號——後面那四碼。」\n\n值班表邊緣還有一行：「七號房門禁密碼是他入院那天，月日四碼。他說這樣他才記得自己是哪天進來的。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_3",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_graffiti",
+          "label": "櫃子後的塗鴉",
+          "type": "inspect",
+          "rect": [
+            0.6,
+            0.5,
+            0.14,
+            0.16
+          ],
+          "inspect_title": "文件四・牆上塗鴉",
+          "clue_text": "櫃子後面的牆上，用指甲刻的：\n\n「不要叫醫生。不要喊救命。\n他聽到這兩個詞，就知道你醒著。\n\n——阿哲」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_4",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_card",
+          "label": "抽屜深處的塑膠片",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.62,
+            0.1,
+            0.08
+          ],
+          "item_id": "門禁卡",
+          "item_label": "門禁卡",
+          "visible_if": [
+            {
+              "not_item": "門禁卡"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_ho_nurse",
+              "sanity": -5,
+              "message": "走廊盡頭，有人推著車走過去。車輪聲……停在門外。"
+            }
+          ]
+        },
+        {
+          "id": "back_records",
+          "label": "← 病歷室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "records_office"
+        },
+        {
+          "id": "to_ward7",
+          "label": "七號病房 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "ward7",
+          "when": [
+            {
+              "has_flag": "ward7_open"
+            }
+          ],
+          "locked_message": "七號病房的門禁燈是紅的。門邊有密碼面板，也要刷卡。"
+        },
+        {
+          "id": "ward7_keypad",
+          "label": "門邊的面板",
+          "type": "keypad",
+          "rect": [
+            0.86,
+            0.4,
+            0.1,
+            0.18
+          ],
+          "code": "0314",
+          "hint": "四位數。跟七號房的病人有關——文件裡有他的日子。",
+          "when": [
+            {
+              "has_item": "門禁卡"
+            }
+          ],
+          "locked_message": "面板沒反應。先刷卡，卡應該在護理站某處。",
+          "visible_if": [
+            {
+              "not_flag": "ward7_open"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "ward7_open",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "門禁燈轉綠。七號病房的門，開了一條縫。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -10
+            },
+            {
+              "action": "trigger_scare",
+              "intensity": 0.6
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤，警示音在走廊裡迴盪（理智 -10）",
+              "color": "#ff4d6d"
+            }
+          ]
+        }
+      ]
+    },
+    "ward7": {
+      "title": "七號病房（見咒者）",
+      "base_image": "images/ward7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_diary",
+          "label": "床墊下的本子",
+          "type": "inspect",
+          "rect": [
+            0.3,
+            0.6,
+            0.15,
+            0.12
+          ],
+          "inspect_title": "文件五・阿哲的日記",
+          "clue_text": "「3/14 我進來了。他們說我有病。\n3/20 藥讓我聽見牆裡的腳步。\n4/02 以安姐說她會帶我出去。她說撤離的時候要對對講機講：七號病房申請轉移。講了，門就會開。\n4/09 她沒來。牆裡的腳步停在藥局那邊了。\n\n後面的頁數全是同一個字：等、等、等。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_5",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_key",
+          "label": "床頭櫃的夾層",
+          "type": "pickup",
+          "rect": [
+            0.62,
+            0.45,
+            0.1,
+            0.1
+          ],
+          "item_id": "小鑰匙",
+          "item_label": "小鑰匙",
+          "visible_if": [
+            {
+              "not_item": "小鑰匙"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_ho_ward7",
+              "sanity": -6,
+              "message": "床上……剛才有人躺著。你眨眼的瞬間，被子是平的。"
+            }
+          ]
+        },
+        {
+          "id": "back_nurse",
+          "label": "← 護理站",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "nurse_station"
         }
       ]
     },
     "pharmacy_ward": {
-      "title": "B2 封鎖藥局（唸咒者）",
+      "title": "B2 藥局（唸咒者）",
       "base_image": "images/pharmacy_locked.jpg",
       "alt_image": "images/pharmacy_unlocked.jpg",
       "alt_flag": "hospital_escaped",
       "hotspots": [
         {
           "id": "med_keypad",
-          "label": "藥櫃電子鎖",
+          "label": "藥櫃的電子鎖",
           "type": "keypad",
-          "code": "4072",
-          "hint": "請向檔案室隊友詢問 4 位數病歷密碼",
           "rect": [
             0.29,
             0.28,
             0.21,
             0.54
           ],
+          "code": "4072",
+          "hint": "四位數。姊姊說過，記不住就想她的員工編號。",
           "visible_if": [
             {
               "not_flag": "cabinet_opened"
@@ -79,8 +347,15 @@
             },
             {
               "action": "show_toast",
-              "message": "藥櫃解鎖！警報響起——快點擊右側鐵門躲避巡房！",
+              "message": "藥櫃開了。警報響起——走廊那邊，有腳步聲在靠近！",
               "color": "#ffd166"
+            },
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_ho_cabinet",
+              "sanity": -6,
+              "message": "藥櫃的玻璃上，映著一張站在你身後的臉。"
             }
           ],
           "on_fail": [
@@ -100,17 +375,104 @@
           ]
         },
         {
+          "id": "pickup_usb",
+          "label": "藥櫃深處的鐵盒",
+          "type": "use_item",
+          "rect": [
+            0.55,
+            0.5,
+            0.12,
+            0.12
+          ],
+          "required_item": "小鑰匙",
+          "consume_item": false,
+          "missing_item_message": "鐵盒鎖著，鎖孔很小。鑰匙不在這裡——想想誰會藏鑰匙，藏在哪裡。",
+          "visible_if": [
+            {
+              "has_flag": "cabinet_opened"
+            },
+            {
+              "not_item": "證據USB"
+            }
+          ],
+          "effects": [
+            {
+              "action": "give_item",
+              "item": "證據USB"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "pickup"
+            },
+            {
+              "action": "show_toast",
+              "message": "鐵盒裡是姊姊藏的 USB，標籤寫著：「X-7 試藥紀錄，給我妹。」",
+              "color": "#80ed99"
+            }
+          ]
+        },
+        {
+          "id": "hidden_door",
+          "label": "櫃子後的牆縫",
+          "type": "view_switch",
+          "rect": [
+            0.78,
+            0.35,
+            0.07,
+            0.3
+          ],
+          "subtle": true,
+          "target_view": "hidden_ward",
+          "when": [
+            {
+              "has_flag": "cabinet_opened"
+            }
+          ],
+          "locked_message": "牆縫後面有風，但櫃子擋著，推不動。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            },
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_ho_hidden",
+              "sanity": -5,
+              "message": "夾層裡有人站著，面對牆壁，一動也不動。"
+            }
+          ]
+        },
+        {
+          "id": "to_corridor",
+          "label": "B2 走廊 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "corridor"
+        }
+      ]
+    },
+    "corridor": {
+      "title": "B2 走廊（唸咒者）",
+      "base_image": "images/corridor.jpg",
+      "hotspots": [
+        {
           "id": "patrol_silence",
-          "label": "躲避走廊巡房（保持安靜 5 秒）",
+          "label": "走廊盡頭的腳步聲",
           "type": "silence_trigger",
-          "duration_sec": 5.0,
-          "max_db": -26.0,
           "rect": [
             0.66,
             0.18,
             0.22,
             0.66
           ],
+          "duration_sec": 5.0,
+          "max_db": -26.0,
           "visible_if": [
             {
               "has_flag": "cabinet_opened"
@@ -131,7 +493,7 @@
             },
             {
               "action": "show_toast",
-              "message": "腳步聲遠去了！現在快對麥克風報出『七號病房申請轉移』！",
+              "message": "腳步聲在門外停了很久，終於遠去。現在，去對講機報暗號。",
               "color": "#80ed99"
             }
           ],
@@ -150,6 +512,96 @@
               "color": "#ff4d6d"
             }
           ]
+        },
+        {
+          "id": "doc_signoff",
+          "label": "牆上的簽收單",
+          "type": "inspect",
+          "rect": [
+            0.15,
+            0.4,
+            0.14,
+            0.18
+          ],
+          "inspect_title": "文件六・藥品簽收單",
+          "clue_text": "X-7 批次簽收單，簽收人全是同一個潦草簽名。\n\n最後一張的備註欄，姊姊的字：「這批藥的受試者名單我影印了，藏在夾層。院長如果看到這張——你已經來不及了。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_6",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "back_pharmacy",
+          "label": "← 藥局",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "pharmacy_ward"
+        }
+      ]
+    },
+    "hidden_ward": {
+      "title": "藥局夾層（隱藏）",
+      "base_image": "images/hidden_ward.jpg",
+      "hotspots": [
+        {
+          "id": "doc_list",
+          "label": "牆上的名單",
+          "type": "inspect",
+          "rect": [
+            0.3,
+            0.4,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "文件七・試藥名單",
+          "clue_text": "十七個名字，年齡 15 到 19，全部標註「適應障礙」。\n\n最後一行是後來加上去的，字跡抖得很厲害：\n\n「陳以安，24 歲。自己送上門的。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_7",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_sister",
+          "label": "地上的錄音筆逐字稿",
+          "type": "inspect",
+          "rect": [
+            0.58,
+            0.62,
+            0.15,
+            0.12
+          ],
+          "inspect_title": "文件八・姊姊的最後紀錄",
+          "clue_text": "「錄音轉文字，僅存片段：\n\n……他們把我關在夾層，說等我『冷靜』。阿哲，對不起，姊姊沒帶你出去。\n\n小安，如果妳找到這裡，不要哭。把 USB 交給記者，把名單唸出來。我們不是離職，我們是被消失的。\n\n門外有腳步聲。他來了。不要叫醫生，不要喊——」\n\n（錄音結束）」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ho_8",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "back_pharmacy2",
+          "label": "← 藥局",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "pharmacy_ward"
         }
       ]
     }
@@ -180,7 +632,16 @@
         },
         {
           "action": "win_game",
-          "message": "出口指示燈轉為綠光，厚重鐵門緩緩開啟，你們衝出了 B2 藥局！"
+          "message": "對講機沙沙作響，然後傳來一個你等了十年的聲音——是錄音，是姊姊預錄的撤離確認。\n\n出口指示燈轉綠，鐵門緩緩開啟。你衝出 B2 時，天還沒亮。\n\n你活著出來了。但姊姊和阿哲的故事，還留在那棟樓裡。",
+          "hidden_when": [
+            {
+              "docs_at_least": 8
+            },
+            {
+              "has_item": "證據USB"
+            }
+          ],
+          "hidden_message": "你對著對講機唸完暗號，姊姊的錄音響起。鐵門開啟，你帶著 USB 和十七個名字衝出 B2。\n\n三個月後，報導刊出：療養院非法試藥、院長被起訴、十七名「離職/出院」的青少年全數找到下落。\n\n姊姊的名字從「竊藥離職」更正為「吹哨者」。阿哲的母親在記者會上說：「我兒子等這句話，等了十年。」\n\n你把交班本放在姊姊墓前。最後一頁，你補上了一行：夜班，交班完成。"
         }
       ]
     }

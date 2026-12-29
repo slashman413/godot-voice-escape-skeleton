@@ -27,7 +27,7 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 			AudioManager.play_sfx("click")
 			var textures: Dictionary = pack.get("_textures", {})
 			var tex: Texture2D = textures.get(str(hotspot.get("closeup_image", "")), null)
-			EventBus.inspect_requested.emit(str(hotspot.get("label", "線索")), str(hotspot.get("clue_text", "")), tex)
+			EventBus.inspect_requested.emit(str(hotspot.get("inspect_title", hotspot.get("label", "線索"))), str(hotspot.get("clue_text", "")), tex)
 			_dispatch_effects_if_any(hotspot.get("effects", []))
 
 		"pickup":
@@ -73,6 +73,7 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 			var target_view := str(hotspot.get("target_view", ""))
 			if not target_view.is_empty():
 				GameState.switch_local_view(target_view)
+				_dispatch_effects_if_any(hotspot.get("effects", []))
 
 		"silence_trigger":
 			AudioManager.play_sfx("scare")

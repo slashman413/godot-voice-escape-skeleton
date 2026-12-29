@@ -20,6 +20,10 @@ func check_conditions(conditions: Array) -> bool:
 			return false
 		if cond.has("sanity_below") and GameState.sanity >= float(cond["sanity_below"]):
 			return false
+		if cond.has("sanity_at_least") and GameState.sanity < float(cond["sanity_at_least"]):
+			return false
+		if cond.has("docs_at_least") and GameState.doc_count() < int(cond["docs_at_least"]):
+			return false
 	return true
 
 
@@ -67,11 +71,37 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 					"message": str(eff.get("message", "")),
 					"color": str(eff.get("color", "#f2e8cf")),
 				})
+			"collect_doc":
+				var key := str(eff.get("key", ""))
+				if not key.is_empty() and not GameState.has_flag(key):
+					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": key, "value": true})
+					var delta := float(eff.get("sanity", 4.0))
+					if delta != 0.0:
+						NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(GameState.sanity + delta, 0.0, 100.0)})
+					NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "whisper"})
+					var total := GameState.docs_total()
+					if total > 0:
+						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": "收集文件 %d / %d（理智 +%d）" % [GameState.doc_count() + 1, total, int(delta)], "color": "#a7c4bc"})
+			"jump_scare":
+				var once_key := str(eff.get("once_flag", ""))
+				if once_key.is_empty() or not GameState.has_flag(once_key):
+					if not once_key.is_empty():
+						NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": once_key, "value": true})
+					var sdelta := float(eff.get("sanity", -5.0))
+					if sdelta != 0.0:
+						NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(GameState.sanity + sdelta, 0.0, 100.0)})
+					NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": str(eff.get("kind", "shadow")), "message": str(eff.get("message", ""))})
 			"win_game":
+				var hidden_when: Array = eff.get("hidden_when", [])
+				var is_hidden := not hidden_when.is_empty() and check_conditions(hidden_when)
+				var msg := str(eff.get("hidden_message", "")) if is_hidden else str(eff.get("message", "你們成功逃出了這場夢魘！"))
+				var total_docs := GameState.docs_total()
+				if total_docs > 0:
+					msg += "\n\n（文件收集 %d / %d）" % [GameState.doc_count(), total_docs]
 				NetworkManager.broadcast_from_host({
 					"cmd": "state_outcome",
-					"outcome": "won",
-					"message": str(eff.get("message", "你們成功逃出了這場夢魘！")),
+					"outcome": "won_hidden" if is_hidden else "won",
+					"message": msg,
 				})
 			"log":
 				NetworkManager.broadcast_from_host({

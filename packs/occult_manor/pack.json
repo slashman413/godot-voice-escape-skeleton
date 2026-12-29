@@ -1,20 +1,24 @@
 {
   "id": "occult_manor",
-  "title": "歐美古宅：雙子燭台密室",
-  "subtitle": "同步點亮雙子燭台＋進入地下密室＋驅魔咒語",
+  "title": "歐美古宅：叔公的名字",
+  "subtitle": "鏡中人的契約",
   "lang": "zh-TW",
   "initial_sanity": 100,
+  "ambience": "amb_manor",
+  "documents_total": 8,
+  "intro_title": "繼承",
+  "intro": "叔公過世了，你繼承了這座莊園——和一條遺囑附則：\n\n「繼承人須在莊園住滿一夜。夜裡若有人用我的聲音叫你，不要應；若鏡子裡的人先笑，閉上眼睛。」\n\n叔公是民俗學者，晚年足不出戶，鄰居說他常對著鏡子說話，說話的聲音有兩個。\n\n今晚風很大，壁爐自己熄了。禮拜堂的兩座燭台，一座亮著，一座不亮。\n\n（收集文件拼湊真相；咒語拆在文件裡。別說禁忌詞——它在收集名字。）",
   "roles": [
     "seer",
     "chanter"
   ],
   "role_start_views": {
     "seer": "manor_hall",
-    "chanter": "manor_hall"
+    "chanter": "gallery"
   },
   "views": {
     "manor_hall": {
-      "title": "古宅禮拜堂",
+      "title": "古宅禮拜堂（見咒者）",
       "base_image": "images/manor_hall.jpg",
       "alt_image": "images/manor_hall_lit.jpg",
       "alt_when": [
@@ -27,68 +31,166 @@
       ],
       "hotspots": [
         {
-          "id": "toggle_north_candle",
-          "label": "北方燭台",
-          "type": "toggle",
+          "id": "light_north",
+          "label": "左邊的燭台",
+          "type": "use_item",
           "rect": [
             0.12,
             0.32,
             0.15,
-            0.56
+            0.4
+          ],
+          "required_item": "打火機",
+          "consume_item": false,
+          "missing_item_message": "燭芯是好的，缺火。叔公抽菸斗，火源應該在書房。",
+          "visible_if": [
+            {
+              "not_flag": "north_candle"
+            }
           ],
           "effects": [
             {
-              "action": "toggle_flag",
-              "key": "north_candle"
+              "action": "set_flag",
+              "key": "north_candle",
+              "value": true
             },
             {
               "action": "play_sfx",
-              "sfx": "pickup"
+              "sfx": "unlock"
             },
             {
               "action": "show_toast",
-              "message": "已切換北方燭台！",
+              "message": "北方燭台亮起。火焰往同一個方向倒，像有人在吹。",
               "color": "#ffd166"
             }
           ]
         },
         {
-          "id": "toggle_south_candle",
-          "label": "南方燭台",
-          "type": "toggle",
+          "id": "light_south",
+          "label": "右邊的燭台",
+          "type": "use_item",
           "rect": [
             0.73,
             0.32,
             0.15,
-            0.56
+            0.4
+          ],
+          "required_item": "打火機",
+          "consume_item": false,
+          "missing_item_message": "這座燭台的燭芯燒焦捲曲了，直接點不著。得先修燭芯——而且缺火源。",
+          "when": [
+            {
+              "has_flag": "south_trimmed"
+            }
+          ],
+          "locked_message": "燭芯焦黑捲曲，點不著。需要修剪燭芯的工具。",
+          "visible_if": [
+            {
+              "not_flag": "south_candle"
+            }
           ],
           "effects": [
             {
-              "action": "toggle_flag",
-              "key": "south_candle"
+              "action": "set_flag",
+              "key": "south_candle",
+              "value": true
             },
             {
               "action": "play_sfx",
-              "sfx": "pickup"
+              "sfx": "unlock"
             },
             {
               "action": "show_toast",
-              "message": "已切換南方燭台！",
+              "message": "南方燭台亮起。禮拜堂正中央的石板，緩緩沉了下去。",
+              "color": "#80ed99"
+            },
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_ma_candles",
+              "sanity": -5,
+              "message": "兩座燭台之間，站著一個人影。火光一晃，沒了。"
+            }
+          ]
+        },
+        {
+          "id": "trim_south",
+          "label": "右邊的燭台",
+          "type": "use_item",
+          "rect": [
+            0.73,
+            0.32,
+            0.15,
+            0.4
+          ],
+          "required_item": "銀燭剪",
+          "consume_item": false,
+          "missing_item_message": "燭芯焦黑捲曲。需要修剪的工具，畫廊那邊找找。",
+          "visible_if": [
+            {
+              "not_flag": "south_trimmed"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "south_trimmed",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "click"
+            },
+            {
+              "action": "show_toast",
+              "message": "銀燭剪剪掉焦芯，露出乾淨的燭芯。現在缺火。",
               "color": "#ffd166"
             }
           ]
         },
         {
-          "id": "enter_crypt",
-          "label": "進入地下密室",
+          "id": "doc_obituary",
+          "label": "門邊的訃聞",
+          "type": "inspect",
+          "rect": [
+            0.45,
+            0.6,
+            0.13,
+            0.12
+          ],
+          "inspect_title": "文件一・叔公的訃聞",
+          "clue_text": "訃聞印得很正式，唯獨名字那一欄是空的——印刷廠說，檔案送來時名字就已經不見了。\n\n底下有人用鋼筆補了一行，又塗掉，只剩一個字母：「E——」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_1",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "to_library",
+          "label": "書房 →",
           "type": "view_switch",
-          "target_view": "secret_crypt",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "library"
+        },
+        {
+          "id": "enter_crypt",
+          "label": "沉下去的石板",
+          "type": "view_switch",
           "rect": [
             0.39,
             0.24,
             0.22,
-            0.54
+            0.5
           ],
+          "target_view": "secret_crypt",
           "when": [
             {
               "has_flag": "north_candle"
@@ -97,38 +199,398 @@
               "has_flag": "south_candle"
             }
           ],
-          "locked_message": "石門被鐵鍊鎖死，必須先同時點亮左右兩座燭台。"
+          "locked_message": "石板被鐵鍊鎖死，紋風不動。兩座燭台的火，好像是它的鑰匙。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            },
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_ma_crypt",
+              "sanity": -5,
+              "message": "樓梯下方，有人先你一步走下去了。"
+            }
+          ]
+        }
+      ]
+    },
+    "library": {
+      "title": "書房（見咒者）",
+      "base_image": "images/library.jpg",
+      "hotspots": [
+        {
+          "id": "doc_diary",
+          "label": "書桌上的日記",
+          "type": "inspect",
+          "rect": [
+            0.25,
+            0.55,
+            0.15,
+            0.12
+          ],
+          "inspect_title": "文件二・叔公的日記",
+          "clue_text": "「她過世後，我聽不見她的聲音了。鏡子裡那位說，它可以替我記得——只要我把名字借給它用。\n\n我簽了。起初它只是學她說話。後來它開始學我。\n\n雙燭台是祖父留下的封印：兩火齊明，密室才開。驅散的詞我拆成兩半，一半在契約裡，一半在石碑上。它偷不全，就出不來。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_2",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_folklore",
+          "label": "攤開的民俗筆記",
+          "type": "inspect",
+          "rect": [
+            0.55,
+            0.5,
+            0.14,
+            0.12
+          ],
+          "inspect_title": "文件三・民俗筆記",
+          "clue_text": "「鏡中存在以名字為食。說出『鏡子』，它知道你看見它；說出『名字』，它開始找你的。\n\n封印裂縫的方法：鐵釘釘住法陣的影子，再唸驅散詞。鐵釘要沾過酒窖的陳酒——祖父說，酒能讓影子變重。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_3",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_lighter",
+          "label": "菸斗旁的小東西",
+          "type": "pickup",
+          "rect": [
+            0.72,
+            0.62,
+            0.09,
+            0.08
+          ],
+          "item_id": "打火機",
+          "item_label": "打火機",
+          "visible_if": [
+            {
+              "not_item": "打火機"
+            }
+          ]
+        },
+        {
+          "id": "back_hall",
+          "label": "← 禮拜堂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "manor_hall"
+        }
+      ]
+    },
+    "gallery": {
+      "title": "畫廊（唸咒者）",
+      "base_image": "images/gallery.jpg",
+      "hotspots": [
+        {
+          "id": "doc_portraits",
+          "label": "家族畫像",
+          "type": "inspect",
+          "rect": [
+            0.2,
+            0.3,
+            0.16,
+            0.25
+          ],
+          "inspect_title": "文件四・畫像說明牌",
+          "clue_text": "歷代莊園主的畫像，臉全被刮花了，只剩叔公那幅還完整——但畫裡的叔公，眼睛看的方向和照片裡不一樣。\n\n說明牌背面刻著：「它先吃畫像裡的臉，再吃活人的。鏡室在畫廊盡頭，門和牆同色。集齊我的字，門會自己顯形。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_4",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "doc_contract",
+          "label": "畫框後的紙",
+          "type": "inspect",
+          "rect": [
+            0.55,
+            0.45,
+            0.13,
+            0.14
+          ],
+          "inspect_title": "文件五・契約副本",
+          "clue_text": "契約的文字大半褪色，只剩關鍵句還在：\n\n「……以名換聲，鏡中人代為保管。驅散之詞前半：『驅散暗影』。後半不在此處，它拿不到。」\n\n簽名欄是空的。不是沒簽——是簽名被吃掉了。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_5",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_scissors",
+          "label": "展示櫃裡的銀器",
+          "type": "pickup",
+          "rect": [
+            0.75,
+            0.6,
+            0.1,
+            0.1
+          ],
+          "item_id": "銀燭剪",
+          "item_label": "銀燭剪",
+          "visible_if": [
+            {
+              "not_item": "銀燭剪"
+            }
+          ]
+        },
+        {
+          "id": "hidden_mirror",
+          "label": "畫廊盡頭的牆",
+          "type": "view_switch",
+          "rect": [
+            0.9,
+            0.3,
+            0.07,
+            0.35
+          ],
+          "subtle": true,
+          "target_view": "mirror_room",
+          "when": [
+            {
+              "docs_at_least": 7
+            }
+          ],
+          "locked_message": "牆面有一道幾乎看不見的縫。叔公說，集齊他的字，門會顯形。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        },
+        {
+          "id": "to_hall",
+          "label": "← 禮拜堂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "manor_hall"
         }
       ]
     },
     "secret_crypt": {
-      "title": "地下招魂密室",
+      "title": "地下密室（唸咒者）",
       "base_image": "images/manor_crypt.jpg",
       "hotspots": [
         {
-          "id": "back_to_hall",
-          "label": "← 返回禮拜堂",
-          "type": "view_switch",
-          "target_view": "manor_hall",
-          "rect": [
-            0.04,
-            0.78,
-            0.18,
-            0.1
-          ]
-        },
-        {
-          "id": "read_stone_tablet",
-          "label": "祭壇刻紋石碑",
+          "id": "doc_tablet",
+          "label": "祭壇上的石碑",
           "type": "inspect",
           "rect": [
             0.31,
             0.25,
             0.16,
-            0.36
+            0.3
           ],
-          "closeup_image": "images/clue_tablet.jpg",
-          "clue_text": "石碑刻著封閉裂縫的驅魔詞：\n『驅散暗影，封閉裂縫』\n※ 禁忌詞：鏡子、名字（說出口即遭反噬）"
+          "inspect_title": "文件六・石碑刻紋",
+          "clue_text": "石碑刻著驅散詞的後半：\n\n「……封閉裂縫」\n\n碑座小字：「唸之前，先釘住法陣的影子。影子沒釘住，詞會被它學走。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_6",
+              "sanity": 4
+            }
+          ],
+          "closeup_image": "images/clue_tablet.jpg"
+        },
+        {
+          "id": "pin_rift",
+          "label": "地上的法陣",
+          "type": "use_item",
+          "rect": [
+            0.45,
+            0.62,
+            0.2,
+            0.18
+          ],
+          "required_item": "沾酒的鐵釘",
+          "consume_item": true,
+          "missing_item_message": "法陣的影子在地上緩緩移動，像水。需要能釘住影子的東西——民俗筆記裡提過。",
+          "visible_if": [
+            {
+              "not_flag": "rift_pinned"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "rift_pinned",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鐵釘釘進法陣的影子。整個密室的空氣，凝固了。",
+              "color": "#80ed99"
+            }
+          ]
+        },
+        {
+          "id": "to_cellar",
+          "label": "酒窖 →",
+          "type": "view_switch",
+          "rect": [
+            0.81,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "wine_cellar"
+        },
+        {
+          "id": "back_hall2",
+          "label": "← 禮拜堂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "manor_hall"
+        }
+      ]
+    },
+    "wine_cellar": {
+      "title": "酒窖（唸咒者）",
+      "base_image": "images/wine_cellar.jpg",
+      "hotspots": [
+        {
+          "id": "doc_ledger",
+          "label": "酒桶上的帳本",
+          "type": "inspect",
+          "rect": [
+            0.25,
+            0.5,
+            0.14,
+            0.12
+          ],
+          "inspect_title": "文件七・酒窖帳本",
+          "clue_text": "帳本記著每年的酒，唯獨最老那桶的年份被刮掉，旁邊寫：「這桶不賣。釘子泡在裡面，泡了六十年。\n\n誰要用，誰就是繼承人。對不起。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_7",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "pickup_nail",
+          "label": "最老那桶酒",
+          "type": "pickup",
+          "rect": [
+            0.6,
+            0.45,
+            0.13,
+            0.18
+          ],
+          "item_id": "沾酒的鐵釘",
+          "item_label": "沾酒的鐵釘",
+          "visible_if": [
+            {
+              "not_item": "沾酒的鐵釘"
+            },
+            {
+              "not_flag": "rift_pinned"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_ma_cellar",
+              "sanity": -6,
+              "message": "酒桶之間，吊著一個人形。晃了一下——是你的影子？"
+            }
+          ]
+        },
+        {
+          "id": "back_crypt",
+          "label": "← 密室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "secret_crypt"
+        }
+      ]
+    },
+    "mirror_room": {
+      "title": "鏡室（隱藏）",
+      "base_image": "images/mirror_room.jpg",
+      "hotspots": [
+        {
+          "id": "doc_truename",
+          "label": "鏡框後的文件",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.45,
+            0.16,
+            0.16
+          ],
+          "inspect_title": "文件八・叔公的真名",
+          "clue_text": "出生證明影本，和叔公的字：\n\n「我叫 Edmund Ashworth。\n\n它吃掉了所有人記憶裡的這個名字，但紙還記得。繼承人：唸驅散詞的時候，心裡想著我的名字。\n\n它含著我的名字六十年，早就忘了自己沒有臉。把名字拿回來，它就只是一面鏡子。」",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_ma_8",
+              "sanity": 4
+            }
+          ]
+        },
+        {
+          "id": "back_gallery",
+          "label": "← 畫廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.78,
+            0.16,
+            0.1
+          ],
+          "target_view": "gallery",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_ma_mirror",
+              "sanity": -6,
+              "message": "鏡子裡的你，先笑了。"
+            }
+          ]
         }
       ]
     }
@@ -144,10 +606,7 @@
       "min_match_ratio": 0.5,
       "when": [
         {
-          "has_flag": "north_candle"
-        },
-        {
-          "has_flag": "south_candle"
+          "has_flag": "rift_pinned"
         }
       ],
       "on_complete": [
@@ -162,7 +621,13 @@
         },
         {
           "action": "win_game",
-          "message": "紫色法陣光芒熄滅，石門裂縫徹底封印，你們重見黎明！"
+          "message": "法陣的光熄滅，裂縫緩緩合上。莊園安靜下來，壁爐自己重新燃起。\n\n你住滿了一夜，繼承了莊園。只是偶爾路過鏡子，你會先確認——鏡子裡的人，有沒有先笑。",
+          "hidden_when": [
+            {
+              "docs_at_least": 8
+            }
+          ],
+          "hidden_message": "你唸完驅散詞，心裡想著那個名字：Edmund Ashworth。\n\n所有鏡子同時發出一聲輕響，像有什麼被吐了出來。禮拜堂叔公的畫像，眼睛看回了正確的方向。\n\n隔天，律師來電：遺囑上的名字恢復了，訃聞重印，鄰居們忽然都想起——「Edmund 老先生啊，他太太過世後，就沒再笑過。」\n\n你把出生證明影本裱起來，掛在畫廊盡頭。鏡室的門，再也沒有顯形過。"
         }
       ]
     }
