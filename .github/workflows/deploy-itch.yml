@@ -1,0 +1,42 @@
+name: Deploy to itch.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4.3 + export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          chmod +x godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/tpz
+          cp /tmp/tpz/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+
+      - name: Export Web build
+        run: |
+          mkdir -p build/web
+          ./godot --headless --import || true
+          ./godot --headless --export-release "Web" build/web/index.html
+          printf '/*\n  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Embedder-Policy: require-corp\n' > build/web/_headers
+          ls -lh build/web
+
+      - name: Install butler
+        run: |
+          wget -q https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default -O butler.zip
+          unzip -q butler.zip
+          chmod +x butler
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_API_KEY }}
+        run: ./butler push build/web slashman413/voice-escape-v2:html5
