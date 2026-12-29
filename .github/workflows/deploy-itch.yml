@@ -32,7 +32,7 @@ jobs:
 
       - name: Install butler
         run: |
-          wget -q https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default -O butler.zip
+          wget -q https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default -O butler.zip
           unzip -q butler.zip
           chmod +x butler
 
