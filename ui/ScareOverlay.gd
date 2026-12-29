@@ -20,6 +20,23 @@ const TEXTURES := {
 	"face": "res://assets/images/ghost_face.png",
 	"corpse": "res://assets/images/ghost_corpse.png",
 }
+## Chang's photo ghost faces, post-processed per pack
+## (scripts/process_ghost_faces.py): wet-hair woman = Taiwan old house,
+## bandaged corpse = hospital, cracked-mirror woman = manor.
+## "face" lunges with the current pack's face; "face_random" picks any.
+const PACK_FACES := {
+	"taiwan_old_house": "res://assets/images/ghost_face_taiwan.jpg",
+	"abandoned_hospital": "res://assets/images/ghost_face_hospital.jpg",
+	"occult_manor": "res://assets/images/ghost_face_manor.jpg",
+}
+
+
+func _face_texture(kind: String) -> Texture2D:
+	if kind == "face_random":
+		var paths: Array = PACK_FACES.values()
+		return load(str(paths[randi() % paths.size()])) as Texture2D
+	var path: String = PACK_FACES.get(GameState.current_pack_id, TEXTURES["face"])
+	return load(path) as Texture2D
 
 
 func _make_ghost() -> TextureRect:
@@ -77,8 +94,11 @@ func _on_jump_scare(kind: String, message: String) -> void:
 	await AudioManager.scare_duck_and_wait()  # 2.0s near-silence first
 	AudioManager.play_sfx("sting")
 	EventBus.scare_triggered.emit(1.0)
-	var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
-	_set_all(load(path) as Texture2D)
+	if kind in ["face", "face_random"]:
+		_set_all(_face_texture(kind))
+	else:
+		var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
+		_set_all(load(path) as Texture2D)
 	visible = true
 	var vp := get_viewport_rect().size
 	match kind:
@@ -97,7 +117,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			tw.parallel().tween_property(_black, "color:a", 0.45, 0.12)
 			tw.parallel().tween_property(_black, "color:a", 0.0, 0.8).set_delay(1.6)
 			await tw.finished
-		"face":
+		"face", "face_random":
 			# fills the screen fast, then stays in your face: jitter,
 			# head-tilt snap and red/cyan split while it screams.
 			_ghost.size = Vector2(vp.y * 0.95, vp.y * 1.30)

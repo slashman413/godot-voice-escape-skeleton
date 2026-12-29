@@ -18,6 +18,8 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 		EventBus.toast_requested.emit(str(hotspot.get("locked_message", "目前還無法對這個物件進行操作。")), Color.html("#e9c46a"))
 		return
 
+	EventBus.player_stepped.emit()
+
 	if _custom_handlers.has(hs_type):
 		_custom_handlers[hs_type].execute(hotspot, pack, selected_item)
 		return
