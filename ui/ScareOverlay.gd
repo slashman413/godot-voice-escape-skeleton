@@ -1,12 +1,17 @@
 class_name ScareOverlay
 extends Control
 ## Jump-scare presentation: ghost/corpse sprite walks across, lunges at the
-## camera, or stands flickering in the dark. Procedural silhouettes in
-## assets/images/ghost_*.png. Can be disabled in the menu (photosensitivity).
+## camera, or stands flickering in the dark. Procedural sprites in
+## assets/images/ghost_*.png (scripts/make_ghost_images.py). The face lunge
+## fills the screen with jitter + red/cyan chromatic split; the walk is
+## slow and near-opaque so it reads as something physically in the room.
+## Can be disabled in the menu (photosensitivity).
 
 var enabled: bool = true
 var _black: ColorRect
 var _ghost: TextureRect
+var _ghost_r: TextureRect  # chromatic-aberration ghosts (face lunge)
+var _ghost_c: TextureRect
 var _busy: bool = false
 
 const TEXTURES := {
@@ -15,6 +20,16 @@ const TEXTURES := {
 	"face": "res://assets/images/ghost_face.png",
 	"corpse": "res://assets/images/ghost_corpse.png",
 }
+
+
+func _make_ghost() -> TextureRect:
+	var g := TextureRect.new()
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	g.visible = false
+	add_child(g)
+	return g
 
 
 func _ready() -> void:
@@ -26,12 +41,27 @@ func _ready() -> void:
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
-	_ghost = TextureRect.new()
-	_ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_ghost.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_ghost)
+	_ghost_r = _make_ghost()
+	_ghost_c = _make_ghost()
+	_ghost = _make_ghost()
 	EventBus.jump_scare_requested.connect(_on_jump_scare)
+
+
+func _set_all(texture: Texture2D) -> void:
+	for g in [_ghost, _ghost_r, _ghost_c]:
+		g.texture = texture
+		g.visible = true
+	_ghost_r.modulate = Color(1.0, 0.15, 0.2, 0.0)
+	_ghost_c.modulate = Color(0.15, 0.85, 1.0, 0.0)
+
+
+func _hide_all() -> void:
+	for g in [_ghost, _ghost_r, _ghost_c]:
+		g.visible = false
+		g.scale = Vector2.ONE
+		g.rotation = 0.0
+	visible = false
+	_black.color.a = 0.0
 
 
 func _on_jump_scare(kind: String, message: String) -> void:
@@ -48,49 +78,78 @@ func _on_jump_scare(kind: String, message: String) -> void:
 	AudioManager.play_sfx("sting")
 	EventBus.scare_triggered.emit(1.0)
 	var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
-	_ghost.texture = load(path) as Texture2D
+	_set_all(load(path) as Texture2D)
 	visible = true
 	var vp := get_viewport_rect().size
 	match kind:
 		"walk":
-			_ghost.size = Vector2(vp.y * 0.42, vp.y * 0.78)
-			_ghost.position = Vector2(-_ghost.size.x, vp.y * 0.16)
-			_ghost.modulate = Color(1, 1, 1, 0.92)
+			# slow, tall, near-opaque: it crosses the room, it does not
+			# float through it. Slight vertical bob = footsteps.
+			_ghost.size = Vector2(vp.y * 0.55, vp.y * 0.98)
+			_ghost.position = Vector2(-_ghost.size.x, vp.y * 0.03)
+			_ghost.modulate = Color(1, 1, 1, 0.97)
 			var tw := create_tween()
-			tw.tween_property(_ghost, "position:x", vp.x + 40.0, 1.6).set_trans(Tween.TRANS_LINEAR)
-			tw.parallel().tween_property(_black, "color:a", 0.35, 0.12)
-			tw.parallel().tween_property(_black, "color:a", 0.0, 0.5).set_delay(0.45)
+			tw.tween_property(_ghost, "position:x", vp.x + 40.0, 2.6) \
+				.set_trans(Tween.TRANS_LINEAR)
+			for i in range(6):
+				tw.parallel().tween_property(_ghost, "position:y",
+					vp.y * 0.03 + (10.0 if i % 2 else -6.0), 0.43)
+			tw.parallel().tween_property(_black, "color:a", 0.45, 0.12)
+			tw.parallel().tween_property(_black, "color:a", 0.0, 0.8).set_delay(1.6)
 			await tw.finished
 		"face":
-			_ghost.size = Vector2(vp.y * 0.7, vp.y * 0.95)
+			# fills the screen fast, then stays in your face: jitter,
+			# head-tilt snap and red/cyan split while it screams.
+			_ghost.size = Vector2(vp.y * 0.95, vp.y * 1.30)
 			_ghost.pivot_offset = _ghost.size * 0.5
 			_ghost.position = (vp - _ghost.size) * 0.5
-			_ghost.scale = Vector2(0.55, 0.55)
+			_ghost.scale = Vector2(0.35, 0.35)
 			_ghost.modulate = Color(1, 1, 1, 0.0)
+			for g in [_ghost_r, _ghost_c]:
+				g.size = _ghost.size
+				g.pivot_offset = _ghost.pivot_offset
+				g.position = _ghost.position
+				g.scale = _ghost.scale
 			var tw := create_tween()
-			tw.tween_property(_black, "color:a", 0.85, 0.06)
-			tw.tween_property(_black, "color:a", 0.25, 0.05)
-			tw.parallel().tween_property(_ghost, "modulate:a", 1.0, 0.08)
-			tw.parallel().tween_property(_ghost, "scale", Vector2(1.5, 1.5), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			tw.tween_property(_black, "color:a", 1.0, 0.07)
-			tw.tween_interval(0.28)
-			tw.tween_property(_black, "color:a", 0.0, 0.35)
+			tw.tween_property(_black, "color:a", 0.9, 0.05)
+			tw.tween_property(_black, "color:a", 0.30, 0.04)
+			for g in [_ghost, _ghost_r, _ghost_c]:
+				tw.parallel().tween_property(g, "scale", Vector2(1.85, 1.85), 0.30) \
+					.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(_ghost, "modulate:a", 1.0, 0.06)
+			tw.parallel().tween_property(_ghost_r, "modulate:a", 0.55, 0.10)
+			tw.parallel().tween_property(_ghost_c, "modulate:a", 0.55, 0.10)
+			# hold in-face: violent jitter + chromatic split + tilt snap
+			var centre := _ghost.position
+			for i in range(9):
+				var j := Vector2(randf_range(-16, 16), randf_range(-12, 12))
+				tw.tween_property(_ghost, "position", centre + j, 0.055)
+				tw.parallel().tween_property(_ghost_r, "position",
+					centre + j + Vector2(-14, 4), 0.055)
+				tw.parallel().tween_property(_ghost_c, "position",
+					centre + j + Vector2(14, -4), 0.055)
+				tw.parallel().tween_property(_ghost, "rotation",
+					randf_range(-0.06, 0.06), 0.055)
+			tw.tween_property(_black, "color:a", 1.0, 0.06)
+			tw.tween_interval(0.30)
+			tw.tween_property(_black, "color:a", 0.0, 0.4)
 			await tw.finished
-			_ghost.scale = Vector2.ONE
-		_:  # shadow / corpse: stands there, flickers, gone
-			_ghost.size = Vector2(vp.y * 0.45, vp.y * 0.85)
-			_ghost.position = Vector2(vp.x * 0.62, vp.y * 0.12)
-			_ghost.modulate = Color(0.85, 0.9, 1.0, 0.0)
+		_:  # shadow / corpse: stands there, flickers, drifts closer, gone
+			_ghost.size = Vector2(vp.y * 0.52, vp.y * 0.96)
+			_ghost.pivot_offset = _ghost.size * 0.5
+			_ghost.position = Vector2(vp.x * 0.60, vp.y * 0.03)
+			_ghost.modulate = Color(0.9, 0.92, 1.0, 0.0)
 			var tw := create_tween()
-			tw.tween_property(_ghost, "modulate:a", 0.88, 0.14)
-			for i in range(5):
-				tw.tween_property(_ghost, "modulate:a", 0.25, 0.05)
-				tw.tween_property(_ghost, "modulate:a", 0.88, 0.05)
-			tw.tween_interval(0.85)
-			tw.tween_property(_ghost, "modulate:a", 0.0, 0.22)
+			tw.tween_property(_ghost, "modulate:a", 0.95, 0.12)
+			tw.parallel().tween_property(_ghost, "scale", Vector2(1.18, 1.18), 1.7) \
+				.set_trans(Tween.TRANS_LINEAR)
+			for i in range(7):
+				tw.tween_property(_ghost, "modulate:a", 0.18, 0.045)
+				tw.tween_property(_ghost, "modulate:a", 0.95, 0.045)
+			tw.tween_interval(0.9)
+			tw.tween_property(_ghost, "modulate:a", 0.0, 0.2)
 			await tw.finished
-	visible = false
-	_black.color.a = 0.0
+	_hide_all()
 	_busy = false
 
 
@@ -98,14 +157,15 @@ func _on_jump_scare(kind: String, message: String) -> void:
 ## for a moment. No sting, no silence duck, no sanity cost.
 func _play_glimpse() -> void:
 	_ghost.texture = load(TEXTURES["shadow"]) as Texture2D
+	_ghost.visible = true
 	visible = true
 	var vp := get_viewport_rect().size
-	_ghost.size = Vector2(vp.y * 0.40, vp.y * 0.78)
-	_ghost.position = Vector2(vp.x * randf_range(0.08, 0.78), vp.y * 0.14)
-	_ghost.modulate = Color(0.8, 0.85, 1.0, 0.0)
+	_ghost.size = Vector2(vp.y * 0.46, vp.y * 0.90)
+	_ghost.position = Vector2(vp.x * randf_range(0.08, 0.74), vp.y * 0.06)
+	_ghost.modulate = Color(0.85, 0.88, 1.0, 0.0)
 	var tw := create_tween()
-	tw.tween_property(_ghost, "modulate:a", 0.42, 0.5)
-	tw.tween_interval(randf_range(0.7, 1.3))
+	tw.tween_property(_ghost, "modulate:a", 0.58, 0.5)
+	tw.tween_interval(randf_range(0.9, 1.6))
 	tw.tween_property(_ghost, "modulate:a", 0.0, 0.45)
 	await tw.finished
-	visible = false
+	_hide_all()

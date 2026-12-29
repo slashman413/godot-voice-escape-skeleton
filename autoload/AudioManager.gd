@@ -14,7 +14,7 @@ extends Node
 
 const LAYERS := ["drone", "strings", "musicbox"]
 const ONE_SHOTS := ["evt_knock", "evt_steps_up", "evt_breath", "evt_drip",
-	"evt_scrape", "whisper", "creak", "bell"]
+	"evt_scrape", "whisper", "creak", "bell", "evt_scream_far", "evt_cry"]
 const SILENT_DB := -60.0
 const AMBIENCE_DB := -24.0
 ## Per-cue trims: creak/bell source files are far hotter than the evt_* pool.
@@ -253,7 +253,10 @@ func play_sfx(name_or_path: String) -> void:
 		return
 	var stream := _stream_for(name_or_path)
 	if stream != null:
-		_sfx_player.volume_db = -6.0 if name_or_path in ["sting", "scare", "taboo"] else -12.0
+		# sting bursts out of the pre-scare silence: loudest cue, still
+		# peak-safe (source peaks <= -0.25dB, soft-clipped at synthesis)
+		_sfx_player.volume_db = -3.0 if name_or_path == "sting" \
+			else (-4.0 if name_or_path in ["scare", "taboo"] else -12.0)
 		_sfx_player.stream = stream
 		_sfx_player.play()
 		return

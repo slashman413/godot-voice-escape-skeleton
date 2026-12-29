@@ -72,7 +72,8 @@ def drone(root, flavour):
     else:                        # manor: organ-ish reed partials
         tex = sum(np.sin(2 * np.pi * root * k * t) * a
                   for k, a in [(3, .07), (5, .04), (7, .025)]) * lfo(2, 0.9)
-    mono = (sub * (0.75 + 0.25 * lfo(2, 0.4)) + body + tex) * 0.9
+    pulse = 0.72 + 0.28 * (0.5 + 0.5 * np.sin(2 * np.pi * 24 * t / DUR)) ** 3
+    mono = (sub * pulse * (0.8 + 0.2 * lfo(2, 0.4)) + body + tex) * 0.9
     # slight stereo width from a phase-shifted body
     right = np.roll(mono, int(SR * 0.011)) * 0.92
     return np.stack([mono, right], axis=1)
@@ -82,7 +83,7 @@ def drone(root, flavour):
 def strings(root, flavour):
     # cluster around root*4: minor 2nd + tritone neighbours, bowed-saw partials
     base = root * 4
-    ratios = [1.0, 16/15, 1.4142, 1.5, 2.0, 2.118]  # m2 + tritone, unresolved
+    ratios = [1.0, 16/15, 1.0595, 1.1892, 1.2599, 1.4142, 1.5, 1.6818, 2.0, 2.118, 2.2449]  # dense m2/tritone cluster
     mono = np.zeros(N)
     for i, r in enumerate(ratios):
         f = base * r
@@ -90,7 +91,7 @@ def strings(root, flavour):
         ph = 2 * np.pi * np.cumsum(f * drift) / SR
         saw = sum(np.sin(k * ph) / k for k in range(1, 7))
         swell = lfo(2 + (i % 3), i * 1.3) ** 2          # slow bowing swells
-        mono += saw * swell * (0.10 if i < 4 else 0.05)
+        mono += saw * swell * (0.085 if i < 7 else 0.045)
     mono = lowpass(mono, 0.08 if flavour != "hospital" else 0.14)
     mono *= 2.2
     right = np.roll(mono, int(SR * 0.017)) * 0.9
@@ -102,17 +103,19 @@ def musicbox(scale, flavour):
     mono = np.zeros(N)
     # sparse fragments: a few notes every ~8s, pitch slightly off, one
     # fragment played with reversed envelope (swell-in) for uncanniness
-    starts = [2.0, 9.5, 17.0, 26.5, 34.0, 42.5]
+    starts = [1.5, 6.5, 11.0, 16.5, 21.5, 26.5, 31.0, 36.5, 41.5, 45.5]
     for si, s in enumerate(starts):
         notes = rng.choice(scale, size=int(rng.integers(2, 5)), replace=False)
         for j, f in enumerate(notes):
-            detune = 1 + rng.uniform(-0.012, 0.012)
+            detune = 1 + rng.uniform(-0.035, 0.035)
+            if rng.random() < 0.22:  # wrong note: semitone off
+                detune *= 2 ** (rng.choice([-1, 1]) / 12)
             dur = 2.8
             tt = np.arange(int(SR * dur)) / SR
             tone = (np.sin(2 * np.pi * f * detune * tt)
                     + 0.35 * np.sin(2 * np.pi * f * 3.01 * detune * tt)
                     + 0.12 * np.sin(2 * np.pi * f * 5.4 * detune * tt))
-            if si == 3:  # reversed-feel fragment
+            if si in (3, 7):  # reversed-feel fragments
                 env = np.exp(-((dur - tt) ** 2) / 0.35) * np.exp(-tt / 3.0)
             else:
                 env = np.exp(-tt / 0.85) * (1 - np.exp(-tt / 0.004))
@@ -187,3 +190,107 @@ for name, fn in [("evt_knock", knock), ("evt_steps_up", steps_up),
                  ("evt_breath", breath), ("evt_drip", drip), ("evt_scrape", scrape)]:
     save(name, fn(), q="2")
 print("done")
+
+# ---------------- intense scare SFX ----------------
+def _scream(dur, f0, f1, rough_hz=70.0):
+    """Scream layer: formant-ish harmonic stack gliding up, amplitude
+    roughness 30-150Hz (the band that makes screams alarming)."""
+    tt = np.arange(int(SR * dur)) / SR
+    f = f0 * (f1 / f0) ** (tt / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sig = sum(np.sin(k * ph + 0.3 * np.sin(2 * np.pi * 13 * tt)) / k ** 0.8
+              for k in range(1, 9))
+    rough = 0.55 + 0.45 * np.sin(2 * np.pi * rough_hz * tt)
+    env = (1 - np.exp(-tt / 0.012)) * np.exp(-tt / (dur * 0.55))
+    return sig * rough * env
+
+
+def _sub_drop(dur, f0=68.0, f1=29.0):
+    tt = np.arange(int(SR * dur)) / SR
+    f = f0 * (f1 / f0) ** (tt / dur)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / (dur * 0.5))
+
+
+def _rev_whisper(dur=1.6):
+    """Reversed-feel whisper: breathy formant sweeps swelling backwards."""
+    tt = np.arange(int(SR * dur)) / SR
+    noise = rng.standard_normal(len(tt))
+    out = np.zeros(len(tt))
+    for fc in (420, 900, 1500, 2300):
+        band = lowpass(noise, fc / SR * 2) - lowpass(noise, fc / SR)
+        sweep = 0.5 + 0.5 * np.sin(2 * np.pi * (1.7 + fc / 900) * tt + fc)
+        out += band * sweep
+    out /= np.abs(out).max() + 1e-9
+    env = (tt / dur) ** 2 * np.exp(-((dur - tt) ** 2) / 0.08)  # swell-in, cut off
+    return out * env
+
+
+def sting():
+    dur = 1.9; tt = np.arange(int(SR * dur)) / SR
+    mono = (_scream(dur, 820, 1750) * 0.85
+            + _scream(dur, 1244, 2210, 97.0) * 0.4      # dissonant second voice
+            + _sub_drop(dur) * 0.9
+            + rng.standard_normal(len(tt)) * np.exp(-tt / 0.05) * 0.5)  # attack
+    tail = _rev_whisper(1.2)
+    mono[int(SR * 0.55):int(SR * 0.55) + len(tail)] += tail * 0.35
+    mono = np.tanh(mono * 1.4) * 0.62  # soft-clip, loud but no clipping
+    return np.stack([mono, np.roll(mono, 260) * 0.94], axis=1)
+
+
+def scare_cue():
+    dur = 1.3; tt = np.arange(int(SR * dur)) / SR
+    mono = (_scream(dur, 660, 1480, 83.0) * 0.8 + _sub_drop(dur, 60, 27) * 0.85
+            + rng.standard_normal(len(tt)) * np.exp(-tt / 0.04) * 0.45)
+    mono = np.tanh(mono * 1.4) * 0.62
+    return np.stack([mono, np.roll(mono, 200) * 0.94], axis=1)
+
+
+def taboo():
+    dur = 1.25; tt = np.arange(int(SR * dur)) / SR
+    # piercing minor-2nd cluster + roughness + metallic scrape + sub pulse
+    cluster = sum(np.sin(2 * np.pi * f * tt) / (1 + i * 0.4)
+                  for i, f in enumerate([466.2, 493.9, 932.3, 987.8, 1398.0]))
+    rough = 0.5 + 0.5 * np.sin(2 * np.pi * 53 * tt)
+    noise = rng.standard_normal(len(tt))
+    scrape = (lowpass(noise, 0.6) - lowpass(noise, 0.08))
+    scrape /= np.abs(scrape).max() + 1e-9
+    env = (1 - np.exp(-tt / 0.008)) * np.exp(-tt / 0.42)
+    mono = (cluster * rough * 0.5 + scrape * 0.30) * env + _sub_drop(dur, 74, 33) * 0.7
+    mono = np.tanh(mono * 1.5) * 0.62
+    return np.stack([mono, np.roll(mono, 180) * 0.94], axis=1)
+
+
+def whisper():
+    mono = _rev_whisper(1.9) * 0.8
+    return np.stack([mono, np.roll(mono, 900) * 0.85], axis=1)
+
+
+def evt_scream_far():
+    dur = 2.8
+    sig = _scream(dur, 740, 1320, 61.0)
+    sig = lowpass(sig, 0.10)  # distant: highs gone
+    out = np.zeros(int(SR * dur))
+    out += sig * 0.5
+    echo = int(SR * 0.34)
+    out[echo:] += sig[:-echo] * 0.22
+    out[2 * echo:] += sig[:-2 * echo] * 0.10
+    return np.stack([out, np.roll(out, 1200) * 0.9], axis=1)
+
+
+def evt_cry():
+    dur = 3.2; tt = np.arange(int(SR * dur)) / SR
+    # sobbing: pitch bends down in pulses, breathy harmonics
+    sob = 0.5 + 0.5 * np.sin(2 * np.pi * 0.85 * tt - 1.2)
+    f = 620 - 190 * sob + 24 * np.sin(2 * np.pi * 5.5 * tt)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sig = np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+    env = (np.sin(np.pi * tt / dur) ** 1.5) * (0.35 + 0.65 * sob)
+    mono = lowpass(sig * env, 0.22) * 0.55
+    return np.stack([mono, np.roll(mono, 700) * 0.9], axis=1)
+
+
+for name, fn in [("sting", sting), ("scare", scare_cue), ("taboo", taboo),
+                 ("whisper", whisper), ("evt_scream_far", evt_scream_far),
+                 ("evt_cry", evt_cry)]:
+    save(name, fn(), q="3")
+print("intense sfx done")
