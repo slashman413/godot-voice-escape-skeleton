@@ -1,18 +1,32 @@
-# Voice Escape v3.0 — 語音恐怖密室：三個故事、三個隱藏結局
+# Voice Escape — 語音恐怖密室：三個故事、三個隱藏結局
 
-## v3.0 大改
-- 每包擴充為 6 個房間（含 1 間隱藏房間）、完整故事線、8 份可收集文件、3 段連鎖謎題、隱藏結局（集齊文件觸發）。
-- 熱點提示不明顯：微光處可調查，滑鼠移過去才顯示模糊描述；咒語拆散藏在文件裡需自行組合；密碼需從文件推理。
-- 程序合成恐怖音效：每包專屬氛圍 loop（雨聲+鐘／心電圖+空調／風+管風琴）、事件音效、理智低時心跳加速。
-- Jump scare：每包 4 個事件觸發點（鬼影走過／臉部撲向鏡頭／屍體閃現），選單可關閉。
+itch.io 免費遊玩：https://slashman413.itch.io/voice-escape-v2 （瀏覽器直接玩，建議戴耳機、全螢幕）
 
-## v2.5 修正與升級項目
-1. **徹底解決網頁版中文字變方框（□□□）**：內建 `assets/fonts/DroidSansFallbackFull.ttf`（僅 3.9 MB），已在 `project.godot` 與暗黑主題全域掛載。
-2. **全面換裝 13 張寫實電影級恐怖場景照與特寫**：三個場景包（台灣老宅、廢棄療養院、歐美古宅）皆含「狀態變化前後」的對照寫實底圖與特寫線索照，所有熱點座標已對齊實際物件位置。
-3. **全螢幕沉浸式暗黑 UI**：移除原本上下灰條與除錯欄，改為全螢幕手電筒實景畫面＋半透明懸浮 HUD，將選包、外部 `.zip` 匯入、房號連線與模擬語音收進右上角「選單 / 連線 / 換場景」。
-4. **附帶 `export_presets.cfg`**：已預先設好 `Thread Support = OFF` 與 `*.json, *.jpg, *.png, *.webp, *.ttf` 匯出白名單，一鍵即可匯出給 itch.io。
+## 遊戲內容
+- 三個場景包：台灣老宅〈阿嬤的名字〉、廢棄醫院〈夜班的人〉、歐美古宅〈叔公的名字〉。
+- 每包 6 個房間（含 1 間隱藏房間）、8 份可收集文件、3 段連鎖謎題、普通／隱藏結局（隱藏結局需集齊文件，醫院另需帶走證據 USB）。
+- 唸咒才能開門：麥克風語音辨識（Chrome + 授權）或打字模擬輸入；咒語拆散藏在文件裡需自行組合，密碼需從文件推理。禁忌詞唸錯有代價。
+- 無框微光熱點：可調查處只有微光閃爍，滑鼠移過去才顯示模糊描述，不再有明顯框線與直白提示。
+- 劇情演出系統（StoryBeatOverlay）：序章、房間低語、旗標觸發的劇情段落與獨白，故事資料直接維護在各包 `packs/*/pack.json` 的 `story` 區塊。
 
-## 一分鐘更新到 itch.io (`slashman413.itch.io/voice-escape-v2`)
-1. 解壓縮並用 Godot 4.3+ 開啟 `project.godot`（第一次打開會自動匯入字型與圖片，約 5 秒）。
-2. 點選上方選單 **Project → Export**，直接選擇已建好的 **Web (itch.io / GitHub Pages)**，按下 **Export Project** 匯出到 `build/web/index.html`。
-3. 將 `build/web/` 內的所有檔案壓縮成一個 `.zip`，上傳覆蓋到你的 itch.io 專案並勾選「This file will be played in the browser」即可！
+## 恐怖演出
+- 分層 BGM：每包 drone／不協和弦樂簇／走調八音盒三層，隨理智值增厚；隨機遠處事件音（敲門、腳步、呼吸、遠處尖叫、啜泣等）；選單可關 BGM。
+- Jump scare：事件觸發點（鬼影走過／影子站立／屍體閃現／鬼臉撲向鏡頭），跳嚇前 2 秒近乎靜默再爆發 sting；理智低時有鬼影 glimpse 與隨機真嚇。選單可關閉（光敏感友善）。
+- 各章專屬寫實鬼臉：老宅濕髮女鬼、醫院繃帶男屍、古宅碎鏡女鬼（`assets/images/ghost_face_*.jpg`，後製腳本 `scripts/process_ghost_faces.py`）；拿到第 2 份文件後，每 5–10 步隨機一張鬼臉突襲撲滿畫面。
+- 手電筒光圈隨理智縮小、燈光閃爍、畫面微扭曲、低理智紅邊脈動。
+
+## 手機支援
+- 響應式縮放：字體與觸控目標在手機上保持可讀（≥16 物理 px、按鈕 ≥48px）。
+- 原生 DOM 文字輸入覆蓋層（`ui/WebTextInput.gd`）：觸控裝置點輸入框彈出原生鍵盤，支援注音／拼音 IME；咒語、密碼鎖、relay 網址、房間代碼皆適用。
+- 場景縮放：雙指 pinch（1–2.5x）＋拖曳平移，桌機滾輪縮放，另有 ＋／－／1x 按鈕；熱點座標跟隨縮放。
+- 字體大小設定：選單小／中／大／特大，存 `user://settings.cfg`。
+
+## 開發與部署
+- Godot 4.3，Web 匯出（`export_presets.cfg`：thread support OFF、自訂暗黑 HTML shell、COOP/COEP 關閉；`vram_texture_compression/for_mobile` 必須保持 `false`，設 `true` 無頭匯出會失敗）。
+- CI 自動部署：push 到 `main` 觸發 `.github/workflows/deploy-itch.yml`，快取 Godot 4.3＋匯出模板＋butler，匯出後 butler 推到 itch.io `slashman413/voice-escape-v2:html5`。concurrency 排隊（`cancel-in-progress: false`，避免 butler 上傳中被取消留下 processing 中的半成品）。
+- 內建中文字型 `assets/fonts/DroidSansFallbackFull.ttf`，網頁版中文不變方框。
+- 多人連線需自架 wss relay（`relay-server/`），開箱不含公開伺服器。
+
+## 版本沿革
+- v3.0：三包各擴充為 6 房間、完整故事線、8 文件、隱藏房間與隱藏結局、程序合成恐怖音效與 jump scare。
+- v3.1.1 起：無框微光熱點、劇情演出、分層 BGM 與混音修正、手機原生輸入／雙指縮放／字體設定、寫實鬼臉與隨機突襲、CI 快取自動部署。

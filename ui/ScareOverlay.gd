@@ -17,7 +17,6 @@ var _busy: bool = false
 const TEXTURES := {
 	"walk": "res://assets/images/ghost_figure.png",
 	"shadow": "res://assets/images/ghost_figure.png",
-	"face": "res://assets/images/ghost_face.png",
 	"corpse": "res://assets/images/ghost_corpse.png",
 }
 ## Chang's photo ghost faces, post-processed per pack
@@ -35,7 +34,7 @@ func _face_texture(kind: String) -> Texture2D:
 	if kind == "face_random":
 		var paths: Array = PACK_FACES.values()
 		return load(str(paths[randi() % paths.size()])) as Texture2D
-	var path: String = PACK_FACES.get(GameState.current_pack_id, TEXTURES["face"])
+	var path: String = PACK_FACES.get(GameState.current_pack_id, PACK_FACES["taiwan_old_house"])
 	return load(path) as Texture2D
 
 
