@@ -30,7 +30,10 @@ var _voice_btn: Button
 var _voice_active: bool = false
 var _voice_status_lbl: Label
 
-var _inventory_box: HBoxContainer
+var _inventory_box: HFlowContainer
+var _right_h: BoxContainer
+var _menu_btn: Button
+var _outcome_card: PanelContainer
 var _selected_item_label: Label
 
 # Collapsible Menu / Multiplayer / Debug Drawer
@@ -57,15 +60,24 @@ var _scare_overlay: ScareOverlay
 var _docs_label: Label
 var _last_random_scare_ms: int = -100000
 var _last_glimpse_ms: int = -100000
+var _font_scale: float = 1.0
+var _drawer_title: Label
+const FONT_SCALES := [0.9, 1.0, 1.2, 1.45]
+const FONT_LABELS := ["小", "中", "大", "特大"]
 
 
 func _ready() -> void:
+	_apply_responsive_scale()
+	get_tree().root.size_changed.connect(_apply_responsive_scale)
 	theme = _create_horror_theme()
 	_setup_voice_pipeline()
 	_build_immersive_ui()
+	_apply_responsive_scale()
+	_load_font_setting()
 	var story_overlay := StoryBeatOverlayScript.new()
 	add_child(story_overlay)
 	_connect_events()
+	_apply_font_scale(_font_scale)
 
 	_builtin_packs = PackLoader.list_builtin_packs()
 	for p in _builtin_packs:
@@ -78,12 +90,53 @@ func _ready() -> void:
 		_show_toast("目標：探索房間、收集文件拼湊真相，選道具操作物件，唸出咒語逃出去（別說禁忌詞）。畫面微光處可調查，滑鼠移過去會顯示；右上「視角」鈕切換角色，門口標示可移動房間。", Color.html("#f4d58d"), 9.0)
 
 
+
+## Mobile readability: shrink the content scale size to the actual window
+## (capped at 1280x720 desktop) so 18px UI text stays >=16 physical px on
+## phones instead of 1280-wide viewport being scaled down to ~390px (~5px text).
+func _apply_responsive_scale() -> void:
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0:
+		win = get_window().size
+	if win.x <= 0 or win.y <= 0:
+		return
+	var target := Vector2i(mini(win.x, 1280), mini(win.y, 720))
+	# Keep at least a usable layout area on very small embeds.
+	target.x = maxi(target.x, 360)
+	target.y = maxi(target.y, 320)
+	if get_window().content_scale_size != target:
+		get_window().content_scale_size = target
+	var vp := Vector2(target)
+	# Expand aspect may widen/heighten beyond target; use visible rect if sane.
+	var vis := get_viewport().get_visible_rect().size
+	if vis.x > 50.0 and vis.y > 50.0:
+		vp = vis
+	var narrow := vp.x < 700.0
+	if _toast_label != null:
+		_toast_label.custom_minimum_size.x = minf(760.0, vp.x - 56.0)
+	if _outcome_label != null:
+		_outcome_label.custom_minimum_size.x = minf(620.0, vp.x - 80.0)
+	if _outcome_card != null:
+		_outcome_card.custom_minimum_size = Vector2(minf(460.0, vp.x - 32.0), 220)
+	if _menu_drawer != null:
+		_menu_drawer.custom_minimum_size = Vector2(minf(680.0, vp.x - 24.0), minf(560.0, vp.y - 24.0))
+	if _right_h != null:
+		_right_h.vertical = narrow
+	var compact := vp.x < 1100.0
+	if _menu_btn != null:
+		_menu_btn.text = "選單" if compact else "選單 / 連線 / 換場景"
+	if _voice_btn != null and not _voice_active:
+		_voice_btn.text = "語音唸咒" if compact else "開啟語音唸咒"
+	if _role_btn != null:
+		var rl := "見咒者" if GameState.local_role == "seer" else "唸咒者"
+		_role_btn.text = rl if compact else "視角：%s" % rl
+
 func _create_horror_theme() -> Theme:
 	var t := Theme.new()
 	var ui_font := CJK_FONT.duplicate() as FontFile
 	ui_font.fallbacks = [LATIN_FONT]
 	t.default_font = ui_font
-	t.default_font_size = 16
+	t.default_font_size = int(round(18.0 * _font_scale))
 
 	var panel_sb := StyleBoxFlat.new()
 	panel_sb.bg_color = Color(0.055, 0.050, 0.062, 0.90)
@@ -98,10 +151,10 @@ func _create_horror_theme() -> Theme:
 	btn_norm.border_color = Color(0.65, 0.54, 0.36, 0.50)
 	btn_norm.set_border_width_all(1)
 	btn_norm.set_corner_radius_all(7)
-	btn_norm.content_margin_left = 12
-	btn_norm.content_margin_right = 12
-	btn_norm.content_margin_top = 7
-	btn_norm.content_margin_bottom = 7
+	btn_norm.content_margin_left = 16
+	btn_norm.content_margin_right = 16
+	btn_norm.content_margin_top = 13
+	btn_norm.content_margin_bottom = 13
 
 	var btn_hover := btn_norm.duplicate()
 	btn_hover.bg_color = Color(0.20, 0.15, 0.13, 0.94)
@@ -127,7 +180,7 @@ func _create_horror_theme() -> Theme:
 	edit_sb.border_color = Color(0.45, 0.38, 0.28, 0.6)
 	edit_sb.set_border_width_all(1)
 	edit_sb.set_corner_radius_all(6)
-	edit_sb.set_content_margin_all(7)
+	edit_sb.set_content_margin_all(12)
 	t.set_stylebox("normal", "LineEdit", edit_sb)
 
 	return t
@@ -281,7 +334,7 @@ func _update_room_header() -> void:
 
 func _on_role_changed(role_id: String) -> void:
 	var label_zh := "見咒者" if role_id == "seer" else "唸咒者"
-	_role_btn.text = "視角：%s" % label_zh
+	_role_btn.text = label_zh if get_viewport().get_visible_rect().size.x < 1100.0 else "視角：%s" % label_zh
 
 
 func _rebuild_inventory(items: Array) -> void:
@@ -297,6 +350,7 @@ func _rebuild_inventory(items: Array) -> void:
 	for item_var in items:
 		var item_id := str(item_var)
 		var btn := Button.new()
+		btn.custom_minimum_size.y = 48
 		btn.text = "✦ %s" % item_id
 		if item_id == _room_view.selected_item:
 			btn.modulate = Color(1.0, 0.85, 0.45)
@@ -377,11 +431,12 @@ func _build_immersive_ui() -> void:
 	hud_left.add_child(left_v)
 
 	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.add_theme_font_size_override("font_size", 22)
 	_title_label.modulate = Color.html("#f4d58d")
+	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_v.add_child(_title_label)
 
-	var stat_row := HBoxContainer.new()
+	var stat_row := HFlowContainer.new()
 	stat_row.add_theme_constant_override("separation", 12)
 	left_v.add_child(stat_row)
 
@@ -394,7 +449,7 @@ func _build_immersive_ui() -> void:
 	_sanity_bar.max_value = 100.0
 	_sanity_bar.value = 100.0
 	_sanity_bar.show_percentage = false
-	_sanity_bar.custom_minimum_size = Vector2(130, 18)
+	_sanity_bar.custom_minimum_size = Vector2(140, 22)
 	stat_row.add_child(_sanity_bar)
 
 	_sanity_value_label = Label.new()
@@ -410,7 +465,8 @@ func _build_immersive_ui() -> void:
 
 	_voice_status_lbl = Label.new()
 	_voice_status_lbl.text = "語音狀態：待命（Chrome/Edge 點右上「開啟語音唸咒」）"
-	_voice_status_lbl.add_theme_font_size_override("font_size", 13)
+	_voice_status_lbl.add_theme_font_size_override("font_size", 16)
+	_voice_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice_status_lbl.modulate = Color(0.82, 0.80, 0.74, 0.9)
 	left_v.add_child(_voice_status_lbl)
 
@@ -420,7 +476,8 @@ func _build_immersive_ui() -> void:
 	top_hbox.add_child(spacer)
 
 	# Top-Right: Quick floating action buttons
-	var right_h := HBoxContainer.new()
+	var right_h := BoxContainer.new()
+	_right_h = right_h
 	right_h.add_theme_constant_override("separation", 8)
 	top_hbox.add_child(right_h)
 
@@ -439,6 +496,7 @@ func _build_immersive_ui() -> void:
 	right_h.add_child(_voice_btn)
 
 	var menu_btn := Button.new()
+	_menu_btn = menu_btn
 	menu_btn.text = "選單 / 連線 / 換場景"
 	menu_btn.pressed.connect(func() -> void: _menu_drawer.visible = not _menu_drawer.visible)
 	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -485,7 +543,7 @@ func _build_immersive_ui() -> void:
 	_selected_item_label.modulate = Color.html("#f4d58d")
 	inv_h.add_child(_selected_item_label)
 
-	_inventory_box = HBoxContainer.new()
+	_inventory_box = HFlowContainer.new()
 	_inventory_box.add_theme_constant_override("separation", 8)
 	inv_h.add_child(_inventory_box)
 
@@ -508,6 +566,7 @@ func _build_immersive_ui() -> void:
 	outcome_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_outcome_panel.add_child(outcome_center)
 	var outcome_card := PanelContainer.new()
+	_outcome_card = outcome_card
 	outcome_card.custom_minimum_size = Vector2(460, 220)
 	outcome_center.add_child(outcome_card)
 	var ov := VBoxContainer.new()
@@ -517,7 +576,7 @@ func _build_immersive_ui() -> void:
 	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_outcome_label.custom_minimum_size = Vector2(620, 0)
-	_outcome_label.add_theme_font_size_override("font_size", 20)
+	_outcome_label.add_theme_font_size_override("font_size", 24)
 	ov.add_child(_outcome_label)
 	var replay_btn := Button.new()
 	replay_btn.text = "重新遊玩本場景包"
@@ -534,20 +593,27 @@ func _build_immersive_ui() -> void:
 	_menu_drawer.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_menu_drawer)
 
+	var drawer_scroll := ScrollContainer.new()
+	drawer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_drawer.add_child(drawer_scroll)
 	var dv := VBoxContainer.new()
-	dv.add_theme_constant_override("separation", 10)
-	_menu_drawer.add_child(dv)
+	dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dv.add_theme_constant_override("separation", 12)
+	drawer_scroll.add_child(dv)
 
 	var d_head := HBoxContainer.new()
 	dv.add_child(d_head)
 	var d_title := Label.new()
-	d_title.text = "場景包選單 ＆ 多人即時連線"
-	d_title.add_theme_font_size_override("font_size", 20)
+	_drawer_title = d_title
+	d_title.text = "選單 ＆ 連線"
+	d_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_title.custom_minimum_size.x = 10
+	d_title.add_theme_font_size_override("font_size", 24)
 	d_title.modulate = Color.html("#f4d58d")
 	d_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	d_head.add_child(d_title)
 	var d_close := Button.new()
-	d_close.text = "✕ 回到遊戲"
+	d_close.text = "✕ 回遊戲"
 	d_close.pressed.connect(func() -> void: _menu_drawer.visible = false)
 	d_head.add_child(d_close)
 
@@ -555,18 +621,40 @@ func _build_immersive_ui() -> void:
 	var p_row := HBoxContainer.new()
 	p_row.add_theme_constant_override("separation", 8)
 	dv.add_child(p_row)
+
+	var f_row := HBoxContainer.new()
+	f_row.add_theme_constant_override("separation", 8)
+	dv.add_child(f_row)
+	var f_lbl := Label.new()
+	f_lbl.text = "字體大小："
+	f_row.add_child(f_lbl)
+	var f_opt := OptionButton.new()
+	f_opt.custom_minimum_size = Vector2(140, 52)
+	for i in FONT_LABELS.size():
+		f_opt.add_item(FONT_LABELS[i], i)
+	f_opt.selected = FONT_SCALES.find(_font_scale) if FONT_SCALES.has(_font_scale) else 1
+	f_opt.item_selected.connect(func(i: int) -> void:
+		_apply_font_scale(FONT_SCALES[i])
+		_save_font_setting())
+	f_row.add_child(f_opt)
+	var z_hint := Label.new()
+	z_hint.text = "場景縮放：雙指 pinch／滾輪，放大後拖曳平移，右側 ＋／－／1x 按鈕也可"
+	z_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dv.add_child(z_hint)
 	var p_lbl := Label.new()
 	p_lbl.text = "選擇場景包："
 	p_row.add_child(p_lbl)
 	_pack_option = OptionButton.new()
 	_pack_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pack_option.custom_minimum_size.x = 10
+	_pack_option.clip_text = true
 	_pack_option.item_selected.connect(func(i: int) -> void:
 		_load_builtin_by_index(i)
 		_menu_drawer.visible = false
 	)
 	p_row.add_child(_pack_option)
 	var imp_btn := Button.new()
-	imp_btn.text = "匯入外部 .zip"
+	imp_btn.text = "匯入 .zip"
 	imp_btn.pressed.connect(func() -> void:
 		if OS.has_feature("web"):
 			_show_toast("網頁版無法匯入外部 zip（itch.io 版含三個內建場景包）；自訂場景包請用桌面版匯入", Color.html("#ffd166"))
@@ -582,15 +670,16 @@ func _build_immersive_ui() -> void:
 	_relay_input = LineEdit.new()
 	# Web build must not default to localhost (mixed content / unreachable).
 	_relay_input.text = "" if OS.has_feature("web") else "ws://127.0.0.1:8787"
-	_relay_input.placeholder_text = "wss://你的中繼伺服器網址（多人需自架 relay）"
+	_relay_input.placeholder_text = "wss://中繼伺服器網址"
 	_relay_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_relay_input.custom_minimum_size.x = 10
 	n_row.add_child(_relay_input)
 	_room_input = LineEdit.new()
 	_room_input.text = "DEMO"
-	_room_input.custom_minimum_size = Vector2(90, 0)
+	_room_input.custom_minimum_size = Vector2(76, 52)
 	n_row.add_child(_room_input)
 	var c_btn := Button.new()
-	c_btn.text = "連線加入"
+	c_btn.text = "連線"
 	c_btn.pressed.connect(func() -> void:
 		var url := _relay_input.text.strip_edges()
 		if OS.has_feature("web") and url.begins_with("ws://"):
@@ -601,7 +690,8 @@ func _build_immersive_ui() -> void:
 	n_row.add_child(c_btn)
 
 	_conn_status_label = Label.new()
-	_conn_status_label.text = "單機模式（多人連線需自架 relay 伺服器並填入 wss:// 網址，網頁版無法連本機 ws://127.0.0.1）"
+	_conn_status_label.text = "單機模式（多人需自架 relay 並填 wss:// 網址）"
+	_conn_status_label.custom_minimum_size.x = 10
 	_conn_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(_conn_status_label)
 
@@ -610,8 +700,9 @@ func _build_immersive_ui() -> void:
 	m_row.add_theme_constant_override("separation", 8)
 	dv.add_child(m_row)
 	_mock_input = LineEdit.new()
-	_mock_input.placeholder_text = "無麥克風測試：直接輸入咒語或禁忌詞按 Enter..."
+	_mock_input.placeholder_text = "輸入咒語或禁忌詞按 Enter..."
 	_mock_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mock_input.custom_minimum_size.x = 10
 	_mock_input.text_submitted.connect(func(t: String) -> void:
 		_mock_input.clear()
 		_mock_stt.simulate_speech(t)
@@ -619,7 +710,7 @@ func _build_immersive_ui() -> void:
 	)
 	m_row.add_child(_mock_input)
 	var m_btn := Button.new()
-	m_btn.text = "送出模擬語音"
+	m_btn.text = "送出"
 	m_btn.pressed.connect(func() -> void:
 		var t := _mock_input.text
 		_mock_input.clear()
@@ -632,6 +723,7 @@ func _build_immersive_ui() -> void:
 	_debug_check.text = "開發者除錯（顯示咒語全文模擬鈕）"
 	_debug_check.button_pressed = false
 	_debug_check.toggled.connect(func(on: bool) -> void: _quick_spell_box.visible = on)
+	_debug_check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	dv.add_child(_debug_check)
 
 	var scare_check := CheckBox.new()
@@ -640,12 +732,15 @@ func _build_immersive_ui() -> void:
 	scare_check.toggled.connect(func(on: bool) -> void:
 		_scare_overlay.enabled = on
 		_room_view.horror_fx_enabled = on)
+	scare_check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	dv.add_child(scare_check)
 	var bgm_check := CheckBox.new()
 	bgm_check.text = "恐怖背景音樂（分層 BGM）"
 	bgm_check.button_pressed = true
 	bgm_check.toggled.connect(func(on: bool) -> void: AudioManager.bgm_enabled = on)
+	bgm_check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	dv.add_child(bgm_check)
+
 
 	_quick_spell_box = HBoxContainer.new()
 	_quick_spell_box.visible = false
@@ -654,6 +749,8 @@ func _build_immersive_ui() -> void:
 
 	_log_box = RichTextLabel.new()
 	_log_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log_box.custom_minimum_size.y = 110
+	_log_box.add_theme_font_size_override("normal_font_size", 16)
 	_log_box.scroll_following = true
 	dv.add_child(_log_box)
 
@@ -663,3 +760,33 @@ func _build_immersive_ui() -> void:
 	_zip_dialog.filters = PackedStringArray(["*.zip ; Scenario Pack ZIP"])
 	_zip_dialog.file_selected.connect(_on_zip_selected)
 	add_child(_zip_dialog)
+
+
+func _load_font_setting() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") == OK:
+		_font_scale = clampf(float(cfg.get_value("ui", "font_scale", 1.0)), 0.9, 1.45)
+
+
+func _save_font_setting() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load("user://settings.cfg")
+	cfg.set_value("ui", "font_scale", _font_scale)
+	cfg.save("user://settings.cfg")
+
+
+func _apply_font_scale(s: float) -> void:
+	_font_scale = s
+	if theme != null:
+		theme.default_font_size = int(round(18.0 * s))
+	if _title_label != null:
+		_title_label.add_theme_font_size_override("font_size", int(round(22.0 * s)))
+	if _voice_status_lbl != null:
+		_voice_status_lbl.add_theme_font_size_override("font_size", int(round(16.0 * s)))
+	if _outcome_label != null:
+		_outcome_label.add_theme_font_size_override("font_size", int(round(24.0 * s)))
+	if _drawer_title != null:
+		_drawer_title.add_theme_font_size_override("font_size", int(round(24.0 * s)))
+	if _log_box != null:
+		_log_box.add_theme_font_size_override("normal_font_size", int(round(16.0 * s)))
+	get_tree().call_group("font_scalable", "set_font_scale", s)

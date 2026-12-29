@@ -28,6 +28,15 @@ var _whisper_panel: PanelContainer
 var _whisper_label: Label
 var _whisper_tween: Tween
 var _tracked_hotspots: Array[Dictionary] = []
+var _zoom_layer: Control
+var zoom_level: float = 1.0
+var _pan: Vector2 = Vector2.ZERO
+var _touches: Dictionary = {}
+var _pinch_dist: float = 0.0
+var _pinch_mid: Vector2 = Vector2.ZERO
+var _drag_moved: float = 0.0
+var _suppress_click_until: int = 0
+var _font_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -49,11 +58,15 @@ func _ready() -> void:
 	_photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Cold, dimmed grade so rooms never look like bright stock photos.
 	_photo_rect.modulate = Color(0.80, 0.84, 0.94)
-	add_child(_photo_rect)
+	_zoom_layer = Control.new()
+	_zoom_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_zoom_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_zoom_layer)
+	_zoom_layer.add_child(_photo_rect)
 
 	_hotspot_layer = Control.new()
 	_hotspot_layer.mouse_filter = Control.MOUSE_FILTER_PASS
-	add_child(_hotspot_layer)
+	_zoom_layer.add_child(_hotspot_layer)
 	resized.connect(_update_hotspot_layer_rect)
 
 	_flashlight_rect = ColorRect.new()
@@ -71,6 +84,8 @@ func _ready() -> void:
 	add_child(_scare_rect)
 
 	_build_whisper_cue()
+	_build_zoom_controls()
+	add_to_group("font_scalable")
 
 	EventBus.pack_loaded.connect(func(_p: Dictionary) -> void: refresh_view())
 	EventBus.room_view_changed.connect(func(_v: String) -> void: refresh_view())
@@ -81,12 +96,115 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Flashlight follows touch as well as mouse.
-	if event is InputEventScreenTouch and event.pressed:
-		_note_pointer(event.position)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+			_drag_moved = 0.0
+			if _touches.size() >= 2:
+				var pts0: Array = _touches.values()
+				_pinch_dist = (pts0[0] as Vector2).distance_to(pts0[1])
+				_pinch_mid = ((pts0[0] as Vector2) + (pts0[1] as Vector2)) * 0.5
+			_note_pointer(event.position)
+		else:
+			_touches.erase(event.index)
+			_pinch_dist = 0.0
+			if _drag_moved > 14.0:
+				_suppress_click_until = Time.get_ticks_msec() + 350
 	elif event is InputEventScreenDrag:
 		_note_pointer(event.position)
+		var prev: Vector2 = _touches.get(event.index, event.position)
+		_touches[event.index] = event.position
+		if _touches.size() >= 2:
+			var pts: Array = _touches.values()
+			var dist: float = (pts[0] as Vector2).distance_to(pts[1])
+			var mid: Vector2 = ((pts[0] as Vector2) + (pts[1] as Vector2)) * 0.5
+			if _pinch_dist > 0.0:
+				set_zoom(zoom_level * dist / _pinch_dist, mid - global_position)
+				_pan += mid - _pinch_mid
+				_apply_zoom_transform()
+			_pinch_dist = dist
+			_pinch_mid = mid
+			_drag_moved = 99.0
+		elif zoom_level > 1.01:
+			var delta_pos: Vector2 = event.position - prev
+			_drag_moved += delta_pos.length()
+			if _drag_moved > 10.0:
+				_pan += delta_pos
+				_apply_zoom_transform()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			set_zoom(zoom_level * 1.12, event.position - global_position)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			set_zoom(zoom_level / 1.12, event.position - global_position)
 	elif event is InputEventMouseMotion:
 		_note_pointer(event.position)
+		if zoom_level > 1.01 and (event.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0:
+			_pan += event.relative
+			_apply_zoom_transform()
+
+
+## Scene zoom 1x-2.5x around a focal point (local coords); hotspots live
+## inside the zoom layer so their rects/clicks follow the transform.
+func set_zoom(z: float, focal: Vector2) -> void:
+	var new_z := clampf(z, 1.0, 2.5)
+	if is_equal_approx(new_z, zoom_level):
+		return
+	var center := size * 0.5
+	var local := (focal - center - _pan) / zoom_level + center
+	zoom_level = new_z
+	_pan = focal - center - (local - center) * zoom_level
+	if zoom_level <= 1.01:
+		zoom_level = 1.0
+		_pan = Vector2.ZERO
+	_apply_zoom_transform()
+
+
+func reset_zoom() -> void:
+	zoom_level = 1.0
+	_pan = Vector2.ZERO
+	_apply_zoom_transform()
+
+
+func _apply_zoom_transform() -> void:
+	if _zoom_layer == null:
+		return
+	var max_pan := size * (zoom_level - 1.0) * 0.5
+	_pan.x = clampf(_pan.x, -max_pan.x, max_pan.x)
+	_pan.y = clampf(_pan.y, -max_pan.y, max_pan.y)
+	_zoom_layer.pivot_offset = size * 0.5
+	_zoom_layer.scale = Vector2(zoom_level, zoom_level)
+	_zoom_layer.position = _pan
+
+
+func _build_zoom_controls() -> void:
+	var box := VBoxContainer.new()
+	box.anchor_left = 1.0
+	box.anchor_right = 1.0
+	box.anchor_top = 0.5
+	box.anchor_bottom = 0.5
+	box.offset_left = -64
+	box.offset_right = -12
+	box.offset_top = -84
+	box.offset_bottom = 84
+	box.add_theme_constant_override("separation", 8)
+	add_child(box)
+	for spec in [["＋", 1.25], ["－", 0.8], ["1x", 0.0]]:
+		var b := Button.new()
+		b.text = str(spec[0])
+		b.custom_minimum_size = Vector2(52, 52)
+		var factor := float(spec[1])
+		b.pressed.connect(func() -> void:
+			if factor == 0.0:
+				reset_zoom()
+			else:
+				set_zoom(zoom_level * factor, size * 0.5))
+		box.add_child(b)
+
+
+func set_font_scale(s: float) -> void:
+	_font_scale = s
+	if _whisper_label != null:
+		_whisper_label.add_theme_font_size_override("font_size", int(round(19.0 * s)))
 
 
 func _note_pointer(global_pos: Vector2) -> void:
@@ -139,8 +257,8 @@ func _update_horror_fx(now: int) -> void:
 func _build_whisper_cue() -> void:
 	_whisper_panel = PanelContainer.new()
 	_whisper_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_whisper_panel.anchor_left = 0.25
-	_whisper_panel.anchor_right = 0.75
+	_whisper_panel.anchor_left = 0.05
+	_whisper_panel.anchor_right = 0.95
 	_whisper_panel.anchor_top = 0.87
 	_whisper_panel.anchor_bottom = 0.94
 	_whisper_panel.modulate.a = 0.0
@@ -156,7 +274,9 @@ func _build_whisper_cue() -> void:
 	_whisper_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_whisper_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_whisper_label.add_theme_color_override("font_color", Color(0.92, 0.87, 0.76, 0.92))
-	_whisper_label.add_theme_font_size_override("font_size", 16)
+	_whisper_label.add_theme_font_size_override("font_size", 19)
+	_whisper_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_whisper_label.custom_minimum_size.x = 280
 	_whisper_panel.add_child(_whisper_label)
 	add_child(_whisper_panel)
 
@@ -329,7 +449,10 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	btn.mouse_exited.connect(func() -> void:
 		entry["hovered"] = false
 		_hide_whisper())
-	btn.pressed.connect(func() -> void: InteractionRegistry.execute_hotspot(hs, pack, selected_item))
+	btn.pressed.connect(func() -> void:
+		if Time.get_ticks_msec() < _suppress_click_until:
+			return
+		InteractionRegistry.execute_hotspot(hs, pack, selected_item))
 
 	_hotspot_layer.add_child(btn)
 

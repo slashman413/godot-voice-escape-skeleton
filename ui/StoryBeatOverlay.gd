@@ -28,6 +28,9 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_ui()
+	add_to_group("font_scalable")
+	get_tree().root.size_changed.connect(_fit_card)
+	_fit_card()
 
 	EventBus.pack_loaded.connect(_on_pack_loaded)
 	EventBus.room_view_changed.connect(_on_room_view_changed)
@@ -39,7 +42,7 @@ func _build_ui() -> void:
 	# Full-screen story curtain (for Prologue, Major Twists, Endings)
 	_curtain = ColorRect.new()
 	_curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_curtain.color = Color(0.02, 0.02, 0.03, 0.88)
+	_curtain.color = Color(0.02, 0.02, 0.03, 0.97)
 	_curtain.visible = false
 	_curtain.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_curtain)
@@ -55,7 +58,7 @@ func _build_ui() -> void:
 	style.border_color = Color(0.76, 0.62, 0.38, 0.45)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
-	style.set_content_margin_all(28)
+	style.set_content_margin_all(20)
 	_card.add_theme_stylebox_override("panel", style)
 	center.add_child(_card)
 
@@ -65,7 +68,8 @@ func _build_ui() -> void:
 
 	_chapter_label = Label.new()
 	_chapter_label.add_theme_color_override("font_color", Color(0.88, 0.72, 0.45, 1.0))
-	_chapter_label.add_theme_font_size_override("font_size", 20)
+	_chapter_label.add_theme_font_size_override("font_size", 24)
+	_chapter_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_chapter_label)
 
 	_body_label = RichTextLabel.new()
@@ -74,11 +78,13 @@ func _build_ui() -> void:
 	_body_label.fit_content = false
 	_body_label.scroll_active = true
 	_body_label.add_theme_color_override("default_color", Color(0.92, 0.90, 0.86, 0.96))
-	_body_label.add_theme_font_size_override("normal_font_size", 18)
+	_body_label.add_theme_font_size_override("normal_font_size", 21)
+	_body_label.add_theme_constant_override("line_separation", 8)
 	vbox.add_child(_body_label)
 
 	_continue_btn = Button.new()
 	_continue_btn.text = "繼續 ▶"
+	_continue_btn.custom_minimum_size = Vector2(160, 54)
 	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_continue_btn.pressed.connect(_advance_page)
 	vbox.add_child(_continue_btn)
@@ -86,8 +92,8 @@ func _build_ui() -> void:
 	# Non-blocking top-center / upper-third atmospheric inner monologue bar
 	_monologue_panel = PanelContainer.new()
 	_monologue_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_monologue_panel.anchor_left = 0.16
-	_monologue_panel.anchor_right = 0.84
+	_monologue_panel.anchor_left = 0.04
+	_monologue_panel.anchor_right = 0.96
 	_monologue_panel.anchor_top = 0.09
 	_monologue_panel.anchor_bottom = 0.17
 	_monologue_panel.offset_left = 0
@@ -109,8 +115,10 @@ func _build_ui() -> void:
 	_monologue_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_monologue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_monologue_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_monologue_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_monologue_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_monologue_label.add_theme_color_override("font_color", Color(0.95, 0.90, 0.80, 0.95))
-	_monologue_label.add_theme_font_size_override("font_size", 16)
+	_monologue_label.add_theme_font_size_override("font_size", 19)
 	_monologue_panel.add_child(_monologue_label)
 	add_child(_monologue_panel)
 
@@ -200,6 +208,7 @@ func show_story_sequence(title: String, pages: Array[String]) -> void:
 	_page_index = 0
 	_chapter_label.text = title
 	_curtain.visible = true
+	_monologue_panel.modulate.a = 0.0
 	_curtain.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(_curtain, "modulate:a", 1.0, 0.35)
@@ -239,7 +248,7 @@ func _close_curtain() -> void:
 
 
 func show_monologue(text: String, hold_sec: float = 6.0) -> void:
-	if text.is_empty():
+	if text.is_empty() or _curtain.visible:
 		return
 	_monologue_label.text = text
 	if _monologue_tween and _monologue_tween.is_valid():
@@ -248,3 +257,23 @@ func show_monologue(text: String, hold_sec: float = 6.0) -> void:
 	_monologue_tween.tween_property(_monologue_panel, "modulate:a", 1.0, 0.35)
 	_monologue_tween.tween_interval(hold_sec)
 	_monologue_tween.tween_property(_monologue_panel, "modulate:a", 0.0, 0.65)
+
+func _fit_card() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	if _card != null:
+		_card.custom_minimum_size = Vector2(minf(700.0, vp.x - 24.0), 0)
+	if _monologue_panel != null:
+		_monologue_panel.anchor_top = 0.0
+		_monologue_panel.anchor_bottom = 0.0
+		var top := 272.0 if vp.x < 700.0 else vp.y * 0.09
+		_monologue_panel.offset_top = top
+		_monologue_panel.offset_bottom = top + 96.0
+	if _monologue_label != null:
+		_monologue_label.custom_minimum_size.x = vp.x * 0.78
+	if _body_label != null:
+		_body_label.custom_minimum_size = Vector2(minf(640.0, vp.x - 76.0), clampf(vp.y * 0.34, 140.0, 280.0))
+
+func set_font_scale(s: float) -> void:
+	_chapter_label.add_theme_font_size_override("font_size", int(round(24.0 * s)))
+	_body_label.add_theme_font_size_override("normal_font_size", int(round(21.0 * s)))
+	_monologue_label.add_theme_font_size_override("font_size", int(round(19.0 * s)))

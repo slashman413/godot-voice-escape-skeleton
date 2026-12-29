@@ -25,8 +25,10 @@ func _ready() -> void:
 	var vbox := _build_centered_panel(Vector2(460, 220))
 
 	var header := Label.new()
+	_header = header
 	header.text = "腳步聲正在門外經過！保持絕對安靜！"
-	header.add_theme_font_size_override("font_size", 20)
+	header.add_theme_font_size_override("font_size", 24)
+	header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header.modulate = Color(1.0, 0.35, 0.4)
 	vbox.add_child(header)
 
@@ -40,10 +42,15 @@ func _ready() -> void:
 	_hold_btn = Button.new()
 	_hold_btn.text = "麥克風不可用：按住此鈕保持安靜（放開會暫停計時）"
 	_hold_btn.visible = false
+	_hold_btn.custom_minimum_size.y = 60
+	_hold_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hold_btn.button_down.connect(func() -> void: _holding = true)
 	_hold_btn.button_up.connect(func() -> void: _holding = false)
 	vbox.add_child(_hold_btn)
 
+	add_to_group("font_scalable")
+	get_tree().root.size_changed.connect(_fit_panel)
+	_fit_panel()
 	EventBus.silence_challenge_started.connect(_start)
 	EventBus.mic_level_updated.connect(_on_mic_db)
 	EventBus.mic_unavailable.connect(_on_mic_unavailable)
@@ -71,6 +78,7 @@ func _build_centered_panel(min_size: Vector2) -> VBoxContainer:
 	_full_rect(center)
 	add_child(center)
 	var panel := PanelContainer.new()
+	_panel = panel
 	panel.custom_minimum_size = min_size
 	center.add_child(panel)
 	var vbox := VBoxContainer.new()
@@ -90,6 +98,8 @@ func _start(duration_sec: float, max_db: float, on_success: Array, on_fail: Arra
 	_holding = false
 	_elapsed = 0.0
 	_hold_btn.visible = false
+	_hold_btn.custom_minimum_size.y = 60
+	_hold_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_db_label.text = "麥克風收音警戒中...（瀏覽器若詢問麥克風權限請允許）"
 	visible = true
 
@@ -137,3 +147,14 @@ func _finish(success: bool) -> void:
 	visible = false
 	EventBus.silence_challenge_ended.emit(success)
 	NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": _on_success if success else _on_fail})
+
+var _panel: PanelContainer
+var _header: Label
+func _fit_panel() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	if _panel != null:
+		_panel.custom_minimum_size = Vector2(minf(520.0, vp.x - 24.0), 240)
+
+func set_font_scale(s: float) -> void:
+	if _header != null:
+		_header.add_theme_font_size_override("font_size", int(round(24.0 * s)))
