@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+	<title>$GODOT_PROJECT_NAME</title>
+	<style>
+		* { box-sizing: border-box; margin: 0; padding: 0; }
+		html, body {
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			background: #070709;
+			color: #e6dfd1;
+			font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+		}
+		#canvas {
+			display: block;
+			width: 100vw;
+			height: 100vh;
+			outline: none;
+		}
+		#status-overlay {
+			position: fixed;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			padding: 24px;
+			background: radial-gradient(circle at 50% 42%, #181012 0%, #09080a 58%, #040406 100%);
+			z-index: 20;
+			transition: opacity 0.45s ease;
+		}
+		#status-overlay.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.brand-badge {
+			font-size: 12px;
+			letter-spacing: 0.28em;
+			color: #b88b5a;
+			text-transform: uppercase;
+			margin-bottom: 10px;
+			opacity: 0.85;
+		}
+		.brand-title {
+			font-size: clamp(24px, 4vw, 36px);
+			font-weight: 700;
+			letter-spacing: 0.12em;
+			color: #f3ead8;
+			text-shadow: 0 0 24px rgba(185, 28, 28, 0.35);
+			margin-bottom: 8px;
+			text-align: center;
+		}
+		.brand-sub {
+			font-size: 14px;
+			color: #a69c8e;
+			margin-bottom: 28px;
+			text-align: center;
+		}
+		.progress-wrap {
+			width: min(360px, 84vw);
+			height: 6px;
+			background: rgba(255, 255, 255, 0.08);
+			border-radius: 999px;
+			overflow: hidden;
+			border: 1px solid rgba(196, 154, 108, 0.22);
+		}
+		#progress-bar {
+			width: 8%;
+			height: 100%;
+			background: linear-gradient(90deg, #7f1d1d 0%, #c98a4b 100%);
+			border-radius: 999px;
+			transition: width 0.2s ease;
+		}
+		#progress-text {
+			margin-top: 12px;
+			font-size: 13px;
+			color: #bfb4a3;
+			letter-spacing: 0.05em;
+		}
+		.tip-box {
+			margin-top: 26px;
+			padding: 10px 16px;
+			border-radius: 8px;
+			background: rgba(255, 255, 255, 0.03);
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			font-size: 12.5px;
+			color: #9c9284;
+			max-width: 420px;
+			text-align: center;
+			line-height: 1.6;
+		}
+		#error-card {
+			display: none;
+			max-width: 480px;
+			width: 92vw;
+			padding: 24px 26px;
+			border-radius: 12px;
+			background: rgba(18, 12, 14, 0.96);
+			border: 1px solid rgba(220, 38, 38, 0.45);
+			box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+		}
+		#error-card h2 {
+			font-size: 19px;
+			color: #fca5a5;
+			margin-bottom: 10px;
+		}
+		#error-card p {
+			font-size: 14px;
+			color: #ddd5c7;
+			line-height: 1.65;
+			margin-bottom: 12px;
+		}
+		#error-card ul {
+			margin: 0 0 16px 20px;
+			font-size: 13.5px;
+			color: #c2b8a8;
+			line-height: 1.7;
+		}
+		.retry-btn {
+			display: inline-block;
+			padding: 9px 18px;
+			border-radius: 6px;
+			border: 1px solid rgba(201, 138, 75, 0.55);
+			background: rgba(127, 29, 29, 0.45);
+			color: #f5efe4;
+			font-size: 14px;
+			cursor: pointer;
+		}
+		.retry-btn:hover {
+			background: rgba(153, 27, 27, 0.72);
+		}
+	</style>
+	$GODOT_HEAD_INCLUDE
+</head>
+<body>
+	<canvas id="canvas">你的瀏覽器不支援 HTML5 Canvas。</canvas>
+
+	<div id="status-overlay">
+		<div id="loading-box" style="display:flex;flex-direction:column;align-items:center;">
+			<div class="brand-badge">VOICE ESCAPE</div>
+			<div class="brand-title">聲控恐怖逃脫</div>
+			<div class="brand-sub">黑暗中，這棟屋子會聽見你說的每一個字……</div>
+			<div class="progress-wrap">
+				<div id="progress-bar"></div>
+			</div>
+			<div id="progress-text">正在載入恐怖場景與音效……</div>
+			<div class="tip-box">
+				建議配戴耳機並允許瀏覽器使用麥克風。<br>
+				若畫面卡住，請確認已開啟瀏覽器硬體加速（WebGL2）。
+			</div>
+		</div>
+
+		<div id="error-card">
+			<h2 id="error-title">無法啟動遊戲畫面（缺少 WebGL2 支援）</h2>
+			<p id="error-desc">你的瀏覽器目前未啟用 WebGL2 或硬體加速，因此無法渲染 2D 光影與手電筒著色器。</p>
+			<ul>
+				<li><strong>Chrome / Edge：</strong>前往「設定 → 系統」，開啟「在可用時使用圖形加速」，並重新啟動瀏覽器。</li>
+				<li><strong>Safari / 手機：</strong>請改用最新版 Chrome、Edge 或 Safari 開啟，避免使用無痕或省電限制模式。</li>
+				<li><strong>內嵌預覽 / 遠端瀏覽器：</strong>部分雲端或 App 內建瀏覽器不支援 WebGL2，請點選「在外部瀏覽器開啟」。</li>
+			</ul>
+			<button class="retry-btn" onclick="window.location.reload()">重新載入遊戲</button>
+		</div>
+	</div>
+
+	<script src="$GODOT_URL"></script>
+	<script>
+		(function () {
+			const overlay = document.getElementById('status-overlay');
+			const loadingBox = document.getElementById('loading-box');
+			const progressBar = document.getElementById('progress-bar');
+			const progressText = document.getElementById('progress-text');
+			const errorCard = document.getElementById('error-card');
+			const errorTitle = document.getElementById('error-title');
+			const errorDesc = document.getElementById('error-desc');
+
+			function showError(title, desc) {
+				loadingBox.style.display = 'none';
+				errorTitle.textContent = title;
+				errorDesc.textContent = desc;
+				errorCard.style.display = 'block';
+			}
+
+			// Pre-check WebGL2 before booting Godot so players get a clear Chinese guide
+			try {
+				const testCanvas = document.createElement('canvas');
+				const gl2 = testCanvas.getContext('webgl2');
+				if (!gl2) {
+					showError(
+						'無法啟動遊戲畫面（缺少 WebGL2 支援）',
+						'偵測到目前瀏覽器未啟用 WebGL2 或硬體加速，請依照以下步驟調整後重新載入：'
+					);
+					return;
+				}
+			} catch (e) {
+				showError('瀏覽器環境檢查失敗', String(e));
+				return;
+			}
+
+			const GODOT_CONFIG = $GODOT_CONFIG;
+			const engine = new Engine(GODOT_CONFIG);
+
+			engine.startGame({
+				onProgress: function (current, total) {
+					if (total > 0) {
+						const pct = Math.min(100, Math.round((current / total) * 100));
+						progressBar.style.width = pct + '%';
+						progressText.textContent = '正在載入資源 ' + pct + '% ……';
+					} else {
+						progressText.textContent = '正在初始化引擎……';
+					}
+				}
+			}).then(function () {
+				progressBar.style.width = '100%';
+				overlay.classList.add('hidden');
+				setTimeout(function () { overlay.style.display = 'none'; }, 500);
+			}).catch(function (err) {
+				const msg = (err && err.message) ? err.message : String(err);
+				if (msg.indexOf('WebGL') !== -1) {
+					showError(
+						'無法啟動遊戲畫面（缺少 WebGL2 支援）',
+						'偵測到目前瀏覽器未啟用 WebGL2 或硬體加速，請依照以下步驟調整後重新載入：'
+					);
+				} else {
+					showError('遊戲載入發生錯誤', '詳細訊息：' + msg);
+				}
+			});
+		})();
+	</script>
+</body>
+</html>

@@ -3,6 +3,9 @@ extends Control
 ## Full-screen 2D photorealistic room renderer with dynamic flashlight shader & diegetic hotspots.
 
 const FLASHLIGHT_SHADER: Shader = preload("res://shaders/flashlight_vignette.gdshader")
+const GLINT_SHADER: Shader = preload("res://shaders/hotspot_glint.gdshader")
+## UV radius (in displayed-image space) where stealth hotspots catch flashlight glint.
+@export var flashlight_reveal_radius: float = 0.28
 
 var selected_item: String = ""
 
@@ -14,6 +17,10 @@ var _scare_rect: ColorRect
 var _base_darkness: float = 0.70
 var _pointer_pos: Vector2 = Vector2(0.5, 0.5)
 var _pointer_last_msec: int = -100000
+var _whisper_panel: PanelContainer
+var _whisper_label: Label
+var _whisper_tween: Tween
+var _tracked_hotspots: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -54,6 +61,8 @@ func _ready() -> void:
 	_scare_rect.color = Color(0.85, 0.05, 0.08, 0.0)
 	add_child(_scare_rect)
 
+	_build_whisper_cue()
+
 	EventBus.pack_loaded.connect(func(_p: Dictionary) -> void: refresh_view())
 	EventBus.room_view_changed.connect(func(_v: String) -> void: refresh_view())
 	EventBus.state_flag_changed.connect(func(_k: StringName, _val: Variant) -> void: refresh_view())
@@ -89,6 +98,78 @@ func _process(_delta: float) -> void:
 	# No recent pointer (touch device / idle): lift the darkness so the
 	# room is readable instead of near-black.
 	_flashlight_mat.set_shader_parameter("darkness", _base_darkness if pointer_fresh else _base_darkness * 0.42)
+	_update_glints(uv, pointer_fresh, _delta)
+
+
+func _build_whisper_cue() -> void:
+	_whisper_panel = PanelContainer.new()
+	_whisper_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_whisper_panel.anchor_left = 0.25
+	_whisper_panel.anchor_right = 0.75
+	_whisper_panel.anchor_top = 0.87
+	_whisper_panel.anchor_bottom = 0.94
+	_whisper_panel.modulate.a = 0.0
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.02, 0.02, 0.03, 0.52)
+	bg.set_corner_radius_all(18)
+	bg.set_content_margin_all(8)
+	bg.content_margin_left = 18
+	bg.content_margin_right = 18
+	_whisper_panel.add_theme_stylebox_override("panel", bg)
+	_whisper_label = Label.new()
+	_whisper_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_whisper_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_whisper_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_whisper_label.add_theme_color_override("font_color", Color(0.92, 0.87, 0.76, 0.92))
+	_whisper_label.add_theme_font_size_override("font_size", 16)
+	_whisper_panel.add_child(_whisper_label)
+	add_child(_whisper_panel)
+
+
+func _show_whisper(text: String) -> void:
+	if _whisper_panel == null or text.is_empty():
+		return
+	_whisper_label.text = text
+	if _whisper_tween and _whisper_tween.is_valid():
+		_whisper_tween.kill()
+	_whisper_tween = create_tween()
+	_whisper_tween.tween_property(_whisper_panel, "modulate:a", 1.0, 0.18)
+
+
+func _hide_whisper() -> void:
+	if _whisper_panel == null:
+		return
+	if _whisper_tween and _whisper_tween.is_valid():
+		_whisper_tween.kill()
+	_whisper_tween = create_tween()
+	_whisper_tween.tween_property(_whisper_panel, "modulate:a", 0.0, 0.25)
+
+
+func _update_glints(pointer_uv: Vector2, pointer_fresh: bool, delta: float) -> void:
+	var r := _displayed_image_rect()
+	if r.size.x <= 1.0 or r.size.y <= 1.0:
+		return
+	# Pointer UV is in full-control space; hotspots live in displayed-image space.
+	var local := Vector2(
+		(pointer_uv.x * size.x - r.position.x) / r.size.x,
+		(pointer_uv.y * size.y - r.position.y) / r.size.y)
+	var aspect := r.size.x / r.size.y
+	for entry in _tracked_hotspots:
+		var mat: ShaderMaterial = entry["glint_mat"]
+		if mat == null:
+			continue
+		var center: Vector2 = entry["center_uv"]
+		var diff := Vector2((center.x - local.x) * aspect, center.y - local.y)
+		var target := 1.0 - smoothstep(flashlight_reveal_radius * 0.35, flashlight_reveal_radius, diff.length())
+		if not pointer_fresh:
+			target = maxf(target, 0.30)  # touch/idle: faint glints so players are not stuck
+		if bool(entry["is_nav"]):
+			target = maxf(target, 0.18)
+		var cur := float(mat.get_shader_parameter("reveal_alpha") if mat.get_shader_parameter("reveal_alpha") != null else 0.0)
+		mat.set_shader_parameter("reveal_alpha", lerpf(cur, target, clampf(delta * 9.0, 0.0, 1.0)))
+		var hover_target := 1.0 if bool(entry["hovered"]) else 0.0
+		var cur_hover := float(mat.get_shader_parameter("hover_boost") if mat.get_shader_parameter("hover_boost") != null else 0.0)
+		mat.set_shader_parameter("hover_boost", lerpf(cur_hover, hover_target, clampf(delta * 12.0, 0.0, 1.0)))
 
 
 func _displayed_image_rect() -> Rect2:
@@ -111,6 +192,8 @@ func _update_hotspot_layer_rect() -> void:
 func refresh_view() -> void:
 	for child in _hotspot_layer.get_children():
 		child.queue_free()
+	_tracked_hotspots.clear()
+	_hide_whisper()
 
 	var pack := GameState.active_pack
 	if pack.is_empty():
@@ -160,7 +243,8 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 
 	var btn := Button.new()
 	btn.text = ""
-	btn.tooltip_text = str(hs.get("label", "調查"))
+	btn.tooltip_text = ""
+	btn.flat = true
 	btn.anchor_left = float(rect_arr[0])
 	btn.anchor_top = float(rect_arr[1])
 	btn.anchor_right = float(rect_arr[0]) + float(rect_arr[2])
@@ -170,47 +254,46 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	btn.offset_right = 0
 	btn.offset_bottom = 0
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var empty_style := StyleBoxEmpty.new()
+	btn.add_theme_stylebox_override("normal", empty_style)
+	btn.add_theme_stylebox_override("hover", empty_style)
+	btn.add_theme_stylebox_override("pressed", empty_style)
+	btn.add_theme_stylebox_override("focus", empty_style)
 
-	# Subtle glowing outline at rest; crisp antique-gold label appears on hover
-	var subtle := bool(hs.get("subtle", false))
+	# Stealth glint dot at hotspot center; no border box, no floating label.
 	var is_exit := str(hs.get("type", "")) == "view_switch"
-	var idle_style := StyleBoxFlat.new()
-	idle_style.bg_color = Color(0.0, 0.0, 0.0, 0.02)
-	idle_style.border_color = Color(0.95, 0.84, 0.58, 0.05 if subtle else 0.13)
-	idle_style.set_border_width_all(1)
-	idle_style.set_corner_radius_all(8)
+	var glint := ColorRect.new()
+	glint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glint.anchor_left = 0.5
+	glint.anchor_top = 0.5
+	glint.anchor_right = 0.5
+	glint.anchor_bottom = 0.5
+	glint.offset_left = -26
+	glint.offset_top = -26
+	glint.offset_right = 26
+	glint.offset_bottom = 26
+	var glint_mat := ShaderMaterial.new()
+	glint_mat.shader = GLINT_SHADER
+	glint_mat.set_shader_parameter("reveal_alpha", 0.18 if is_exit else 0.0)
+	glint_mat.set_shader_parameter("hover_boost", 0.0)
+	glint_mat.set_shader_parameter("phase_offset", randf() * 6.283)
+	glint.material = glint_mat
+	btn.add_child(glint)
 
-	var hover_style := StyleBoxFlat.new()
-	hover_style.bg_color = Color(0.08, 0.06, 0.04, 0.36)
-	hover_style.border_color = Color(1.0, 0.86, 0.50, 0.92)
-	hover_style.set_border_width_all(2)
-	hover_style.set_corner_radius_all(8)
-
-	btn.add_theme_stylebox_override("normal", idle_style)
-	btn.add_theme_stylebox_override("hover", hover_style)
-	btn.add_theme_stylebox_override("pressed", hover_style)
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-
-	# Floating centered label pill (faint at rest, bright on hover)
-	var lbl := Label.new()
-	lbl.text = str(hs.get("label", "調查"))
-	lbl.set_anchors_preset(Control.PRESET_CENTER)
-	lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	lbl.grow_vertical = Control.GROW_DIRECTION_BOTH
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rest_alpha := 0.55 if is_exit else 0.0
-	lbl.modulate = Color(0.96, 0.90, 0.74, rest_alpha)
-
-	var lbl_bg := StyleBoxFlat.new()
-	lbl_bg.bg_color = Color(0.05, 0.04, 0.04, 0.72)
-	lbl_bg.set_content_margin_all(6)
-	lbl_bg.set_corner_radius_all(4)
-	lbl.add_theme_stylebox_override("normal", lbl_bg)
-	btn.add_child(lbl)
-
-	btn.mouse_entered.connect(func() -> void: lbl.modulate = Color(1.0, 0.95, 0.78, 1.0))
-	btn.mouse_exited.connect(func() -> void: lbl.modulate = Color(0.96, 0.90, 0.74, rest_alpha))
+	var entry := {
+		"center_uv": Vector2(float(rect_arr[0]) + float(rect_arr[2]) * 0.5, float(rect_arr[1]) + float(rect_arr[3]) * 0.5),
+		"glint_mat": glint_mat,
+		"hovered": false,
+		"is_nav": is_exit,
+	}
+	_tracked_hotspots.append(entry)
+	var whisper_text := str(hs.get("hover_hint", hs.get("label", "調查")))
+	btn.mouse_entered.connect(func() -> void:
+		entry["hovered"] = true
+		_show_whisper(whisper_text))
+	btn.mouse_exited.connect(func() -> void:
+		entry["hovered"] = false
+		_hide_whisper())
 	btn.pressed.connect(func() -> void: InteractionRegistry.execute_hotspot(hs, pack, selected_item))
 
 	_hotspot_layer.add_child(btn)

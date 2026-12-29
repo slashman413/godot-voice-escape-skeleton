@@ -12,6 +12,7 @@ const InspectModalScript = preload("res://ui/InspectModal.gd")
 const KeypadModalScript = preload("res://ui/KeypadModal.gd")
 const SilenceOverlayScript = preload("res://ui/SilenceChallengeOverlay.gd")
 const ScareOverlayScript = preload("res://ui/ScareOverlay.gd")
+const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
 
 var _mic_capture: MicCapture
 var _web_stt: WebSpeechSTTProvider
@@ -61,6 +62,8 @@ func _ready() -> void:
 	theme = _create_horror_theme()
 	_setup_voice_pipeline()
 	_build_immersive_ui()
+	var story_overlay := StoryBeatOverlayScript.new()
+	add_child(story_overlay)
 	_connect_events()
 
 	_builtin_packs = PackLoader.list_builtin_packs()
@@ -230,7 +233,7 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 	_update_room_header()
 	_update_docs_label()
 	var intro := str(pack.get("intro", ""))
-	if not intro.is_empty():
+	if not intro.is_empty() and pack.get("story", {}).is_empty():
 		EventBus.inspect_requested.emit(str(pack.get("intro_title", pack.get("title", ""))), intro, null)
 
 	var taboo_words: PackedStringArray = PackedStringArray()
