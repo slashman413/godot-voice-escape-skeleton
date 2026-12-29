@@ -1,38 +1,83 @@
 extends Node
 ## Procedurally synthesized horror audio (assets/audio/*.ogg, no licensed samples).
 ## - Per-pack ambience loop (rain/bell, ECG/AC hum, wind/organ).
-## - Event SFX by name; falls back to a soft procedural cue if a file is missing.
-## - Heartbeat loop fades in when sanity is low.
+## - Layered BGM per pack, crossfaded by sanity (research: unresolved tension):
+##     drone    always on (30-80Hz pressure + audible body, slow drift)
+##     strings  dissonant cluster fades in below sanity 60
+##     musicbox detuned fragments + heartbeat below sanity 35
+## - Random one-shot pool (knock/steps/breath/whisper/...) every 20-60s,
+##   random pan, never the same sound twice in a row, denser at low sanity.
+## - Jump scare: BGM/ambience duck to near-silence 1.3s before the sting,
+##   hold 1s after, then fade back (silence is the weapon).
 ## Browsers block audio before a user gesture: playback starts on first input.
+
+const LAYERS := ["drone", "strings", "musicbox"]
+const ONE_SHOTS := ["evt_knock", "evt_steps_up", "evt_breath", "evt_drip",
+	"evt_scrape", "whisper", "creak", "bell"]
+const SILENT_DB := -60.0
+
+var bgm_enabled: bool = true:
+	set(on):
+		bgm_enabled = on
+		if not on:
+			for p in _layer_players.values():
+				(p as AudioStreamPlayer).stop()
+		elif _started:
+			_play_layers()
 
 var _sfx_player: AudioStreamPlayer
 var _amb_player: AudioStreamPlayer
 var _heart_player: AudioStreamPlayer
+var _evt_player: AudioStreamPlayer
+var _evt_panner: AudioEffectPanner
+var _layer_players: Dictionary = {}
+var _layer_db: Dictionary = {}        # current (smoothed) volume per layer
 var _pack_audio: Dictionary = {}
 var _ambience_name: String = ""
+var _pack_key: String = ""            # taiwan / hospital / manor
+var _sanity: float = 100.0
 var _started: bool = false
 var _cache: Dictionary = {}
+var _duck_until_ms: int = 0           # BGM held near-silent until this time
+var _duck_release_ms: int = 0         # ...then fades back over ~1.5s
+var _next_evt_ms: int = 0
+var _last_evt: String = ""
 
 
 func _ready() -> void:
-	_sfx_player = AudioStreamPlayer.new()
-	_sfx_player.name = "SfxPlayer"
-	add_child(_sfx_player)
-	_amb_player = AudioStreamPlayer.new()
-	_amb_player.name = "AmbiencePlayer"
-	_amb_player.volume_db = -13.0
-	add_child(_amb_player)
-	_heart_player = AudioStreamPlayer.new()
-	_heart_player.name = "HeartbeatPlayer"
+	_sfx_player = _make_player("SfxPlayer")
+	_amb_player = _make_player("AmbiencePlayer")
+	_amb_player.volume_db = -15.0
+	_heart_player = _make_player("HeartbeatPlayer")
 	_heart_player.volume_db = -20.0
-	add_child(_heart_player)
+	for layer in LAYERS:
+		_layer_players[layer] = _make_player("Bgm_" + layer)
+		_layer_db[layer] = SILENT_DB
+	# one-shot bus with a panner so events come from somewhere in the room
+	var bus := AudioServer.bus_count
+	AudioServer.add_bus(bus)
+	AudioServer.set_bus_name(bus, "OneShot")
+	_evt_panner = AudioEffectPanner.new()
+	AudioServer.add_bus_effect(bus, _evt_panner)
+	_evt_player = _make_player("OneShotPlayer")
+	_evt_player.bus = "OneShot"
 	EventBus.sanity_changed.connect(_on_sanity_changed)
+
+
+func _make_player(player_name: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.name = player_name
+	add_child(p)
+	return p
 
 
 func _input(event: InputEvent) -> void:
 	if not _started and (event is InputEventMouseButton or event is InputEventKey or event is InputEventScreenTouch):
 		_started = true
 		_play_ambience()
+		if bgm_enabled:
+			_play_layers()
+		_schedule_next_event()
 
 
 func load_pack_audio(audio_map: Dictionary) -> void:
@@ -43,8 +88,11 @@ func set_ambience(ambience_name: String) -> void:
 	if ambience_name == _ambience_name:
 		return
 	_ambience_name = ambience_name
+	_pack_key = ambience_name.trim_prefix("amb_")
 	if _started:
 		_play_ambience()
+		if bgm_enabled:
+			_play_layers()
 
 
 func _stream_for(cue: String) -> AudioStream:
@@ -58,27 +106,121 @@ func _stream_for(cue: String) -> AudioStream:
 	return stream
 
 
+func _loop_stream(cue: String) -> AudioStream:
+	var stream := _stream_for(cue)
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	return stream
+
+
 func _play_ambience() -> void:
 	if _ambience_name.is_empty():
 		_amb_player.stop()
 		return
-	var stream := _stream_for(_ambience_name)
+	var stream := _loop_stream(_ambience_name)
 	if stream == null:
 		return
-	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
 	_amb_player.stream = stream
 	_amb_player.play()
 
 
+func _play_layers() -> void:
+	for layer in LAYERS:
+		var stream := _loop_stream("bgm_%s_%s" % [_pack_key, layer])
+		var player := _layer_players[layer] as AudioStreamPlayer
+		if stream == null:
+			player.stop()
+			continue
+		player.stream = stream
+		player.volume_db = _layer_db[layer]
+		player.play()
+
+
+## Target volume per layer from sanity; ducking overrides everything.
+func _layer_target(layer: String) -> float:
+	if not bgm_enabled:
+		return SILENT_DB
+	match layer:
+		"drone":
+			return -14.0
+		"strings":
+			# fades in 60 -> 35, full below 35
+			return lerpf(SILENT_DB, -17.0, clampf((60.0 - _sanity) / 25.0, 0.0, 1.0)) \
+				if _sanity < 60.0 else SILENT_DB
+		"musicbox":
+			return -19.0 if _sanity < 35.0 and _sanity > 0.0 else SILENT_DB
+	return SILENT_DB
+
+
+func _duck_factor() -> float:
+	var now := Time.get_ticks_msec()
+	if now < _duck_until_ms:
+		return 0.0
+	if now < _duck_release_ms:
+		return clampf(float(now - _duck_until_ms) / float(maxi(_duck_release_ms - _duck_until_ms, 1)), 0.0, 1.0)
+	return 1.0
+
+
+func _process(delta: float) -> void:
+	if not _started:
+		return
+	var duck := _duck_factor()
+	# ambience ducks with the BGM, leaving only room tone
+	_amb_player.volume_db = lerpf(-42.0, -15.0, duck)
+	for layer in LAYERS:
+		var target := _layer_target(layer)
+		if duck < 1.0:
+			target = lerpf(-48.0, target, duck)
+		# smooth ~2.5s crossfades between sanity bands
+		_layer_db[layer] = move_toward(_layer_db[layer], target, delta * 14.0)
+		(_layer_players[layer] as AudioStreamPlayer).volume_db = _layer_db[layer]
+	_maybe_random_event()
+
+
+## Called by ScareOverlay: pull all music/ambience out, wait in near-silence,
+## then the caller fires the sting + visual. Release is automatic.
+func scare_duck_and_wait() -> void:
+	if not _started:
+		return
+	var now := Time.get_ticks_msec()
+	_duck_until_ms = now + 2300        # 1.3s pre-silence + sting + 1s hold
+	_duck_release_ms = _duck_until_ms + 1500
+	await get_tree().create_timer(1.3).timeout
+
+
+func _schedule_next_event() -> void:
+	# 20-60s normally; low sanity shortens the gap (denser dread)
+	var hi := 60.0 if _sanity >= 35.0 else 35.0
+	var lo := 20.0 if _sanity >= 35.0 else 12.0
+	_next_evt_ms = Time.get_ticks_msec() + int(randf_range(lo, hi) * 1000.0)
+
+
+func _maybe_random_event() -> void:
+	if _pack_key.is_empty() or Time.get_ticks_msec() < _next_evt_ms:
+		return
+	_schedule_next_event()
+	if _duck_factor() < 1.0:
+		return  # never step on a scare's silence
+	var choices := ONE_SHOTS.filter(func(c: String) -> bool: return c != _last_evt)
+	var cue: String = choices[randi() % choices.size()]
+	_last_evt = cue
+	var stream := _stream_for(cue)
+	if stream == null:
+		return
+	_evt_panner.pan = randf_range(-0.8, 0.8)
+	# slightly louder as sanity drops, always under event SFX
+	_evt_player.volume_db = lerpf(-11.0, -17.0, clampf(_sanity / 100.0, 0.0, 1.0))
+	_evt_player.stream = stream
+	_evt_player.play()
+
+
 func _on_sanity_changed(value: float) -> void:
+	_sanity = value
 	if not _started:
 		return
 	if value < 35.0 and value > 0.0:
-		var stream := _stream_for("heartbeat")
+		var stream := _loop_stream("heartbeat")
 		if stream != null:
-			if stream is AudioStreamOggVorbis:
-				(stream as AudioStreamOggVorbis).loop = true
 			if not _heart_player.playing:
 				_heart_player.stream = stream
 				_heart_player.play()

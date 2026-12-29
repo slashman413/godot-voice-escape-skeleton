@@ -630,6 +630,11 @@ func _build_immersive_ui() -> void:
 	scare_check.button_pressed = true
 	scare_check.toggled.connect(func(on: bool) -> void: _scare_overlay.enabled = on)
 	dv.add_child(scare_check)
+	var bgm_check := CheckBox.new()
+	bgm_check.text = "恐怖背景音樂（分層 BGM）"
+	bgm_check.button_pressed = true
+	bgm_check.toggled.connect(func(on: bool) -> void: AudioManager.bgm_enabled = on)
+	dv.add_child(bgm_check)
 
 	_quick_spell_box = HBoxContainer.new()
 	_quick_spell_box.visible = false

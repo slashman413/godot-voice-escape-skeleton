@@ -40,6 +40,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 	if not enabled or _busy:
 		return
 	_busy = true
+	await AudioManager.scare_duck_and_wait()  # 1.3s near-silence first
 	AudioManager.play_sfx("sting")
 	EventBus.scare_triggered.emit(1.0)
 	var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
