@@ -2,10 +2,11 @@ extends Node
 ## Procedurally synthesized horror audio (assets/audio/*.ogg, no licensed samples).
 ## - Per-pack ambience loop (rain/bell, ECG/AC hum, wind/organ).
 ## - Layered BGM per pack, crossfaded by sanity (research: unresolved tension):
-##     drone    always on (30-80Hz pressure + audible body, slow drift)
-##     strings  dissonant cluster fades in below sanity 60
-##     musicbox detuned fragments + heartbeat below sanity 35
-## - Random one-shot pool (knock/steps/breath/whisper/...) every 20-60s,
+##     drone    always on, audible 200-600Hz mid chord (laptop speakers)
+##     strings  dissonant cluster present from the start, denser as sanity falls
+##     musicbox detuned fragments occasionally from the start, louder < 35
+## - Ambience is texture only: -24dB through a 1.6kHz lowpass so rain/AC
+##   hiss never masks the music. Random one-shots every 45-90s,
 ##   random pan, never the same sound twice in a row, denser at low sanity.
 ## - Jump scare: BGM/ambience duck to near-silence 1.3s before the sting,
 ##   hold 1s after, then fade back (silence is the weapon).
@@ -15,6 +16,9 @@ const LAYERS := ["drone", "strings", "musicbox"]
 const ONE_SHOTS := ["evt_knock", "evt_steps_up", "evt_breath", "evt_drip",
 	"evt_scrape", "whisper", "creak", "bell"]
 const SILENT_DB := -60.0
+const AMBIENCE_DB := -24.0
+## Per-cue trims: creak/bell source files are far hotter than the evt_* pool.
+const ONE_SHOT_TRIM := {"creak": -12.0, "bell": -6.0, "knock": -4.0, "whisper": -2.0}
 
 var bgm_enabled: bool = true:
 	set(on):
@@ -47,7 +51,15 @@ var _last_evt: String = ""
 func _ready() -> void:
 	_sfx_player = _make_player("SfxPlayer")
 	_amb_player = _make_player("AmbiencePlayer")
-	_amb_player.volume_db = -15.0
+	_amb_player.volume_db = AMBIENCE_DB
+	# Soften broadband hiss (rain/AC) so it sits under the BGM.
+	var amb_bus := AudioServer.bus_count
+	AudioServer.add_bus(amb_bus)
+	AudioServer.set_bus_name(amb_bus, "Ambience")
+	var lp := AudioEffectLowPassFilter.new()
+	lp.cutoff_hz = 1600.0
+	AudioServer.add_bus_effect(amb_bus, lp)
+	_amb_player.bus = "Ambience"
 	_heart_player = _make_player("HeartbeatPlayer")
 	_heart_player.volume_db = -20.0
 	for layer in LAYERS:
@@ -142,13 +154,15 @@ func _layer_target(layer: String) -> float:
 		return SILENT_DB
 	match layer:
 		"drone":
-			return -14.0
+			return -10.0
 		"strings":
-			# fades in 60 -> 35, full below 35
-			return lerpf(SILENT_DB, -17.0, clampf((60.0 - _sanity) / 25.0, 0.0, 1.0)) \
-				if _sanity < 60.0 else SILENT_DB
+			# present from the start (-23), swelling to -15 as sanity -> 35
+			return lerpf(-15.0, -23.0, clampf((_sanity - 35.0) / 65.0, 0.0, 1.0))
 		"musicbox":
-			return -19.0 if _sanity < 35.0 and _sanity > 0.0 else SILENT_DB
+			# sparse fragments audible from the start, closer below 35
+			if _sanity <= 0.0:
+				return SILENT_DB
+			return -13.0 if _sanity < 35.0 else -18.0
 	return SILENT_DB
 
 
@@ -166,7 +180,7 @@ func _process(delta: float) -> void:
 		return
 	var duck := _duck_factor()
 	# ambience ducks with the BGM, leaving only room tone
-	_amb_player.volume_db = lerpf(-42.0, -15.0, duck)
+	_amb_player.volume_db = lerpf(-48.0, AMBIENCE_DB, duck)
 	for layer in LAYERS:
 		var target := _layer_target(layer)
 		if duck < 1.0:
@@ -183,15 +197,15 @@ func scare_duck_and_wait() -> void:
 	if not _started:
 		return
 	var now := Time.get_ticks_msec()
-	_duck_until_ms = now + 2300        # 1.3s pre-silence + sting + 1s hold
+	_duck_until_ms = now + 3000        # 2.0s pre-silence + sting + 1s hold
 	_duck_release_ms = _duck_until_ms + 1500
-	await get_tree().create_timer(1.3).timeout
+	await get_tree().create_timer(2.0).timeout
 
 
 func _schedule_next_event() -> void:
-	# 20-60s normally; low sanity shortens the gap (denser dread)
-	var hi := 60.0 if _sanity >= 35.0 else 35.0
-	var lo := 20.0 if _sanity >= 35.0 else 12.0
+	# 45-90s normally (sparse, not noisy); low sanity 30-60s
+	var hi := 90.0 if _sanity >= 35.0 else 60.0
+	var lo := 45.0 if _sanity >= 35.0 else 30.0
 	_next_evt_ms = Time.get_ticks_msec() + int(randf_range(lo, hi) * 1000.0)
 
 
@@ -208,8 +222,9 @@ func _maybe_random_event() -> void:
 	if stream == null:
 		return
 	_evt_panner.pan = randf_range(-0.8, 0.8)
-	# slightly louder as sanity drops, always under event SFX
-	_evt_player.volume_db = lerpf(-11.0, -17.0, clampf(_sanity / 100.0, 0.0, 1.0))
+	# quiet background events, slightly louder as sanity drops
+	_evt_player.volume_db = lerpf(-17.0, -21.0, clampf(_sanity / 100.0, 0.0, 1.0)) \
+		+ float(ONE_SHOT_TRIM.get(cue, 0.0))
 	_evt_player.stream = stream
 	_evt_player.play()
 
@@ -238,7 +253,7 @@ func play_sfx(name_or_path: String) -> void:
 		return
 	var stream := _stream_for(name_or_path)
 	if stream != null:
-		_sfx_player.volume_db = -4.0 if name_or_path in ["sting", "scare", "taboo"] else -8.0
+		_sfx_player.volume_db = -6.0 if name_or_path in ["sting", "scare", "taboo"] else -12.0
 		_sfx_player.stream = stream
 		_sfx_player.play()
 		return

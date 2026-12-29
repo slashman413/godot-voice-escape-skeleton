@@ -21,7 +21,10 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "audio")
 rng = np.random.default_rng(413)
 
 
-def save(name, stereo, q="3"):
+def save(name, stereo, q="3", rms_db=None):
+    if rms_db is not None:  # normalize so mix levels in AudioManager are predictable
+        rms = np.sqrt((stereo ** 2).mean()) + 1e-12
+        stereo = stereo * (10 ** (rms_db / 20.0) / rms)
     stereo = np.clip(stereo, -0.95, 0.95)
     raw = (stereo * 32767).astype("<i2").tobytes()
     path = os.path.join(OUT, name + ".ogg")
@@ -52,11 +55,13 @@ def drone(root, flavour):
     # sub pressure 30-80Hz, slow detune drift (integer LFO cycles = seamless)
     f = root * (1 + 0.01 * np.sin(2 * np.pi * 3 * t / DUR))
     phase = 2 * np.pi * np.cumsum(f) / SR
-    sub = np.sin(phase) * 0.55 + np.sin(2 * phase) * 0.18
-    # audible body 200-1000Hz: root harmonics breathing on 12-24s cycles
-    body = (np.sin(2 * np.pi * root * 4 * t) * 0.16 * lfo(2)
-            + np.sin(2 * np.pi * root * 6.02 * t) * 0.10 * lfo(3, 1.7)
-            + np.sin(2 * np.pi * root * 8.01 * t) * 0.05 * lfo(4, 0.6))
+    sub = np.sin(phase) * 0.30 + np.sin(2 * phase) * 0.10
+    # audible mid chord 200-600Hz (laptop/phone speakers): root harmonics
+    # plus a tritone partial that never resolves, breathing on slow cycles
+    body = (np.sin(2 * np.pi * root * 6 * t) * 0.34 * (0.55 + 0.45 * lfo(2))
+            + np.sin(2 * np.pi * root * 8.01 * t) * 0.26 * (0.5 + 0.5 * lfo(3, 1.7))
+            + np.sin(2 * np.pi * root * 8.49 * t) * 0.13 * lfo(2, 3.1)   # tritone
+            + np.sin(2 * np.pi * root * 12.02 * t) * 0.10 * lfo(4, 0.6))
     # flavour texture
     if flavour == "taiwan":      # wood creak groans: slow filtered noise swells
         noise = lowpass(rng.standard_normal(N), 0.002)
@@ -67,7 +72,7 @@ def drone(root, flavour):
     else:                        # manor: organ-ish reed partials
         tex = sum(np.sin(2 * np.pi * root * k * t) * a
                   for k, a in [(3, .07), (5, .04), (7, .025)]) * lfo(2, 0.9)
-    mono = (sub * (0.75 + 0.25 * lfo(2, 0.4)) + body + tex) * 0.8
+    mono = (sub * (0.75 + 0.25 * lfo(2, 0.4)) + body + tex) * 0.9
     # slight stereo width from a phase-shifted body
     right = np.roll(mono, int(SR * 0.011)) * 0.92
     return np.stack([mono, right], axis=1)
@@ -111,7 +116,7 @@ def musicbox(scale, flavour):
                 env = np.exp(-((dur - tt) ** 2) / 0.35) * np.exp(-tt / 3.0)
             else:
                 env = np.exp(-tt / 0.85) * (1 - np.exp(-tt / 0.004))
-            wrap_add(mono, tone * env * 0.16,
+            wrap_add(mono, tone * env * 0.30,
                      int((s + j * rng.uniform(0.45, 0.8)) * SR))
     if flavour == "hospital":  # faint ECG blip an octave up, irregular
         for s in [5.0, 21.0, 38.0]:
@@ -128,9 +133,9 @@ PACKS = {  # pack: (drone root Hz, music-box scale)
     "manor":    (43.65, [698.46, 830.61, 987.77, 1046.5, 1244.5]), # F
 }
 for pack, (root, scale) in PACKS.items():
-    save(f"bgm_{pack}_drone", drone(root, pack))
-    save(f"bgm_{pack}_strings", strings(root, pack))
-    save(f"bgm_{pack}_musicbox", musicbox(scale, pack))
+    save(f"bgm_{pack}_drone", drone(root, pack), rms_db=-15.0)
+    save(f"bgm_{pack}_strings", strings(root, pack), rms_db=-16.0)
+    save(f"bgm_{pack}_musicbox", musicbox(scale, pack), rms_db=-22.0)
 
 # ---------------- random one-shots ----------------
 def knock():

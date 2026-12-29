@@ -8,13 +8,20 @@ const GLINT_SHADER: Shader = preload("res://shaders/hotspot_glint.gdshader")
 @export var flashlight_reveal_radius: float = 0.28
 
 var selected_item: String = ""
+## Horror FX (lamp dips, image jitter) share the jump-scare menu toggle.
+var horror_fx_enabled: bool = true
 
 var _photo_rect: TextureRect
 var _hotspot_layer: Control
 var _flashlight_rect: ColorRect
 var _flashlight_mat: ShaderMaterial
 var _scare_rect: ColorRect
-var _base_darkness: float = 0.70
+var _base_darkness: float = 0.80
+var _stress: float = 0.0
+var _next_dip_ms: int = 0
+var _dip_until_ms: int = 0
+var _next_jitter_ms: int = 0
+var _jitter_until_ms: int = 0
 var _pointer_pos: Vector2 = Vector2(0.5, 0.5)
 var _pointer_last_msec: int = -100000
 var _whisper_panel: PanelContainer
@@ -40,6 +47,8 @@ func _ready() -> void:
 	_photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Cold, dimmed grade so rooms never look like bright stock photos.
+	_photo_rect.modulate = Color(0.80, 0.84, 0.94)
 	add_child(_photo_rect)
 
 	_hotspot_layer = Control.new()
@@ -91,14 +100,40 @@ func _note_pointer(global_pos: Vector2) -> void:
 func _process(_delta: float) -> void:
 	if size.x <= 1.0 or size.y <= 1.0:
 		return
-	var pointer_fresh := Time.get_ticks_msec() - _pointer_last_msec < 3000
+	var now := Time.get_ticks_msec()
+	var pointer_fresh := now - _pointer_last_msec < 3000
 	var uv := _pointer_pos if pointer_fresh else Vector2(0.5, 0.5)
 	_flashlight_mat.set_shader_parameter("light_pos", uv)
 	_flashlight_mat.set_shader_parameter("aspect_ratio", size.x / size.y)
+	# Narrower cone that shrinks further as sanity falls.
+	_flashlight_mat.set_shader_parameter("light_radius", 0.24 - _stress * 0.05)
 	# No recent pointer (touch device / idle): lift the darkness so the
-	# room is readable instead of near-black.
-	_flashlight_mat.set_shader_parameter("darkness", _base_darkness if pointer_fresh else _base_darkness * 0.42)
+	# room is readable instead of near-black (hotspot glints stay visible).
+	_flashlight_mat.set_shader_parameter("darkness", _base_darkness if pointer_fresh else _base_darkness * 0.55)
+	_update_horror_fx(now)
 	_update_glints(uv, pointer_fresh, _delta)
+
+
+## Random lamp sputter (light cone collapses briefly) and rare image
+## micro-jitter, both sparse so they unsettle instead of annoying.
+func _update_horror_fx(now: int) -> void:
+	if not horror_fx_enabled:
+		_flashlight_mat.set_shader_parameter("dip_strength", 0.0)
+		_photo_rect.position = Vector2.ZERO
+		return
+	if _next_dip_ms == 0:
+		_next_dip_ms = now + int(randf_range(9000.0, 20000.0))
+		_next_jitter_ms = now + int(randf_range(18000.0, 40000.0))
+	if now >= _next_dip_ms:
+		_dip_until_ms = now + int(randf_range(90.0, 220.0))
+		_next_dip_ms = now + int(randf_range(9000.0, 22000.0) * (1.0 - _stress * 0.4))
+	_flashlight_mat.set_shader_parameter("dip_strength",
+		randf_range(0.55, 1.0) if now < _dip_until_ms else 0.0)
+	if now >= _next_jitter_ms:
+		_jitter_until_ms = now + 160
+		_next_jitter_ms = now + int(randf_range(18000.0, 40000.0))
+	_photo_rect.position = Vector2(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5)) \
+		if now < _jitter_until_ms else Vector2.ZERO
 
 
 func _build_whisper_cue() -> void:
@@ -300,9 +335,13 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 
 
 func _on_sanity_changed(new_sanity: float) -> void:
-	var stress := clampf(1.0 - (new_sanity / 100.0), 0.0, 1.0)
-	_flashlight_mat.set_shader_parameter("flicker_strength", 0.025 + stress * 0.26)
-	_base_darkness = 0.70 + stress * 0.22
+	_stress = clampf(1.0 - (new_sanity / 100.0), 0.0, 1.0)
+	_flashlight_mat.set_shader_parameter("flicker_strength", 0.06 + _stress * 0.30)
+	_flashlight_mat.set_shader_parameter("grain_strength", 0.06 + _stress * 0.08)
+	# Below 35 the edges start breathing dark red.
+	_flashlight_mat.set_shader_parameter("pulse_strength",
+		clampf((35.0 - new_sanity) / 35.0, 0.0, 1.0) if new_sanity > 0.0 else 0.0)
+	_base_darkness = 0.80 + _stress * 0.14
 
 
 func _on_scare_triggered(intensity: float) -> void:

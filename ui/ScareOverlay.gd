@@ -40,7 +40,11 @@ func _on_jump_scare(kind: String, message: String) -> void:
 	if not enabled or _busy:
 		return
 	_busy = true
-	await AudioManager.scare_duck_and_wait()  # 1.3s near-silence first
+	if kind == "glimpse":
+		await _play_glimpse()  # faint figure, no duck/sting/sanity cost
+		_busy = false
+		return
+	await AudioManager.scare_duck_and_wait()  # 2.0s near-silence first
 	AudioManager.play_sfx("sting")
 	EventBus.scare_triggered.emit(1.0)
 	var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
@@ -53,7 +57,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			_ghost.position = Vector2(-_ghost.size.x, vp.y * 0.16)
 			_ghost.modulate = Color(1, 1, 1, 0.92)
 			var tw := create_tween()
-			tw.tween_property(_ghost, "position:x", vp.x + 40.0, 1.05).set_trans(Tween.TRANS_LINEAR)
+			tw.tween_property(_ghost, "position:x", vp.x + 40.0, 1.6).set_trans(Tween.TRANS_LINEAR)
 			tw.parallel().tween_property(_black, "color:a", 0.35, 0.12)
 			tw.parallel().tween_property(_black, "color:a", 0.0, 0.5).set_delay(0.45)
 			await tw.finished
@@ -69,7 +73,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			tw.parallel().tween_property(_ghost, "modulate:a", 1.0, 0.08)
 			tw.parallel().tween_property(_ghost, "scale", Vector2(1.5, 1.5), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_property(_black, "color:a", 1.0, 0.07)
-			tw.tween_interval(0.12)
+			tw.tween_interval(0.28)
 			tw.tween_property(_black, "color:a", 0.0, 0.35)
 			await tw.finished
 			_ghost.scale = Vector2.ONE
@@ -82,9 +86,26 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			for i in range(5):
 				tw.tween_property(_ghost, "modulate:a", 0.25, 0.05)
 				tw.tween_property(_ghost, "modulate:a", 0.88, 0.05)
-			tw.tween_interval(0.35)
+			tw.tween_interval(0.85)
 			tw.tween_property(_ghost, "modulate:a", 0.0, 0.22)
 			await tw.finished
 	visible = false
 	_black.color.a = 0.0
 	_busy = false
+
+
+## Ambient dread: a translucent figure stands in the corner of the room
+## for a moment. No sting, no silence duck, no sanity cost.
+func _play_glimpse() -> void:
+	_ghost.texture = load(TEXTURES["shadow"]) as Texture2D
+	visible = true
+	var vp := get_viewport_rect().size
+	_ghost.size = Vector2(vp.y * 0.40, vp.y * 0.78)
+	_ghost.position = Vector2(vp.x * randf_range(0.08, 0.78), vp.y * 0.14)
+	_ghost.modulate = Color(0.8, 0.85, 1.0, 0.0)
+	var tw := create_tween()
+	tw.tween_property(_ghost, "modulate:a", 0.42, 0.5)
+	tw.tween_interval(randf_range(0.7, 1.3))
+	tw.tween_property(_ghost, "modulate:a", 0.0, 0.45)
+	await tw.finished
+	visible = false

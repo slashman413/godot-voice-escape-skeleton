@@ -56,6 +56,7 @@ var _tutorial_shown: bool = false
 var _scare_overlay: ScareOverlay
 var _docs_label: Label
 var _last_random_scare_ms: int = -100000
+var _last_glimpse_ms: int = -100000
 
 
 func _ready() -> void:
@@ -176,15 +177,23 @@ func _connect_events() -> void:
 
 
 func _maybe_random_scare() -> void:
-	# Low sanity: something may cross the room. Rare, with a long cooldown.
-	if GameState.sanity >= 40.0 or GameState.outcome != "playing":
+	if GameState.outcome != "playing":
 		return
 	var now := Time.get_ticks_msec()
-	if now - _last_random_scare_ms < 90000:
+	# Ambient glimpse: below 70 sanity a faint figure may already be in
+	# the room when you enter. Local visual only, no sanity cost.
+	if GameState.sanity < 70.0 and now - _last_glimpse_ms >= 45000 and randf() < 0.16:
+		_last_glimpse_ms = now
+		EventBus.jump_scare_requested.emit("glimpse", "")
+	# Real scare below 55 sanity, 60s cooldown.
+	if GameState.sanity >= 55.0:
 		return
-	if randf() < 0.18:
+	if now - _last_random_scare_ms < 60000:
+		return
+	if randf() < 0.22:
 		_last_random_scare_ms = now
-		NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [{"action": "jump_scare", "kind": "walk", "sanity": -4, "message": "有什麼東西從你面前走過去了……"}]})
+		var kind := "walk" if randf() < 0.6 else "shadow"
+		NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [{"action": "jump_scare", "kind": kind, "sanity": -3, "message": "有什麼東西從你面前走過去了……"}]})
 
 
 func _load_builtin_by_index(idx: int) -> void:
@@ -628,7 +637,9 @@ func _build_immersive_ui() -> void:
 	var scare_check := CheckBox.new()
 	scare_check.text = "Jump scare 驚嚇效果（光敏／心臟不適可關閉）"
 	scare_check.button_pressed = true
-	scare_check.toggled.connect(func(on: bool) -> void: _scare_overlay.enabled = on)
+	scare_check.toggled.connect(func(on: bool) -> void:
+		_scare_overlay.enabled = on
+		_room_view.horror_fx_enabled = on)
 	dv.add_child(scare_check)
 	var bgm_check := CheckBox.new()
 	bgm_check.text = "恐怖背景音樂（分層 BGM）"
