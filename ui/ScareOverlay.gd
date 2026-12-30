@@ -13,39 +13,68 @@ var _ghost: TextureRect
 var _ghost_r: TextureRect  # chromatic-aberration ghosts (face lunge)
 var _ghost_c: TextureRect
 var _busy: bool = false
+var _last_face_path: String = ""  # never the same face twice in a row
 
 const TEXTURES := {
 	"walk": "res://assets/images/ghost_figure.png",
 	"shadow": "res://assets/images/ghost_figure.png",
 	"corpse": "res://assets/images/ghost_corpse.png",
 }
-## Chang's photo ghost faces, post-processed per pack
-## (scripts/process_ghost_faces.py): wet-hair woman = Taiwan old house,
-## bandaged corpse = hospital, cracked-mirror woman = manor.
-## "face" lunges with the current pack's face; "face_random" picks any.
+## Dedicated photo ghost faces: 3 per pack, post-processed
+## (scripts/process_ghost_faces.py, width 768 / JPEG q78, edges feathered
+## to black). Both "face" (story/ghost-approach lunge) and "face_random"
+## (the every-5-10-steps ambush) draw randomly from the CURRENT pack's
+## pool — a cross-pack pick would break the scene (a metro conductor
+## lunging in the school) — and never repeat the previous face.
 const PACK_FACES := {
-	"taiwan_old_house": "res://assets/images/ghost_face_taiwan.jpg",
-	"abandoned_hospital": "res://assets/images/ghost_face_hospital.jpg",
-	"occult_manor": "res://assets/images/ghost_face_manor.jpg",
-	# Expansion packs reuse the three photo faces, tinted per pack below.
-	"abandoned_school": "res://assets/images/ghost_face_taiwan.jpg",
-	"midnight_metro": "res://assets/images/ghost_face_hospital.jpg",
-	"onsen_ryokan": "res://assets/images/ghost_face_manor.jpg",
-}
-## Per-pack colour grade so a reused face still belongs to its scene.
-const PACK_FACE_TINTS := {
-	"abandoned_school": Color(0.82, 0.95, 0.80),
-	"midnight_metro": Color(0.78, 0.88, 1.05),
-	"onsen_ryokan": Color(1.05, 0.88, 0.78),
+	"taiwan_old_house": [
+		"res://assets/images/ghost_face_taiwan_1.jpg",
+		"res://assets/images/ghost_face_taiwan_2.jpg",
+		"res://assets/images/ghost_face_taiwan_3.jpg",
+	],
+	"abandoned_hospital": [
+		"res://assets/images/ghost_face_hospital_1.jpg",
+		"res://assets/images/ghost_face_hospital_2.jpg",
+		"res://assets/images/ghost_face_hospital_3.jpg",
+	],
+	"occult_manor": [
+		"res://assets/images/ghost_face_manor_1.jpg",
+		"res://assets/images/ghost_face_manor_2.jpg",
+		"res://assets/images/ghost_face_manor_3.jpg",
+	],
+	"abandoned_school": [
+		"res://assets/images/ghost_face_school_1.jpg",
+		"res://assets/images/ghost_face_school_2.jpg",
+		"res://assets/images/ghost_face_school_3.jpg",
+	],
+	"midnight_metro": [
+		"res://assets/images/ghost_face_metro_1.jpg",
+		"res://assets/images/ghost_face_metro_2.jpg",
+		"res://assets/images/ghost_face_metro_3.jpg",
+	],
+	"onsen_ryokan": [
+		"res://assets/images/ghost_face_onsen_1.jpg",
+		"res://assets/images/ghost_face_onsen_2.jpg",
+		"res://assets/images/ghost_face_onsen_3.jpg",
+	],
 }
 
 
-func _face_texture(kind: String) -> Texture2D:
-	if kind == "face_random":
-		var paths: Array = PACK_FACES.values()
-		return load(str(paths[randi() % paths.size()])) as Texture2D
-	var path: String = PACK_FACES.get(GameState.current_pack_id, PACK_FACES["taiwan_old_house"])
-	return load(path) as Texture2D
+## Random face path from the current pack's pool (unknown/external packs
+## fall back to the Taiwan pool), never the same as the previous pick.
+func _pick_face_path() -> String:
+	var pool: Array = PACK_FACES.get(GameState.current_pack_id,
+			PACK_FACES["taiwan_old_house"])
+	var candidates: Array = pool.filter(
+			func(p: String) -> bool: return p != _last_face_path)
+	if candidates.is_empty():
+		candidates = pool
+	_last_face_path = str(candidates[randi() % candidates.size()])
+	return _last_face_path
+
+
+func _face_texture(_kind: String) -> Texture2D:
+	return load(_pick_face_path()) as Texture2D
 
 
 func _make_ghost() -> TextureRect:
@@ -140,8 +169,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			_ghost.pivot_offset = _ghost.size * 0.5
 			_ghost.position = (vp - _ghost.size) * 0.5
 			_ghost.scale = Vector2(0.35, 0.35)
-			var tint: Color = PACK_FACE_TINTS.get(GameState.current_pack_id, Color.WHITE)
-			_ghost.modulate = Color(tint.r, tint.g, tint.b, 0.0)
+			_ghost.modulate = Color(1, 1, 1, 0.0)
 			for g in [_ghost_r, _ghost_c]:
 				g.size = _ghost.size
 				g.pivot_offset = _ghost.pivot_offset

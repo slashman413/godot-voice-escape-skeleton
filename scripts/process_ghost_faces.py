@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Post-process Chang's three ghost-face photos into per-pack jump-scare
-textures: crop to the face, darken, per-pack colour grade, feather edges
-to black (blends into the scare overlay's black), light grain, width 800.
+"""Post-process the 18 dedicated ghost-face photos (6 packs x 3) into
+jump-scare textures: width 768, slight darken/desaturate, feather edges
+to black + vignette so the photo melts into the scare overlay's black
+backdrop instead of showing a rectangle, JPEG quality 78 (~60-90 KB
+each, so the whole set adds well under 1.5 MB to the web .pck).
 
-Usage: process_ghost_faces.py <taiwan.jpg> <hospital.jpg> <manor.jpg> <out_dir>
-Outputs ghost_face_taiwan.jpg / ghost_face_hospital.jpg / ghost_face_manor.jpg
+Source framing is already face-centred portrait (864x1152), so no crop:
+the full frame is kept to preserve the realistic detail.
+
+Usage: process_ghost_faces.py <src_dir> <out_dir>
+  src_dir holds ghost_face_<taiwan|hospital|manor|school|metro|onsen>_<1|2|3>.jpg
+  outputs the same 18 filenames in out_dir (assets/images/).
 """
 import sys
 from pathlib import Path
@@ -12,13 +18,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance
 
-# crop box as fractions (l, t, r, b), tint multiplier per pack
-SPECS = {
-    "taiwan":   ((0.04, 0.00, 0.96, 0.86), (0.92, 0.97, 1.08)),  # cold blue
-    "hospital": ((0.06, 0.04, 0.94, 0.82), (0.90, 1.04, 0.98)),  # sickly teal
-    "manor":    ((0.04, 0.00, 0.96, 0.84), (1.06, 0.96, 0.86)),  # candle amber
-}
-WIDTH = 800
+PACKS = ["taiwan", "hospital", "manor", "school", "metro", "onsen"]
+WIDTH = 768
+QUALITY = 78
 
 
 def smoothstep(x: np.ndarray) -> np.ndarray:
@@ -26,45 +28,42 @@ def smoothstep(x: np.ndarray) -> np.ndarray:
     return x * x * (3.0 - 2.0 * x)
 
 
-def process(src: Path, pack: str, out_dir: Path) -> Path:
-    (l, t, r, b), tint = SPECS[pack]
+def process(src: Path, out_dir: Path) -> Path:
     img = Image.open(src).convert("RGB")
-    w, h = img.size
-    img = img.crop((int(w * l), int(h * t), int(w * r), int(h * b)))
     img = img.resize((WIDTH, round(img.height * WIDTH / img.width)),
                      Image.LANCZOS)
-    img = ImageEnhance.Brightness(img).enhance(0.86)
-    img = ImageEnhance.Contrast(img).enhance(1.07)
-    img = ImageEnhance.Color(img).enhance(0.82)
+    img = ImageEnhance.Brightness(img).enhance(0.90)   # slight darken
+    img = ImageEnhance.Contrast(img).enhance(1.05)
+    img = ImageEnhance.Color(img).enhance(0.90)
 
     a = np.asarray(img).astype(np.float32)
-    a *= np.array(tint, dtype=np.float32)
 
-    # feather edges to black + radial vignette so the photo melts into
-    # the dark room / black scare backdrop instead of showing a rectangle
+    # feather edges to black + radial vignette (centre of interest sits
+    # a little above middle, where the faces are)
     hh, ww = a.shape[:2]
     yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32)
-    fx = smoothstep(np.minimum(xx, ww - 1 - xx) / (ww * 0.18))
-    fy = smoothstep(np.minimum(yy, hh - 1 - yy) / (hh * 0.14))
+    fx = smoothstep(np.minimum(xx, ww - 1 - xx) / (ww * 0.16))
+    fy = smoothstep(np.minimum(yy, hh - 1 - yy) / (hh * 0.12))
     dx = (xx / ww - 0.5) * 2.0
-    dy = (yy / hh - 0.46) * 2.0
-    vignette = 1.0 - 0.45 * smoothstep((dx * dx + dy * dy - 0.35) / 1.1)
+    dy = (yy / hh - 0.44) * 2.0
+    vignette = 1.0 - 0.40 * smoothstep((dx * dx + dy * dy - 0.40) / 1.1)
     a *= (fx * fy * vignette)[..., None]
 
-    rng = np.random.default_rng(413)
-    a += rng.normal(0.0, 4.0, a.shape[:2])[..., None]
-
-    out = out_dir / f"ghost_face_{pack}.jpg"
+    out = out_dir / src.name
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(
-        out, quality=84, optimize=True, progressive=True)
-    print(out, out.stat().st_size)
+        out, quality=QUALITY, optimize=True, progressive=True)
+    print(out.name, Image.open(out).size, out.stat().st_size)
     return out
 
 
 if __name__ == "__main__":
-    taiwan, hospital, manor, out_dir = sys.argv[1:5]
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    process(Path(taiwan), "taiwan", out)
-    process(Path(hospital), "hospital", out)
-    process(Path(manor), "manor", out)
+    src_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for pack in PACKS:
+        for i in (1, 2, 3):
+            src = src_dir / f"ghost_face_{pack}_{i}.jpg"
+            if not src.exists():
+                sys.exit(f"missing source: {src}")
+            total += process(src, out_dir).stat().st_size
+    print(f"18 faces, total {total} bytes ({total / 1048576:.2f} MiB)")

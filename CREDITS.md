@@ -24,5 +24,8 @@ preview is the same CC0 sound.
 
 All other audio (BGM layers, ambience, stingers, one-shots) is
 procedurally synthesized for this game (`scripts/synth_horror_bgm.py`).
-Ghost face photos were provided by the author and post-processed
+The 18 ghost face photos (3 dedicated faces per pack:
+`assets/images/ghost_face_<taiwan|hospital|manor|school|metro|onsen>_<1|2|3>.jpg`)
+were provided by the author and post-processed — resized to width 768,
+slightly darkened, edges feathered to black, JPEG quality 78
 (`scripts/process_ghost_faces.py`).
