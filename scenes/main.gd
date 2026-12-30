@@ -14,10 +14,13 @@ const SilenceOverlayScript = preload("res://ui/SilenceChallengeOverlay.gd")
 const ScareOverlayScript = preload("res://ui/ScareOverlay.gd")
 const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
 const WebTextInputScript = preload("res://ui/WebTextInput.gd")
+const WalkieIconScript = preload("res://ui/WalkieIcon.gd")
 
 var _mic_capture: MicCapture
 var _walkie: WalkieTalkie
 var _walkie_btn: Button
+var _walkie_icon: WalkieIcon
+var _walkie_status_lbl: Label
 # Spell STT paused while the walkie-talkie records/plays, resumed
 # after (own voice / partner playback must not trigger spells).
 var _stt_paused_by_walkie: bool = false
@@ -479,22 +482,49 @@ func _refresh_walkie_button() -> void:
 		return
 	var partner_here := NetworkManager.is_online() and NetworkManager.connected_peers.size() >= 2
 	_walkie_btn.disabled = not partner_here and not _walkie.is_busy()
+	# Big icon button; only a small status line under the icon.
+	var icon_state := "idle"
+	var status := "按住說話 ≤10秒"
+	var border := Color.html("#f4d58d")
 	match _walkie.state:
 		"requesting":
-			_walkie_btn.text = "開啟麥克風…"
-			_walkie_btn.modulate = Color(1.0, 0.85, 0.45)
+			icon_state = "requesting"
+			status = "開啟麥克風…"
+			border = Color.html("#ffc857")
 		"recording":
-			_walkie_btn.text = "● 錄音中 %.0f 秒\n放開送出（上限 10 秒）" % ceilf(_walkie.record_elapsed_sec())
-			_walkie_btn.modulate = Color(1.0, 0.45, 0.45)
+			icon_state = "recording"
+			status = "● %.0f秒 放開送出" % ceilf(_walkie.record_elapsed_sec())
+			border = Color.html("#ff4d5e")
 		"sending":
-			_walkie_btn.text = "送出中…"
-			_walkie_btn.modulate = Color(1.0, 0.85, 0.45)
+			icon_state = "sending"
+			status = "送出中…"
+			border = Color.html("#ffc857")
 		"playing":
-			_walkie_btn.text = "▶ 隊友語音\n播放中"
-			_walkie_btn.modulate = Color(0.65, 0.95, 0.75)
+			icon_state = "playing"
+			status = "▶ 隊友播放中"
+			border = Color.html("#7be495")
 		_:
-			_walkie_btn.text = "按住說話\n對講機 ≤10 秒" if partner_here else "對講機\n等隊友加入"
-			_walkie_btn.modulate = Color(1, 1, 1)
+			if not partner_here:
+				icon_state = "waiting"
+				status = "等隊友加入"
+				border = Color(0.55, 0.55, 0.58, 0.7)
+	if _walkie_icon != null:
+		_walkie_icon.state = icon_state
+	if _walkie_status_lbl != null:
+		_walkie_status_lbl.text = status
+		_walkie_status_lbl.modulate = border
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.08, 0.82)
+	if icon_state == "recording":
+		sb.bg_color = Color(0.22, 0.05, 0.07, 0.88)
+	sb.border_color = border
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(30)
+	_walkie_btn.add_theme_stylebox_override("normal", sb)
+	_walkie_btn.add_theme_stylebox_override("hover", sb)
+	_walkie_btn.add_theme_stylebox_override("pressed", sb)
+	_walkie_btn.add_theme_stylebox_override("disabled", sb)
+	_walkie_btn.add_theme_stylebox_override("focus", sb)
 
 
 func _process(_delta: float) -> void:
@@ -683,22 +713,37 @@ func _build_immersive_ui() -> void:
 	_inventory_box.add_theme_constant_override("separation", 8)
 	inv_h.add_child(_inventory_box)
 
-	# Push-to-talk walkie-talkie: big thumb target, only in a room.
+	# Push-to-talk walkie-talkie: big icon thumb target (124x124, well
+	# over the 96px minimum so it is easy to hit on phones), only in
+	# a room. Icon + small status line, no big text block.
 	_walkie_btn = Button.new()
-	_walkie_btn.text = "按住說話\n對講機 ≤10 秒"
-	_walkie_btn.custom_minimum_size = Vector2(168, 92)
-	_walkie_btn.add_theme_font_size_override("font_size", 21)
+	_walkie_btn.text = ""
+	_walkie_btn.tooltip_text = "對講機：按住說話，放開送出（最多 10 秒）"
+	_walkie_btn.custom_minimum_size = Vector2(124, 124)
 	_walkie_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_walkie_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_walkie_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_walkie_btn.offset_left = -188
-	_walkie_btn.offset_top = -196
-	_walkie_btn.offset_right = -20
-	_walkie_btn.offset_bottom = -104
+	_walkie_btn.offset_left = -140
+	_walkie_btn.offset_top = -224
+	_walkie_btn.offset_right = -16
+	_walkie_btn.offset_bottom = -100
 	_walkie_btn.visible = false
 	_walkie_btn.button_down.connect(func() -> void: _walkie.start_recording())
 	_walkie_btn.button_up.connect(func() -> void: _walkie.stop_recording(true))
 	add_child(_walkie_btn)
+	_walkie_icon = WalkieIconScript.new()
+	_walkie_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_walkie_icon.offset_bottom = -26
+	_walkie_btn.add_child(_walkie_icon)
+	_walkie_status_lbl = Label.new()
+	_walkie_status_lbl.text = "按住說話 ≤10秒"
+	_walkie_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_walkie_status_lbl.add_theme_font_size_override("font_size", 15)
+	_walkie_status_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_walkie_status_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_walkie_status_lbl.offset_top = -28
+	_walkie_status_lbl.offset_bottom = -4
+	_walkie_btn.add_child(_walkie_status_lbl)
 
 	# 4. Modals (Inspect, Keypad, Silence Challenge, Outcome)
 	add_child(InspectModalScript.new())
