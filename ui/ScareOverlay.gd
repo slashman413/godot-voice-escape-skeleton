@@ -102,9 +102,9 @@ func _on_jump_scare(kind: String, message: String) -> void:
 		return
 	await AudioManager.scare_duck_and_wait()  # 2.0s near-silence first
 	if kind in ["face", "face_random"]:
-		# face lunge: sting hit + ghost roar/scream layered on top
-		AudioManager.play_sfx("sting")
-		AudioManager.play_ghost_voice("roar", -4.0)
+		# face lunge: ghost roar ONLY (Chang: no sting/other sound
+		# mixed in — its high scream layer read as a weird high tone)
+		AudioManager.play_ghost_voice("roar", -2.0)
 	else:
 		# walk/shadow/corpse: ghost wail with low groan, no sting —
 		# it is in the room with you, not attacking yet

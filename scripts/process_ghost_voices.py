@@ -35,13 +35,25 @@ def run(cmd):
 
 
 def make(src, start, dur, out, pitch=0.7, layer_db=-10, gain_db=0,
-         fade_in=0.25, fade_out=0.7):
-    """Trim, mix a pitch-down lowpassed layer under the voice, fade, ogg."""
+         fade_in=0.25, fade_out=0.7, main_lowpass=0, main_pitch=1.0):
+    """Trim, mix a pitch-down lowpassed layer under the voice, fade, ogg.
+
+    main_lowpass/main_pitch tame the lead voice itself (roars: the raw
+    screams sit at 2-4kHz and read as a weird high tone, so pitch the
+    lead down and cut everything above ~1.8kHz)."""
+    lead = "[a]"
+    if main_pitch != 1.0:
+        lead = f"[a]asetrate=44100*{main_pitch},aresample=44100,"
+    if main_lowpass:
+        lead += f"lowpass=f={main_lowpass}:poles=2,lowpass=f={main_lowpass}:poles=2,"
+    lead = lead + f"atrim=0:{dur}[lead];" if lead != "[a]" else ""
+    mix_in = "[lead]" if lead else "[a]"
     fc = (
         f"[0:a]atrim={start}:{start + dur},asetpts=PTS-STARTPTS,asplit=2[a][b];"
-        f"[b]asetrate=44100*{pitch},aresample=44100,atrim=0:{dur},"
+        + lead
+        + f"[b]asetrate=44100*{pitch},aresample=44100,atrim=0:{dur},"
         f"lowpass=f=900,volume={layer_db}dB[low];"
-        f"[a][low]amix=inputs=2:normalize=0,volume={gain_db}dB,"
+        f"{mix_in}[low]amix=inputs=2:normalize=0,volume={gain_db}dB,"
         f"afade=t=in:st=0:d={fade_in},"
         f"afade=t=out:st={dur - fade_out}:d={fade_out},"
         f"alimiter=limit=0.89[out]"
@@ -65,11 +77,15 @@ def main():
     make(moan03, 0.0, 3.4, "ghost_moan1.ogg", pitch=0.7, layer_db=-10, gain_db=-3)
     make(paths["ghost_woman.mp3"], 0.0, 3.2, "ghost_moan2.ogg",
          pitch=0.72, layer_db=-12, gain_db=3)
-    # Roars: scream attack kept, pitch-down layer gives it a roar body.
+    # Roars ONLY on face lunges (no sting). Lead scream pitched down +
+    # steep 1.8kHz lowpass so no weird high tone rides on top; the
+    # pitch-down layer underneath is the roar body.
     make(paths["ghost_scream.mp3"], 0.0, 1.9, "ghost_roar1.ogg",
-         pitch=0.72, layer_db=-6, gain_db=1, fade_in=0.02, fade_out=0.5)
+         pitch=0.6, layer_db=-5, gain_db=2, fade_in=0.02, fade_out=0.5,
+         main_lowpass=1800, main_pitch=0.85)
     make(paths["screams.ogg"], 3.44, 1.7, "ghost_roar2.ogg",
-         pitch=0.75, layer_db=-7, gain_db=8, fade_in=0.02, fade_out=0.5)
+         pitch=0.62, layer_db=-5, gain_db=12, fade_in=0.02, fade_out=0.5,
+         main_lowpass=1800, main_pitch=0.78)
     print("done ->", OUT)
 
 
