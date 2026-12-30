@@ -296,6 +296,19 @@ func send_voice_payload(payload: Dictionary) -> bool:
 	return true
 
 
+## Host -> the one peer who triggered an effect (e.g. a key-moment
+## ghost face: only that side's player sees it, the partner does not).
+## Solo / host-as-actor delivers locally; a guest actor gets a direct
+## relay message, never a broadcast.
+func send_from_host_to_actor(actor_peer_id: int, payload: Dictionary) -> void:
+	if not is_host():
+		return
+	if not is_online() or actor_peer_id == local_peer_id:
+		GameState.handle_network_message(local_peer_id, payload)
+	else:
+		_send_relay(actor_peer_id, payload)
+
+
 func send_from_host_to_peer(target_peer_id: int, payload: Dictionary) -> void:
 	if not is_host() or not is_online():
 		return

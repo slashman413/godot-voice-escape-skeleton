@@ -5,7 +5,7 @@ Downloads the source clips, then trims / fades / layers a pitch-down
 copy under each voice (low growl under moans, roar body under screams)
 and writes ogg cues into assets/audio/:
   ghost_moan1/2.ogg  walk/shadow/corpse/glimpse (wail + low drone voice)
-  ghost_roar1/2.ogg  face/face_random (scream + pitch-down roar layer)
+  ghost_roar1/2.ogg  key-moment face lunges (scream + pitch-down roar layer)
 Sources (all CC0, commercial use OK, no attribution required):
   qubodup "Ghost Monster Voice Moaning & Growling" (OpenGameArt)
   ParadiseCheeseburger "Ghost Woman 1" / "Ghost Woman Scream 1" (Freesound)

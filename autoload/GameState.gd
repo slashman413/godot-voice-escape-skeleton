@@ -79,7 +79,7 @@ func _process(_delta: float) -> void:
 		ghost_deadline_ms = 0
 		NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": "ghost_approaching", "value": false})
 		NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(sanity - ghost_penalty, 0.0, 100.0)})
-		NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": "face", "message": "來不及唸咒——它貼到你臉上了！（理智 -%d）" % int(ghost_penalty)})
+		NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": "corpse", "message": "來不及唸咒——它已經站在你面前！（理智 -%d）" % int(ghost_penalty)})
 
 
 func switch_local_view(view_id: String) -> void:
@@ -204,7 +204,7 @@ func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 			AudioManager.play_sfx("scare")
 			EventBus.scare_triggered.emit(float(payload.get("intensity", 0.8)))
 		"state_jump_scare":
-			EventBus.jump_scare_requested.emit(str(payload.get("kind", "shadow")), str(payload.get("message", "")))
+			EventBus.jump_scare_requested.emit(str(payload.get("kind", "shadow")), str(payload.get("message", "")), int(payload.get("face_index", 0)))
 		"state_outcome":
 			outcome = str(payload.get("outcome", "won"))
 			EventBus.game_outcome_reached.emit(outcome, str(payload.get("message", "")))

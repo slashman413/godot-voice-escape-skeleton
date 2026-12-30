@@ -188,10 +188,13 @@
           "effects": [
             {
               "action": "jump_scare",
-              "kind": "walk",
+              "kind": "face",
+              "face_index": 1,
+              "role": "seer",
+              "moment": "enter_room_3",
               "once_flag": "scare_abandoned_school_S2_S3",
               "sanity": -4,
-              "message": "有什麼東西，在你轉身的時候跟上了。"
+              "message": "轉身進入新區域的瞬間，一張臉貼了上來！"
             }
           ]
         },
@@ -517,10 +520,13 @@
           "effects": [
             {
               "action": "jump_scare",
-              "kind": "shadow",
+              "kind": "face",
+              "face_index": 2,
+              "role": "seer",
+              "moment": "enter_room_6",
               "once_flag": "scare_abandoned_school_S5_S6",
               "sanity": -4,
-              "message": "有什麼東西，在你轉身的時候跟上了。"
+              "message": "深入腹地的瞬間，一張臉貼了上來！"
             }
           ]
         },
@@ -869,6 +875,9 @@
             {
               "action": "jump_scare",
               "kind": "face",
+              "face_index": 3,
+              "role": "seer",
+              "moment": "final_key_item",
               "once_flag": "scare_abandoned_school_seer_final",
               "sanity": -5,
               "message": "拿起它的瞬間，一張臉貼了上來！"
@@ -1180,10 +1189,13 @@
           "effects": [
             {
               "action": "jump_scare",
-              "kind": "corpse",
+              "kind": "face",
+              "face_index": 1,
+              "role": "chanter",
+              "moment": "enter_room_3",
               "once_flag": "scare_abandoned_school_C2_C3",
               "sanity": -4,
-              "message": "有什麼東西，在你轉身的時候跟上了。"
+              "message": "轉身進入新區域的瞬間，一張臉貼了上來！"
             }
           ]
         },
@@ -1509,10 +1521,13 @@
           "effects": [
             {
               "action": "jump_scare",
-              "kind": "walk",
+              "kind": "face",
+              "face_index": 2,
+              "role": "chanter",
+              "moment": "enter_room_6",
               "once_flag": "scare_abandoned_school_C5_C6",
               "sanity": -4,
-              "message": "有什麼東西，在你轉身的時候跟上了。"
+              "message": "深入腹地的瞬間，一張臉貼了上來！"
             }
           ]
         },
@@ -1849,6 +1864,9 @@
             {
               "action": "jump_scare",
               "kind": "face",
+              "face_index": 3,
+              "role": "chanter",
+              "moment": "final_key_item",
               "once_flag": "scare_abandoned_school_chanter_final",
               "sanity": -5,
               "message": "拿起它的瞬間，一張臉貼了上來！"

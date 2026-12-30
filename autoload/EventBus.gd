@@ -30,8 +30,8 @@ signal sanity_changed(new_sanity: float)
 signal ritual_progress_updated(spell_id: StringName, step_status: String, actor_peer_id: int)
 signal game_outcome_reached(outcome: String, message: String)
 signal game_log_appended(message: String)
-signal jump_scare_requested(kind: String, message: String)
-## One "step" = one hotspot interaction that passed its conditions
-## (inspect / pickup / use / door view-switch / keypad / silence).
-signal player_stepped
+## face_index (1-3) is only for kind == "face": which of the pack's
+## three dedicated faces this key moment shows. Deterministic, never
+## random (docs/ghost-face-moments.md).
+signal jump_scare_requested(kind: String, message: String, face_index: int)
 signal docs_changed(collected: int, total: int)

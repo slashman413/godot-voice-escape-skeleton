@@ -77,13 +77,11 @@ var _scare_overlay: ScareOverlay
 var _docs_label: Label
 var _last_random_scare_ms: int = -100000
 var _last_glimpse_ms: int = -100000
-# Random ghost-face scare: armed once the 2nd document is collected,
-# then fires every 5-10 steps (1 step = 1 hotspot interaction that
-# passed its conditions, doors included). 25s time cooldown on top so
-# fast clicking cannot chain faces back to back.
-var _face_scare_armed: bool = false
-var _face_scare_steps_left: int = -1
-var _last_face_scare_ms: int = -100000
+# Ghost faces are NOT random (Chang 2026-12-31): each side meets
+# exactly three, at fixed key moments in the pack data (enter room 3,
+# enter room 6, pick up the final key item), faces 1/2/3 in order.
+# See docs/ghost-face-moments.md. Ambient walk/shadow/glimpse below
+# are figure scares, never faces.
 var _font_scale: float = 1.0
 var _drawer_title: Label
 const FONT_SCALES := [0.9, 1.0, 1.2, 1.45]
@@ -257,10 +255,8 @@ func _connect_events() -> void:
 	EventBus.inventory_changed.connect(_rebuild_inventory)
 	EventBus.state_flag_changed.connect(func(_k: StringName, _v: Variant) -> void:
 		_update_docs_label()
-		_maybe_arm_face_scare()
 		if _ghost_warn_label != null:
 			_ghost_warn_label.visible = GameState.has_flag("ghost_approaching"))
-	EventBus.player_stepped.connect(_on_player_stepped)
 	EventBus.toast_requested.connect(_show_toast)
 	EventBus.game_outcome_reached.connect(_show_outcome)
 	EventBus.game_log_appended.connect(func(m: String) -> void: _log_box.append_text(m + "\n"))
@@ -278,7 +274,7 @@ func _maybe_random_scare() -> void:
 	# the room when you enter. Local visual only, no sanity cost.
 	if GameState.sanity < 70.0 and now - _last_glimpse_ms >= 45000 and randf() < 0.16:
 		_last_glimpse_ms = now
-		EventBus.jump_scare_requested.emit("glimpse", "")
+		EventBus.jump_scare_requested.emit("glimpse", "", 0)
 	# Real scare below 55 sanity, 60s cooldown.
 	if GameState.sanity >= 55.0:
 		return
@@ -288,31 +284,6 @@ func _maybe_random_scare() -> void:
 		_last_random_scare_ms = now
 		var kind := "walk" if randf() < 0.6 else "shadow"
 		NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [{"action": "jump_scare", "kind": kind, "sanity": -3, "message": "有什麼東西從你面前走過去了……"}]})
-
-
-func _maybe_arm_face_scare() -> void:
-	if not _face_scare_armed and GameState.doc_count() >= 2:
-		_face_scare_armed = true
-		_face_scare_steps_left = randi_range(5, 10)
-
-
-func _on_player_stepped() -> void:
-	if not _face_scare_armed or GameState.outcome != "playing":
-		return
-	_face_scare_steps_left -= 1
-	if _face_scare_steps_left > 0:
-		return
-	var now := Time.get_ticks_msec()
-	if now - _last_face_scare_ms < 25000:
-		_face_scare_steps_left = 1  # cooldown: retry on the next step
-		return
-	# Re-roll the next interval whether or not it fires (scare toggle off
-	# must not queue an instant face for when it is switched back on).
-	_face_scare_steps_left = randi_range(5, 10)
-	if _scare_overlay == null or not _scare_overlay.enabled:
-		return
-	_last_face_scare_ms = now
-	NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [{"action": "jump_scare", "kind": "face_random", "sanity": -2, "message": ""}]})
 
 
 func _load_builtin_by_index(idx: int) -> void:
@@ -352,9 +323,6 @@ func _on_pack_loaded(pack: Dictionary) -> void:
 	_hint_level = 0
 	if _ghost_warn_label != null:
 		_ghost_warn_label.visible = false
-	_face_scare_armed = false
-	_face_scare_steps_left = -1
-	_maybe_arm_face_scare()
 	_spell_matcher.configure_from_pack(pack)
 	_room_view.selected_item = ""
 	_selected_item_label.text = "手持：無"

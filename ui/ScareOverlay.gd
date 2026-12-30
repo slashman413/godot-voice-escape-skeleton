@@ -13,7 +13,8 @@ var _ghost: TextureRect
 var _ghost_r: TextureRect  # chromatic-aberration ghosts (face lunge)
 var _ghost_c: TextureRect
 var _busy: bool = false
-var _last_face_path: String = ""  # never the same face twice in a row
+var _pending_faces: Array = []  # key-moment faces queued behind a scare
+var _last_face_path: String = ""  # face shown by the latest key moment
 
 const TEXTURES := {
 	"walk": "res://assets/images/ghost_figure.png",
@@ -22,10 +23,12 @@ const TEXTURES := {
 }
 ## Dedicated photo ghost faces: 3 per pack, post-processed
 ## (scripts/process_ghost_faces.py, width 768 / JPEG q78, edges feathered
-## to black). Both "face" (story/ghost-approach lunge) and "face_random"
-## (the every-5-10-steps ambush) draw randomly from the CURRENT pack's
-## pool — a cross-pack pick would break the scene (a metro conductor
-## lunging in the school) — and never repeat the previous face.
+## to black). Faces are key-moment only, never random (Chang
+## 2026-12-31): each side meets exactly three per pack — entering
+## room 3, entering room 6, picking up the final key item — showing
+## faces 1, 2, 3 in that order (docs/ghost-face-moments.md). The pool
+## is the CURRENT pack's; a cross-pack face would break the scene
+## (a metro conductor lunging in the school).
 const PACK_FACES := {
 	"taiwan_old_house": [
 		"res://assets/images/ghost_face_taiwan_1.jpg",
@@ -60,21 +63,18 @@ const PACK_FACES := {
 }
 
 
-## Random face path from the current pack's pool (unknown/external packs
-## fall back to the Taiwan pool), never the same as the previous pick.
-func _pick_face_path() -> String:
+## Deterministic face path for a key moment: face_index 1-3 selects
+## that pack face in order (clamped). Unknown/external packs fall
+## back to the Taiwan pool. No randomness anywhere in face choice.
+func face_path(face_index: int) -> String:
 	var pool: Array = PACK_FACES.get(GameState.current_pack_id,
 			PACK_FACES["taiwan_old_house"])
-	var candidates: Array = pool.filter(
-			func(p: String) -> bool: return p != _last_face_path)
-	if candidates.is_empty():
-		candidates = pool
-	_last_face_path = str(candidates[randi() % candidates.size()])
-	return _last_face_path
+	return str(pool[clampi(face_index, 1, pool.size()) - 1])
 
 
-func _face_texture(_kind: String) -> Texture2D:
-	return load(_pick_face_path()) as Texture2D
+func _face_texture(face_index: int) -> Texture2D:
+	_last_face_path = face_path(face_index)
+	return load(_last_face_path) as Texture2D
 
 
 func _make_ghost() -> TextureRect:
@@ -119,19 +119,29 @@ func _hide_all() -> void:
 	_black.color.a = 0.0
 
 
-func _on_jump_scare(kind: String, message: String) -> void:
+func _on_jump_scare(kind: String, message: String, face_index: int = 0) -> void:
 	if not message.is_empty():
 		EventBus.toast_requested.emit(message, Color.html("#ff4d6d"))
-	if not enabled or _busy:
+	if kind == "face_random":
+		return  # retired 2026-12-31: faces are key-moment only
+	if not enabled:
+		return
+	if _busy:
+		# A key-moment face must never be swallowed by an ambient
+		# scare already playing (its once_flag is already consumed):
+		# queue it and present it right after. Other kinds drop.
+		if kind == "face":
+			_pending_faces.append(face_index)
 		return
 	_busy = true
 	if kind == "glimpse":
 		await _play_glimpse()  # faint figure, no duck/sting/sanity cost
 		_busy = false
+		_drain_pending_faces()
 		return
 	await AudioManager.scare_duck_and_wait()  # 2.0s near-silence first
-	if kind in ["face", "face_random"]:
-		# face lunge: ghost roar ONLY (Chang: no sting/other sound
+	if kind == "face":
+		# key-moment face lunge: ghost roar ONLY (Chang: no sting/other sound
 		# mixed in — its high scream layer read as a weird high tone)
 		AudioManager.play_ghost_voice("roar", -2.0)
 	else:
@@ -139,8 +149,8 @@ func _on_jump_scare(kind: String, message: String) -> void:
 		# it is in the room with you, not attacking yet
 		AudioManager.play_ghost_voice("moan", -6.0)
 	EventBus.scare_triggered.emit(1.0)
-	if kind in ["face", "face_random"]:
-		_set_all(_face_texture(kind))
+	if kind == "face":
+		_set_all(_face_texture(face_index))
 	else:
 		var path: String = TEXTURES.get(kind, TEXTURES["shadow"])
 		_set_all(load(path) as Texture2D)
@@ -162,7 +172,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			tw.parallel().tween_property(_black, "color:a", 0.45, 0.12)
 			tw.parallel().tween_property(_black, "color:a", 0.0, 0.8).set_delay(1.6)
 			await tw.finished
-		"face", "face_random":
+		"face":
 			# fills the screen fast, then stays in your face: jitter,
 			# head-tilt snap and red/cyan split while it screams.
 			_ghost.size = Vector2(vp.y * 0.95, vp.y * 1.30)
@@ -216,6 +226,15 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			await tw.finished
 	_hide_all()
 	_busy = false
+	_drain_pending_faces()
+
+
+func _drain_pending_faces() -> void:
+	if _pending_faces.is_empty() or not enabled:
+		_pending_faces.clear()
+		return
+	var next_index: int = int(_pending_faces.pop_front())
+	_on_jump_scare("face", "", next_index)
 
 
 ## Ambient dread: a translucent figure stands in the corner of the room

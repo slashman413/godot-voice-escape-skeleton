@@ -13,8 +13,8 @@ itch.io 免費遊玩：https://slashman413.itch.io/voice-escape-v2 （瀏覽器�
 
 ## 恐怖演出
 - 分層 BGM：每包 drone／不協和弦樂簇／走調八音盒三層，隨理智值增厚；隨機遠處事件音（敲門、腳步、呼吸、遠處尖叫、啜泣等）；選單可關 BGM。
-- Jump scare：事件觸發點（鬼影走過／影子站立／屍體閃現／鬼臉撲向鏡頭），跳嚇前 2 秒近乎靜默再爆發 sting；理智低時有鬼影 glimpse 與隨機真嚇。選單可關閉（光敏感友善）。
-- 各章專屬寫實鬼臉：六包各 3 張、共 18 張（`assets/images/ghost_face_<taiwan|hospital|manor|school|metro|onsen>_<1|2|3>.jpg`，寬 768／JPEG q78、邊緣羽化到黑，後製腳本 `scripts/process_ghost_faces.py`）；鬼臉突襲從該包的 3 張隨機池抽、不連續重複同一張；拿到第 2 份文件後，每 5–10 步隨機一張鬼臉突襲撲滿畫面。
+- Jump scare：事件觸發點（鬼影走過／影子站立／屍體閃現／鬼臉撲向鏡頭），跳嚇前 2 秒近乎靜默再爆發；理智低時有鬼影 glimpse 與隨機鬼影真嚇（非鬼臉）。選單可關閉（光敏感友善）。
+- 各章專屬寫實鬼臉：六包各 3 張、共 18 張（`assets/images/ghost_face_<taiwan|hospital|manor|school|metro|onsen>_<1|2|3>.jpg`，寬 768／JPEG q78、邊緣羽化到黑，後製腳本 `scripts/process_ghost_faces.py`）。**鬼臉不隨機**（2026-12-31 起）：見咒／唸咒每側恰好 3 次，固定在進入第三房、進入第六房、拿起終局關鍵物三個關鍵時刻，依序出鬼臉 1／2／3，只顯示給觸發該時刻的玩家；設計與驗證見 `docs/ghost-face-moments.md`。
 - 手電筒光圈隨理智縮小、燈光閃爍、畫面微扭曲、低理智紅邊脈動。
 
 ## 手機支援

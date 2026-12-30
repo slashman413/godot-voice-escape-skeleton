@@ -2,6 +2,7 @@ extends Node
 ## TEMP multiplayer E2E test (host/guest via cmdline user args). Deleted after run.
 var fails := 0
 var role := ""
+var face_events: Array = []  # [kind, face_index] seen locally
 
 func check(cond: bool, name: String) -> void:
 	print("[%s] %s %s" % [role, "PASS" if cond else "FAIL", name])
@@ -19,6 +20,8 @@ func wait_until(cond: Callable, name: String, timeout_sec: float = 12.0) -> bool
 	return false
 
 func _ready() -> void:
+	EventBus.jump_scare_requested.connect(func(kind: String, _msg: String, face_index: int) -> void:
+		face_events.append([kind, face_index]))
 	var args := OS.get_cmdline_user_args()
 	role = args[0] if args.size() > 0 else "host"
 	if role == "host":
@@ -76,6 +79,15 @@ func run_host() -> void:
 	check(not GameState.has_flag("seer_gate_open"), "interim transcript does not cast")
 	matcher.process_transcript(seer_text, true, "voice")  # final voice transcript casts
 	await wait_until(func(): return GameState.has_flag("seer_gate_open"), "host seer_unlock cast")
+	# Key-moment ghost face: targeted at the actor only.
+	NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [
+		{"action": "jump_scare", "kind": "face", "face_index": 1, "once_flag": "test_host_face", "sanity": 0, "message": ""},
+		{"action": "set_flag", "key": "host_face_done", "value": true}]})
+	await get_tree().create_timer(0.5).timeout
+	check(face_events == [["face", 1]], "host sees own key-moment face 1: %s" % str(face_events))
+	await wait_until(func(): return GameState.has_flag("guest_face_done"), "guest key-moment face triggered", 15.0)
+	await get_tree().create_timer(0.5).timeout
+	check(face_events == [["face", 1]], "guest face NOT shown to host: %s" % str(face_events))
 	await wait_until(func(): return NetworkManager.connected_peers.size() == 1, "guest disconnect seen (peer_left)", 15.0)
 	await wait_until(func(): return NetworkManager.connected_peers.size() == 2, "guest reconnected (2 peers again)", 15.0)
 	await wait_until(func(): return GameState.has_flag("guest_rejoined"), "guest intent after reconnect reached host", 15.0)
@@ -110,6 +122,14 @@ func run_guest() -> void:
 	NetworkManager.send_intent_to_host({"cmd": "intent_taboo", "taboo_id": "t", "matched_word": "test", "penalty": 5.0})
 	await wait_until(func(): return GameState.sanity == 85.0, "taboo sanity=85 synced to guest")
 	await wait_until(func(): return GameState.has_flag("seer_gate_open"), "host seer_unlock broadcast to guest", 15.0)
+	await wait_until(func(): return GameState.has_flag("host_face_done"), "host key-moment face triggered", 15.0)
+	await get_tree().create_timer(0.5).timeout
+	check(face_events.is_empty(), "host face NOT shown to guest: %s" % str(face_events))
+	NetworkManager.send_intent_to_host({"cmd": "intent_effects", "effects": [
+		{"action": "jump_scare", "kind": "face", "face_index": 1, "once_flag": "test_guest_face", "sanity": 0, "message": ""},
+		{"action": "set_flag", "key": "guest_face_done", "value": true}]})
+	await get_tree().create_timer(0.8).timeout
+	check(face_events == [["face", 1]], "guest sees own key-moment face 1: %s" % str(face_events))
 	# disconnect + reconnect
 	NetworkManager.disconnect_room()
 	await get_tree().create_timer(1.2).timeout

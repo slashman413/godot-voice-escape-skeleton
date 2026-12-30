@@ -48,7 +48,12 @@ PHOTO_ROOMS = {
 }
 ROOM_KEYS = [f"S{i}" for i in range(1, 9)] + [f"C{i}" for i in range(1, 8)] + ["H"]
 DOC_NUM = {k: i + 1 for i, k in enumerate(ROOM_KEYS)}
-SCARE_KINDS = ["shadow", "walk", "corpse", "face"]
+# Ghost faces are key-moment only, never random (Chang 2026-12-31):
+# per side exactly three — enter room 3 (face 1), enter room 6
+# (face 2), pick up the final key item (face 3). See
+# docs/ghost-face-moments.md.
+FACE_MOMENTS = {1: (1, "enter_room_3", "轉身進入新區域的瞬間，一張臉貼了上來！"),
+                4: (2, "enter_room_6", "深入腹地的瞬間，一張臉貼了上來！")}
 
 
 def load_content(pid):
@@ -188,13 +193,16 @@ def build_pack(pid, content):
     for k in ROOM_KEYS:
         views[k] = base_room(k)
 
-    def nav(key, target, label, rect="next", when=None, locked="", scare=None):
+    def nav(key, target, label, rect="next", when=None, locked="", face=None):
         h = hs(f"nav_{key.lower()}_to_{target.lower()}", label, "view_switch",
                RECTS[rect], target_view=target)
         if when: h["when"] = when; h["locked_message"] = locked
-        if scare:
-            h["effects"] = [eff("jump_scare", kind=scare, once_flag=f"scare_{pid}_{key}_{target}",
-                                sanity=-4, message="有什麼東西，在你轉身的時候跟上了。")]
+        if face:
+            face_index, moment, message, role = face
+            h["effects"] = [eff("jump_scare", kind="face", face_index=face_index,
+                                role=role, moment=moment,
+                                once_flag=f"scare_{pid}_{key}_{target}",
+                                sanity=-4, message=message)]
         views[key]["hotspots"].append(h)
 
     def chain(role, keys):
@@ -215,7 +223,7 @@ def build_pack(pid, content):
                 when = [{"has_flag": f"{pre}_ch2_done"}, {"has_flag": f"{pre}_silence_done"}]
                 locked = "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
             nav(a, b, f"{rooms_c[b]['name']} →", "next", when, locked,
-                scare=SCARE_KINDS[(i + (0 if pre == 'seer' else 1)) % 4] if i in (1, 4) else None)
+                face=(*FACE_MOMENTS[i], pre) if i in FACE_MOMENTS else None)
             nav(b, a, f"← {rooms_c[a]['name']}", "back")
         add = lambda room, h: views[room]["hotspots"].append(h)
         # 1 pickup tool / 2 use tool
@@ -297,7 +305,9 @@ def build_pack(pid, content):
         # 13 pickup final item / 14 use it -> final_ready
         add(R[6], puzzle(pre, 13, R[6], hs(f"p_{pre}_13", f"拿起{final_item}", "pickup", RECTS["puzzle"],
             item_id=final_item, item_label=final_item, visible_if=[{"not_item": final_item}],
-            effects=[eff("jump_scare", kind="face", once_flag=f"scare_{pid}_{pre}_final",
+            effects=[eff("jump_scare", kind="face", face_index=3, role=pre,
+                         moment="final_key_item",
+                         once_flag=f"scare_{pid}_{pre}_final",
                          sanity=-5, message="拿起它的瞬間，一張臉貼了上來！")])))
         last = keys[-1]
         add(last, puzzle(pre, 14, last, hs(f"p_{pre}_14", rooms_c[last]["prop"], "use_item", RECTS["puzzle"],

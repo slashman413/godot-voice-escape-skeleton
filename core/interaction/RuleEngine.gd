@@ -97,7 +97,10 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 					var sdelta := float(eff.get("sanity", -5.0))
 					if sdelta != 0.0:
 						NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(GameState.sanity + sdelta, 0.0, 100.0)})
-					NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": str(eff.get("kind", "shadow")), "message": str(eff.get("message", ""))})
+					# Targeted at the actor only: a key-moment ghost face
+					# belongs to that side's player; broadcasting would
+					# show both players all six moments.
+					NetworkManager.send_from_host_to_actor(actor_peer_id, {"cmd": "state_jump_scare", "kind": str(eff.get("kind", "shadow")), "message": str(eff.get("message", "")), "face_index": int(eff.get("face_index", 0))})
 			"ghost_approach":
 				# Ghost closes in: player has window_sec to chant a ward
 				# spell (either role, solo included) or lose sanity.
