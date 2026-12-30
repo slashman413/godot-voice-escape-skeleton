@@ -23,11 +23,18 @@ itch.io 免費遊玩：https://slashman413.itch.io/voice-escape-v2 （瀏覽器�
 - 場景縮放：雙指 pinch（1–2.5x）＋拖曳平移，桌機滾輪縮放，另有 ＋／－／1x 按鈕；熱點座標跟隨縮放。
 - 字體大小設定：選單小／中／大／特大，存 `user://settings.cfg`。
 
+## 雙人連線
+- 玩法：選單→「雙人連線」。房主按「建立房間」自動產生 6 碼房號並複製邀請，傳給隊友；隊友輸入房號按「加入房間」。房主＝見咒者、隊友＝唸咒者，連線中視角固定（單機才可切換）。
+- 狀態同步：房主權威（host-authoritative）。加入／重連時房主送完整快照（場景包、旗標、道具、理智、已唸咒語、鬼魂逼近倒數）；隊友的調查、唸咒、禁忌詞都以 intent 送房主判定後廣播，兩邊畫面一致。
+- 斷線重連：異常斷線自動重連（2/4/8/15/30 秒退避），斷線期間的操作排隊、重連後送出；角色與進度保留。房主離線時隊友自動接手主持。房間上限 2 人，第三人會被拒絕（room full）。
+- 中繼伺服器（relay）：目前**沒有公開伺服器**，需自架一次（見 `relay-server/README.md`，Cloudflare Worker 免費額度即可，部署後得到 `wss://…` 網址）。網址在遊戲內填一次會記住，之後雙人只要交換房號。若日後有公開 relay，把網址填進 `autoload/NetworkManager.gd` 的 `DEFAULT_RELAY_URL`，玩家即零設定一鍵建房／加入。
+- 語音：遊戲內語音＝唸咒辨識（Web Speech API，Chrome/Edge，zh-TW，右上「開啟語音唸咒」；不支援的瀏覽器可打字模擬）。**沒有內建雙人語音通話**，請另開 LINE／Discord 通話溝通（與唸咒辨識可同時使用）。
+- 驗證：`tests/mp_test.tscn` 雙 Godot headless client 對本機 relay 全流程（建房／加入／快照／語音咒文／禁忌／重連／佇列／host 遷移）＋ relay 協定測試，2026-12-30 全 PASS。瀏覽器實機（itch iframe + wss + 麥克風權限）尚未實測，需部署公開 relay 後驗證。
+
 ## 開發與部署
 - Godot 4.3，Web 匯出（`export_presets.cfg`：thread support OFF、自訂暗黑 HTML shell、COOP/COEP 關閉；`vram_texture_compression/for_mobile` 必須保持 `false`，設 `true` 無頭匯出會失敗）。
 - CI 自動部署：push 到 `main` 觸發 `.github/workflows/deploy-itch.yml`，快取 Godot 4.3＋匯出模板＋butler，匯出後 butler 推到 itch.io `slashman413/voice-escape-v2:html5`。concurrency 排隊（`cancel-in-progress: false`，避免 butler 上傳中被取消留下 processing 中的半成品）。
 - 內建中文字型 `assets/fonts/DroidSansFallbackFull.ttf`，網頁版中文不變方框。
-- 多人連線需自架 wss relay（`relay-server/`），開箱不含公開伺服器。
 
 ## 版本沿革
 - v3.0：三包各擴充為 6 房間、完整故事線、8 文件、隱藏房間與隱藏結局、程序合成恐怖音效與 jump scare。

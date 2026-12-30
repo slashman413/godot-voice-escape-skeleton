@@ -22,6 +22,7 @@ wss.on("connection", (ws, req) => {
 
   const roomCode = match[1].toUpperCase();
   const room = getOrCreateRoom(roomCode);
+  if (room.peers.size >= 2) return ws.close(1008, "room full");
   const peerId = room.nextId++;
   if (room.hostId === 0) room.hostId = peerId;
   room.peers.set(peerId, ws);
@@ -48,6 +49,8 @@ wss.on("connection", (ws, req) => {
     }
   });
 
+  ws.isAlive = true;
+  ws.on("pong", () => { ws.isAlive = true; });
   ws.on("close", () => {
     room.peers.delete(peerId);
     if (room.peers.size === 0) return rooms.delete(roomCode);
@@ -55,5 +58,16 @@ wss.on("connection", (ws, req) => {
     broadcast(room, { type: "peer_left", peer_id: peerId, host_id: room.hostId, peers: peerList() });
   });
 });
+
+// Reap dead sockets so a crashed player's seat frees up for reconnect.
+setInterval(() => {
+  for (const room of rooms.values()) {
+    for (const ws of room.peers.values()) {
+      if (ws.isAlive === false) { ws.terminate(); continue; }
+      ws.isAlive = false;
+      ws.ping();
+    }
+  }
+}, 15000);
 
 console.log(`Voice Escape Relay listening on ws://0.0.0.0:${PORT}/room/<CODE>`);

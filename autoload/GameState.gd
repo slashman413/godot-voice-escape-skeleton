@@ -127,6 +127,9 @@ func sync_full_state_to_peer(peer_id: int) -> void:
 		"inventory": inventory,
 		"sanity": sanity,
 		"outcome": outcome,
+		"ritual": ritual_sync.export_state(),
+		"ghost_remaining_ms": maxi(0, ghost_deadline_ms - Time.get_ticks_msec()) if has_flag("ghost_approaching") else 0,
+		"ghost_penalty": ghost_penalty,
 	})
 
 
@@ -164,6 +167,12 @@ func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 				inventory.append(str(item))
 			sanity = float(payload.get("sanity", 100.0))
 			outcome = str(payload.get("outcome", "playing"))
+			var ritual_state: Variant = payload.get("ritual", {})
+			if typeof(ritual_state) == TYPE_DICTIONARY:
+				ritual_sync.import_state(ritual_state)
+			ghost_penalty = float(payload.get("ghost_penalty", ghost_penalty))
+			var ghost_left := int(payload.get("ghost_remaining_ms", 0))
+			ghost_deadline_ms = Time.get_ticks_msec() + ghost_left if ghost_left > 0 else 0
 			EventBus.sanity_changed.emit(sanity)
 			EventBus.inventory_changed.emit(inventory)
 			for k in flags.keys():
@@ -172,6 +181,8 @@ func handle_network_message(from_peer_id: int, payload: Dictionary) -> void:
 			var key := str(payload.get("key", ""))
 			var val: Variant = payload.get("value", false)
 			flags[key] = val
+			if key == "ghost_approaching" and not bool(val):
+				ghost_deadline_ms = 0
 			EventBus.state_flag_changed.emit(StringName(key), val)
 			EventBus.game_log_appended.emit("[STATE] %s = %s" % [key, str(val)])
 		"state_inventory":
@@ -261,3 +272,10 @@ func _host_apply_taboo(actor_peer_id: int, taboo_id: String, matched_word: Strin
 		"cmd": "state_log",
 		"message": "[TABOO] P%d spoke '%s' (%s). Sanity -> %.0f" % [actor_peer_id, matched_word, taboo_id, next_sanity],
 	})
+
+
+func on_became_host() -> void:
+	# Host migration mid-ghost-approach: the deadline lived on the old
+	# host, so grant a fresh grace window instead of a stuck flag.
+	if outcome == "playing" and has_flag("ghost_approaching") and ghost_deadline_ms <= 0:
+		ghost_deadline_ms = Time.get_ticks_msec() + 15000

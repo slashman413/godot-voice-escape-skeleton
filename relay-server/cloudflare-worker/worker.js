@@ -13,6 +13,12 @@ export class RoomRelay {
   async fetch(request) {
     if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
     const roomCode = new URL(request.url).pathname.split("/")[2].toUpperCase();
+    if (this.peers.size >= 2) {
+      const [client, server] = Object.values(new WebSocketPair());
+      server.accept();
+      server.close(1008, "room full");
+      return new Response(null, { status: 101, webSocket: client });
+    }
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
     const peerId = this.nextId++;

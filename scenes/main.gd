@@ -30,6 +30,11 @@ var _role_btn: Button
 var _voice_btn: Button
 var _voice_active: bool = false
 var _voice_status_lbl: Label
+var _conn_pill: Label
+var _mp_create_btn: Button
+var _mp_join_btn: Button
+var _mp_leave_btn: Button
+var _mp_copy_btn: Button
 
 var _inventory_box: HFlowContainer
 var _right_h: BoxContainer
@@ -212,7 +217,11 @@ func _setup_voice_pipeline() -> void:
 
 
 func _connect_events() -> void:
-	EventBus.connection_status_changed.connect(func(t: String) -> void: _conn_status_label.text = t)
+	EventBus.connection_status_changed.connect(func(t: String) -> void:
+		_conn_status_label.text = t
+		if _conn_pill != null:
+			_conn_pill.text = t
+		_refresh_mp_buttons())
 	EventBus.voice_engine_status_changed.connect(func(t: String) -> void: _voice_status_lbl.text = t)
 	EventBus.voice_engine_stopped.connect(func(_r: String) -> void: _reset_voice_button())
 	EventBus.item_selection_cleared.connect(func() -> void:
@@ -516,6 +525,12 @@ func _build_immersive_ui() -> void:
 	_voice_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice_status_lbl.modulate = Color(0.82, 0.80, 0.74, 0.9)
 	left_v.add_child(_voice_status_lbl)
+	_conn_pill = Label.new()
+	_conn_pill.text = "單機模式"
+	_conn_pill.add_theme_font_size_override("font_size", 16)
+	_conn_pill.modulate = Color.html("#a7c4bc")
+	_conn_pill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left_v.add_child(_conn_pill)
 	_ghost_warn_label = Label.new()
 	_ghost_warn_label.text = "⚠ 鬼魂逼近中！唸退散咒自救（見咒/唸咒任一句）"
 	_ghost_warn_label.modulate = Color.html("#ff4d6d")
@@ -539,6 +554,9 @@ func _build_immersive_ui() -> void:
 	_role_btn = Button.new()
 	_role_btn.text = "視角：見咒者"
 	_role_btn.pressed.connect(func() -> void:
+		if NetworkManager.is_session_active():
+			_show_toast("雙人連線中視角固定：房主見咒者、隊友唸咒者。離開房間後可單人切換。", Color.html("#ffd166"))
+			return
 		GameState.set_local_role("chanter" if GameState.local_role == "seer" else "seer")
 	)
 	_role_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -724,39 +742,85 @@ func _build_immersive_ui() -> void:
 	)
 	p_row.add_child(imp_btn)
 
-	# Multiplayer row
-	var n_row := HBoxContainer.new()
-	n_row.add_theme_constant_override("separation", 8)
-	dv.add_child(n_row)
+	# Multiplayer: one-tap create / join. Relay URL is remembered, so
+	# after the first setup both players only exchange the 6-char code.
+	var mp_title := Label.new()
+	mp_title.text = "雙人連線（房主＝見咒者，隊友＝唸咒者）"
+	mp_title.add_theme_font_size_override("font_size", 20)
+	mp_title.modulate = Color.html("#f4d58d")
+	dv.add_child(mp_title)
+	var mp_hint := Label.new()
+	mp_hint.text = "1. 房主按「建立房間」→ 把房號傳給隊友　2. 隊友輸入房號按「加入房間」。斷線會自動重連，進度不遺失。語音通話請另開 LINE／Discord（遊戲內只有唸咒辨識）。"
+	mp_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dv.add_child(mp_hint)
+
+	var mp_row := HBoxContainer.new()
+	mp_row.add_theme_constant_override("separation", 8)
+	dv.add_child(mp_row)
+	_mp_create_btn = Button.new()
+	_mp_create_btn.text = "建立房間"
+	_mp_create_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mp_create_btn.pressed.connect(func() -> void:
+		_room_input.text = NetworkManager.generate_room_code()
+		_connect_mp(true))
+	mp_row.add_child(_mp_create_btn)
+	_room_input = LineEdit.new()
+	_room_input.placeholder_text = "房號"
+	_room_input.text = NetworkManager.saved_room_code()
+	_room_input.custom_minimum_size = Vector2(120, 52)
+	_room_input.max_length = 12
+	mp_row.add_child(_room_input)
+	WebTextInputScript.attach(_room_input, "房間代碼")
+	_mp_join_btn = Button.new()
+	_mp_join_btn.text = "加入房間"
+	_mp_join_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mp_join_btn.pressed.connect(func() -> void: _connect_mp(false))
+	mp_row.add_child(_mp_join_btn)
+
+	var mp_row2 := HBoxContainer.new()
+	mp_row2.add_theme_constant_override("separation", 8)
+	dv.add_child(mp_row2)
+	_mp_copy_btn = Button.new()
+	_mp_copy_btn.text = "複製邀請（房號＋中繼）"
+	_mp_copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mp_copy_btn.pressed.connect(func() -> void:
+		var code := _room_input.text.strip_edges().to_upper()
+		if code.is_empty():
+			code = NetworkManager.generate_room_code()
+			_room_input.text = code
+		var invite := "Voice Escape 雙人連線：選單→雙人連線→加入房間，房號 %s（中繼 %s）" % [code, NetworkManager.normalize_relay_url(_relay_input.text)]
+		DisplayServer.clipboard_set(invite)
+		_show_toast("邀請已複製，房號 %s，貼給隊友即可" % code, Color.html("#80ed99")))
+	mp_row2.add_child(_mp_copy_btn)
+	_mp_leave_btn = Button.new()
+	_mp_leave_btn.text = "離開房間"
+	_mp_leave_btn.pressed.connect(func() -> void:
+		NetworkManager.disconnect_room()
+		_show_toast("已離開房間，回到單機模式", Color.html("#ffd166")))
+	mp_row2.add_child(_mp_leave_btn)
+
+	var relay_row := HBoxContainer.new()
+	relay_row.add_theme_constant_override("separation", 8)
+	dv.add_child(relay_row)
+	var relay_lbl := Label.new()
+	relay_lbl.text = "中繼伺服器："
+	relay_row.add_child(relay_lbl)
 	_relay_input = LineEdit.new()
-	# Web build must not default to localhost (mixed content / unreachable).
-	_relay_input.text = "" if OS.has_feature("web") else "ws://127.0.0.1:8787"
-	_relay_input.placeholder_text = "wss://中繼伺服器網址"
+	_relay_input.text = NetworkManager.saved_relay_url()
+	if _relay_input.text.is_empty() and not OS.has_feature("web"):
+		_relay_input.text = "ws://127.0.0.1:8787"
+	_relay_input.placeholder_text = "wss://你的中繼網址（填一次會記住）"
 	_relay_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_relay_input.custom_minimum_size.x = 10
-	n_row.add_child(_relay_input)
+	relay_row.add_child(_relay_input)
 	WebTextInputScript.attach(_relay_input, "中繼伺服器網址")
-	_room_input = LineEdit.new()
-	_room_input.text = "DEMO"
-	_room_input.custom_minimum_size = Vector2(76, 52)
-	n_row.add_child(_room_input)
-	WebTextInputScript.attach(_room_input, "房間代碼")
-	var c_btn := Button.new()
-	c_btn.text = "連線"
-	c_btn.pressed.connect(func() -> void:
-		var url := _relay_input.text.strip_edges()
-		if OS.has_feature("web") and url.begins_with("ws://"):
-			_conn_status_label.text = "網頁版不能連 ws://（mixed content），請填自架 relay 的 wss:// 網址"
-			return
-		NetworkManager.connect_room(url, _room_input.text)
-	)
-	n_row.add_child(c_btn)
 
 	_conn_status_label = Label.new()
-	_conn_status_label.text = "單機模式（多人需自架 relay 並填 wss:// 網址）"
+	_conn_status_label.text = "單機模式"
 	_conn_status_label.custom_minimum_size.x = 10
 	_conn_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(_conn_status_label)
+	_refresh_mp_buttons()
 
 	# Mock voice simulation row
 	var m_row := HBoxContainer.new()
@@ -824,6 +888,34 @@ func _build_immersive_ui() -> void:
 	_zip_dialog.filters = PackedStringArray(["*.zip ; Scenario Pack ZIP"])
 	_zip_dialog.file_selected.connect(_on_zip_selected)
 	add_child(_zip_dialog)
+
+
+func _connect_mp(is_create: bool) -> void:
+	var url := NetworkManager.normalize_relay_url(_relay_input.text)
+	_relay_input.text = url
+	if url.is_empty():
+		_conn_status_label.text = "還缺中繼伺服器網址：請填自架 relay 的 wss:// 網址（填一次會記住，之後只要交換房號）"
+		_show_toast("請先填中繼伺服器網址", Color.html("#ff4d6d"))
+		return
+	if _room_input.text.strip_edges().is_empty():
+		_room_input.text = NetworkManager.generate_room_code()
+	NetworkManager.connect_room(url, _room_input.text)
+	if is_create:
+		DisplayServer.clipboard_set(NetworkManager.invite_text())
+		_show_toast("房號 %s 已建立，邀請已複製，傳給隊友加入" % NetworkManager.room_code, Color.html("#80ed99"), 6.0)
+	_menu_drawer.visible = false
+
+
+func _refresh_mp_buttons() -> void:
+	var active := NetworkManager.is_session_active()
+	if _mp_create_btn != null:
+		_mp_create_btn.disabled = active
+	if _mp_join_btn != null:
+		_mp_join_btn.disabled = active
+	if _mp_leave_btn != null:
+		_mp_leave_btn.disabled = not active
+	if _mp_copy_btn != null:
+		_mp_copy_btn.disabled = false
 
 
 ## Layered hints: pack["hints"] = [{when:[...], until_flag, levels:[l1,l2,l3]}]

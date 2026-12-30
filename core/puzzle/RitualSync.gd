@@ -62,3 +62,12 @@ func evaluate_spell(actor_peer_id: int, spell_id: String, _confidence: float) ->
 	var on_complete: Array = spell.get("on_complete", [])
 	var status := "ritual_completed" if not on_complete.is_empty() else "step_primed"
 	return {"status": status, "on_complete": on_complete}
+
+func export_state() -> Dictionary:
+	return {"cast_done": _cast_done.keys()}
+
+
+func import_state(state: Dictionary) -> void:
+	_cast_done.clear()
+	for sid in state.get("cast_done", []):
+		_cast_done[str(sid)] = true
