@@ -1,5 +1,7 @@
 extends Node
-## Procedurally synthesized horror audio (assets/audio/*.ogg, no licensed samples).
+## Horror audio (assets/audio/*.ogg): mostly procedurally synthesized;
+## ghost moan/roar voices are CC0 clips, post-processed
+## (scripts/process_ghost_voices.py, sources in CREDITS.md).
 ## - Per-pack ambience loop (rain/bell, ECG/AC hum, wind/organ).
 ## - Layered BGM per pack, crossfaded by sanity (research: unresolved tension):
 ##     drone    always on, audible 200-600Hz mid chord (laptop speakers)
@@ -30,6 +32,7 @@ var bgm_enabled: bool = true:
 			_play_layers()
 
 var _sfx_player: AudioStreamPlayer
+var _voice_player: AudioStreamPlayer  # ghost moan/roar, overlays the sting
 var _amb_player: AudioStreamPlayer
 var _heart_player: AudioStreamPlayer
 var _evt_player: AudioStreamPlayer
@@ -50,6 +53,7 @@ var _last_evt: String = ""
 
 func _ready() -> void:
 	_sfx_player = _make_player("SfxPlayer")
+	_voice_player = _make_player("GhostVoicePlayer")
 	_amb_player = _make_player("AmbiencePlayer")
 	_amb_player.volume_db = AMBIENCE_DB
 	# Soften broadband hiss (rain/AC) so it sits under the BGM.
@@ -261,6 +265,20 @@ func play_sfx(name_or_path: String) -> void:
 		_sfx_player.play()
 		return
 	_play_procedural_cue(name_or_path)
+
+
+## Ghost voice on its own player so it layers over (face roar + sting)
+## or stands alone (shadow/walk/corpse moan) without cutting the sting.
+## Random pick between the two variants; volume_db is the caller's trim
+## (glimpse passes a much quieter level than a full scare).
+func play_ghost_voice(kind: String, volume_db: float) -> void:
+	var cue := "ghost_%s%d" % [kind, randi() % 2 + 1]
+	var stream := _stream_for(cue)
+	if stream == null:
+		return
+	_voice_player.volume_db = volume_db
+	_voice_player.stream = stream
+	_voice_player.play()
 
 
 func _play_procedural_cue(cue_name: String) -> void:

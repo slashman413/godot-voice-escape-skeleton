@@ -101,7 +101,14 @@ func _on_jump_scare(kind: String, message: String) -> void:
 		_busy = false
 		return
 	await AudioManager.scare_duck_and_wait()  # 2.0s near-silence first
-	AudioManager.play_sfx("sting")
+	if kind in ["face", "face_random"]:
+		# face lunge: sting hit + ghost roar/scream layered on top
+		AudioManager.play_sfx("sting")
+		AudioManager.play_ghost_voice("roar", -4.0)
+	else:
+		# walk/shadow/corpse: ghost wail with low groan, no sting —
+		# it is in the room with you, not attacking yet
+		AudioManager.play_ghost_voice("moan", -6.0)
 	EventBus.scare_triggered.emit(1.0)
 	if kind in ["face", "face_random"]:
 		_set_all(_face_texture(kind))
@@ -186,6 +193,7 @@ func _on_jump_scare(kind: String, message: String) -> void:
 ## Ambient dread: a translucent figure stands in the corner of the room
 ## for a moment. No sting, no silence duck, no sanity cost.
 func _play_glimpse() -> void:
+	AudioManager.play_ghost_voice("moan", -18.0)  # faint wail, far corner
 	_ghost.texture = load(TEXTURES["shadow"]) as Texture2D
 	_ghost.visible = true
 	visible = true

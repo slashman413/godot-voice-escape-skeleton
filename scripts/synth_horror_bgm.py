@@ -98,34 +98,30 @@ def strings(root, flavour):
     return np.stack([mono, right], axis=1)
 
 
-# ---------------- detuned music box ----------------
+# ---------------- low bell fragments (was: detuned music box) ----------------
 def musicbox(scale, flavour):
+    # Chang 2026-12-30: the jumping high music-box notes (659-1245Hz
+    # fundamentals + 3x/5.4x harmonics) were too noisy -- removed.
+    # Same sparse fragment rhythm, but two octaves down (165-311Hz),
+    # soft slow attack, no high harmonics, no ECG blip: a distant low
+    # bell under the drone/strings instead of a high pinging layer.
     mono = np.zeros(N)
-    # sparse fragments: a few notes every ~8s, pitch slightly off, one
-    # fragment played with reversed envelope (swell-in) for uncanniness
     starts = [1.5, 6.5, 11.0, 16.5, 21.5, 26.5, 31.0, 36.5, 41.5, 45.5]
     for si, s in enumerate(starts):
         notes = rng.choice(scale, size=int(rng.integers(2, 5)), replace=False)
         for j, f in enumerate(notes):
-            detune = 1 + rng.uniform(-0.035, 0.035)
-            if rng.random() < 0.22:  # wrong note: semitone off
-                detune *= 2 ** (rng.choice([-1, 1]) / 12)
-            dur = 2.8
+            f = f / 4.0
+            detune = 1 + rng.uniform(-0.008, 0.008)
+            dur = 3.2
             tt = np.arange(int(SR * dur)) / SR
             tone = (np.sin(2 * np.pi * f * detune * tt)
-                    + 0.35 * np.sin(2 * np.pi * f * 3.01 * detune * tt)
-                    + 0.12 * np.sin(2 * np.pi * f * 5.4 * detune * tt))
+                    + 0.18 * np.sin(2 * np.pi * f * 2.01 * detune * tt))
             if si in (3, 7):  # reversed-feel fragments
-                env = np.exp(-((dur - tt) ** 2) / 0.35) * np.exp(-tt / 3.0)
+                env = np.exp(-((dur - tt) ** 2) / 0.8) * np.exp(-tt / 3.0)
             else:
-                env = np.exp(-tt / 0.85) * (1 - np.exp(-tt / 0.004))
+                env = np.exp(-tt / 1.4) * (1 - np.exp(-tt / 0.35))
             wrap_add(mono, tone * env * 0.30,
                      int((s + j * rng.uniform(0.45, 0.8)) * SR))
-    if flavour == "hospital":  # faint ECG blip an octave up, irregular
-        for s in [5.0, 21.0, 38.0]:
-            tt = np.arange(int(SR * 0.3)) / SR
-            wrap_add(mono, np.sin(2 * np.pi * 1568 * tt) * np.exp(-tt / 0.06) * 0.05,
-                     int(s * SR))
     right = np.roll(mono, int(SR * 0.023)) * 0.85
     return np.stack([mono, right], axis=1)
 
@@ -135,10 +131,14 @@ PACKS = {  # pack: (drone root Hz, music-box scale)
     "hospital": (36.7, [622.25, 739.99, 830.61, 932.33, 1108.7]),  # Eb
     "manor":    (43.65, [698.46, 830.61, 987.77, 1046.5, 1244.5]), # F
 }
+ONLY = os.environ.get("ONLY", "")  # e.g. ONLY=musicbox regenerates one layer
 for pack, (root, scale) in PACKS.items():
-    save(f"bgm_{pack}_drone", drone(root, pack), rms_db=-15.0)
-    save(f"bgm_{pack}_strings", strings(root, pack), rms_db=-16.0)
-    save(f"bgm_{pack}_musicbox", musicbox(scale, pack), rms_db=-22.0)
+    if ONLY in ("", "drone"):
+        save(f"bgm_{pack}_drone", drone(root, pack), rms_db=-15.0)
+    if ONLY in ("", "strings"):
+        save(f"bgm_{pack}_strings", strings(root, pack), rms_db=-16.0)
+    if ONLY in ("", "musicbox"):
+        save(f"bgm_{pack}_musicbox", musicbox(scale, pack), rms_db=-22.0)
 
 # ---------------- random one-shots ----------------
 def knock():
@@ -186,8 +186,8 @@ def scrape():
     mono = bp * env * 0.4
     return np.stack([mono, np.roll(mono, 800)], axis=1)
 
-for name, fn in [("evt_knock", knock), ("evt_steps_up", steps_up),
-                 ("evt_breath", breath), ("evt_drip", drip), ("evt_scrape", scrape)]:
+for name, fn in ([] if ONLY else [("evt_knock", knock), ("evt_steps_up", steps_up),
+                 ("evt_breath", breath), ("evt_drip", drip), ("evt_scrape", scrape)]):
     save(name, fn(), q="2")
 print("done")
 
@@ -289,8 +289,8 @@ def evt_cry():
     return np.stack([mono, np.roll(mono, 700) * 0.9], axis=1)
 
 
-for name, fn in [("sting", sting), ("scare", scare_cue), ("taboo", taboo),
+for name, fn in ([] if ONLY else [("sting", sting), ("scare", scare_cue), ("taboo", taboo),
                  ("whisper", whisper), ("evt_scream_far", evt_scream_far),
-                 ("evt_cry", evt_cry)]:
+                 ("evt_cry", evt_cry)]):
     save(name, fn(), q="3")
 print("intense sfx done")
