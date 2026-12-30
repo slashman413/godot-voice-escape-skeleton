@@ -460,8 +460,8 @@ func _build_immersive_ui() -> void:
 	var top_margin := MarginContainer.new()
 	top_margin.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	top_margin.add_theme_constant_override("margin_left", 18)
-	top_margin.add_theme_constant_override("margin_right", 18)
-	top_margin.add_theme_constant_override("margin_top", 14)
+	top_margin.add_theme_constant_override("margin_right", 12)
+	top_margin.add_theme_constant_override("margin_top", 10)
 	top_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_margin)
 
@@ -532,6 +532,8 @@ func _build_immersive_ui() -> void:
 	var right_h := BoxContainer.new()
 	_right_h = right_h
 	right_h.add_theme_constant_override("separation", 8)
+	right_h.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	right_h.size_flags_horizontal = Control.SIZE_SHRINK_END
 	top_hbox.add_child(right_h)
 
 	_role_btn = Button.new()
@@ -539,26 +541,26 @@ func _build_immersive_ui() -> void:
 	_role_btn.pressed.connect(func() -> void:
 		GameState.set_local_role("chanter" if GameState.local_role == "seer" else "seer")
 	)
-	_role_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_role_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_role_btn)
 
 	_voice_btn = Button.new()
 	_voice_btn.text = "開啟語音唸咒"
 	_voice_btn.pressed.connect(_on_toggle_voice)
-	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_voice_btn)
 
 	_hint_btn = Button.new()
 	_hint_btn.text = "提示"
 	_hint_btn.pressed.connect(_show_layered_hint)
-	_hint_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hint_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_hint_btn)
 
 	var menu_btn := Button.new()
 	_menu_btn = menu_btn
 	menu_btn.text = "選單 / 連線 / 換場景"
 	menu_btn.pressed.connect(func() -> void: _menu_drawer.visible = not _menu_drawer.visible)
-	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(menu_btn)
 
 	# 3. Floating Bottom HUD: Toast banner + Sleek Inventory Dock
