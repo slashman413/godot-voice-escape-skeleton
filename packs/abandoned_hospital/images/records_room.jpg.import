@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/records_room.jpg-0c1aef00d6e49948649d91f29fce
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.82
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

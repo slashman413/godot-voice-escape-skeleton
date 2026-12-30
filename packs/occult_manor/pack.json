@@ -1,446 +1,244 @@
 {
   "id": "occult_manor",
   "title": "歐美古宅：叔公的名字",
-  "subtitle": "鏡中人的契約",
+  "subtitle": "歐美古宅・住滿一夜的繼承條件",
   "lang": "zh-TW",
   "initial_sanity": 100,
   "ambience": "amb_manor",
-  "documents_total": 8,
-  "intro_title": "繼承",
-  "intro": "叔公過世了，你繼承了這座莊園——和一條遺囑附則：\n\n「繼承人須在莊園住滿一夜。夜裡若有人用我的聲音叫你，不要應；若鏡子裡的人先笑，閉上眼睛。」\n\n叔公是民俗學者，晚年足不出戶，鄰居說他常對著鏡子說話，說話的聲音有兩個。\n\n今晚風很大，壁爐自己熄了。禮拜堂的兩座燭台，一座亮著，一座不亮。\n\n（收集文件拼湊真相；咒語拆在文件裡。別說禁忌詞——它在收集名字。）",
+  "documents_total": 16,
+  "intro_title": "遺囑的第一行",
+  "intro": "律師把黃銅鑰匙放在你掌心時，只說了一句話：叔公艾德蒙・格雷的遺囑要求繼承人與一名見證人，在這座古宅住滿一夜，天亮前不得離開。宅子裡所有鏡子都被黑布罩著，唯獨玄關那面落地鏡，布角像是剛被人掀開。\n\n你們很快發現，這裡的門不認鑰匙，只認咒語。見咒者能看見牆上與文件裡浮現的咒文，唸咒者必須把咒語完整說出口；單人遊玩時，你可以在兩個視角之間切換。每一份文件都可能藏著線索，也可能藏著下一個房間的咒。\n\n若暗影逼近、耳邊開始有人模仿你的聲音，立刻唸退散咒自救，不要回頭，也不要回答它。最重要的是：今晚絕對不要說出禁忌詞「鏡子」與「名字」。鏡中人靠這兩個詞找到你，一旦它學會你的聲音，它就能替你簽下繼承文件，替你走出這扇門。",
   "roles": [
     "seer",
     "chanter"
   ],
   "role_start_views": {
-    "seer": "manor_hall",
-    "chanter": "gallery"
+    "seer": "S1",
+    "chanter": "C1"
   },
   "views": {
-    "manor_hall": {
-      "title": "古宅禮拜堂（見咒者）",
+    "S1": {
+      "title": "玄關大廳（見咒者）",
       "base_image": "images/manor_hall.jpg",
-      "alt_image": "images/manor_hall_lit.jpg",
-      "alt_when": [
-        {
-          "has_flag": "north_candle"
-        },
-        {
-          "has_flag": "south_candle"
-        }
-      ],
       "hotspots": [
         {
-          "id": "light_north",
-          "label": "左邊的燭台",
-          "type": "use_item",
-          "rect": [
-            0.12,
-            0.32,
-            0.15,
-            0.4
-          ],
-          "required_item": "打火機",
-          "consume_item": false,
-          "missing_item_message": "燭芯是好的，缺火。叔公抽菸斗，火源應該在書房。",
-          "visible_if": [
-            {
-              "not_flag": "north_candle"
-            }
-          ],
-          "effects": [
-            {
-              "action": "set_flag",
-              "key": "north_candle",
-              "value": true
-            },
-            {
-              "action": "play_sfx",
-              "sfx": "unlock"
-            },
-            {
-              "action": "show_toast",
-              "message": "北方燭台亮起。火焰往同一個方向倒，像有人在吹。",
-              "color": "#ffd166"
-            }
-          ]
-        },
-        {
-          "id": "light_south",
-          "label": "右邊的燭台",
-          "type": "use_item",
-          "rect": [
-            0.73,
-            0.32,
-            0.15,
-            0.4
-          ],
-          "required_item": "打火機",
-          "consume_item": false,
-          "missing_item_message": "這座燭台的燭芯燒焦捲曲了，直接點不著。得先修燭芯——而且缺火源。",
-          "when": [
-            {
-              "has_flag": "south_trimmed"
-            }
-          ],
-          "locked_message": "燭芯焦黑捲曲，點不著。需要修剪燭芯的工具。",
-          "visible_if": [
-            {
-              "not_flag": "south_candle"
-            }
-          ],
-          "effects": [
-            {
-              "action": "set_flag",
-              "key": "south_candle",
-              "value": true
-            },
-            {
-              "action": "play_sfx",
-              "sfx": "unlock"
-            },
-            {
-              "action": "show_toast",
-              "message": "南方燭台亮起。禮拜堂正中央的石板，緩緩沉了下去。",
-              "color": "#80ed99"
-            },
-            {
-              "action": "jump_scare",
-              "kind": "shadow",
-              "once_flag": "scare_ma_candles",
-              "sanity": -5,
-              "message": "兩座燭台之間，站著一個人影。火光一晃，沒了。"
-            }
-          ]
-        },
-        {
-          "id": "trim_south",
-          "label": "右邊的燭台",
-          "type": "use_item",
-          "rect": [
-            0.73,
-            0.32,
-            0.15,
-            0.4
-          ],
-          "required_item": "銀燭剪",
-          "consume_item": false,
-          "missing_item_message": "燭芯焦黑捲曲。需要修剪的工具，畫廊那邊找找。",
-          "visible_if": [
-            {
-              "not_flag": "south_trimmed"
-            }
-          ],
-          "effects": [
-            {
-              "action": "set_flag",
-              "key": "south_trimmed",
-              "value": true
-            },
-            {
-              "action": "play_sfx",
-              "sfx": "click"
-            },
-            {
-              "action": "show_toast",
-              "message": "銀燭剪剪掉焦芯，露出乾淨的燭芯。現在缺火。",
-              "color": "#ffd166"
-            }
-          ]
-        },
-        {
-          "id": "doc_obituary",
-          "label": "門邊的訃聞",
+          "id": "doc_s1",
+          "label": "遺囑節錄",
           "type": "inspect",
           "rect": [
-            0.45,
-            0.6,
-            0.13,
-            0.12
+            0.16,
+            0.58,
+            0.15,
+            0.14
           ],
-          "inspect_title": "文件一・叔公的訃聞",
-          "clue_text": "訃聞印得很正式，唯獨名字那一欄是空的——印刷廠說，檔案送來時名字就已經不見了。\n\n底下有人用鋼筆補了一行，又塗掉，只剩一個字母：「E——」",
+          "inspect_title": "文件一・遺囑節錄",
+          "clue_text": "第一章・入宅。遺囑寫明：繼承人須與見證人在宅中停留至黎明，期間不得遮蔽已揭開的鏡面，不得在登記簿上簽署全名。叔公在頁邊補了一行顫抖的字：它收集的不是靈魂，是別人叫你時用的那個稱呼。若天亮前有人以你的聲音在門外喊你開門，千萬不要應答。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ma_1",
-              "sanity": 4
+              "key": "doc_occult_manor_1",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "to_library",
-          "label": "書房 →",
+          "id": "prop_s1",
+          "label": "落地鏡黑布",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "落地鏡黑布",
+          "clue_text": "布角內側縫著褪色的銀線，像是有人反覆拆開又縫上。你靠近時，布面浮出一個模糊的手掌印，位置正好與你的手重疊。"
+        },
+        {
+          "id": "nav_s1_to_s2",
+          "label": "壁爐客廳 →",
           "type": "view_switch",
           "rect": [
-            0.81,
-            0.78,
-            0.16,
+            0.8,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "library"
+          "target_view": "S2"
         },
         {
-          "id": "enter_crypt",
-          "label": "沉下去的石板",
-          "type": "view_switch",
+          "id": "p_seer_1",
+          "label": "拿起銀框單片眼鏡",
+          "type": "pickup",
           "rect": [
-            0.39,
-            0.24,
-            0.22,
-            0.5
+            0.42,
+            0.5,
+            0.16,
+            0.18
           ],
-          "target_view": "secret_crypt",
-          "when": [
+          "item_id": "銀框單片眼鏡",
+          "item_label": "銀框單片眼鏡",
+          "visible_if": [
             {
-              "has_flag": "north_candle"
-            },
-            {
-              "has_flag": "south_candle"
+              "not_item": "銀框單片眼鏡"
             }
           ],
-          "locked_message": "石板被鐵鍊鎖死，紋風不動。兩座燭台的火，好像是它的鑰匙。",
+          "puzzle_role": "seer",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_seer_2",
+          "label": "落地鏡黑布",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "銀框單片眼鏡",
+          "consume_item": false,
+          "missing_item_message": "需要先找到銀框單片眼鏡。",
+          "visible_if": [
+            {
+              "not_flag": "seer_lit"
+            }
+          ],
           "effects": [
             {
-              "action": "play_sfx",
-              "sfx": "creak"
+              "action": "set_flag",
+              "key": "seer_lit",
+              "value": true
             },
             {
-              "action": "jump_scare",
-              "kind": "walk",
-              "once_flag": "scare_ma_crypt",
-              "sanity": -5,
-              "message": "樓梯下方，有人先你一步走下去了。"
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
             }
-          ]
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 2
         }
       ]
     },
-    "library": {
-      "title": "書房（見咒者）",
+    "S2": {
+      "title": "壁爐客廳（見咒者）",
       "base_image": "images/library.jpg",
       "hotspots": [
         {
-          "id": "doc_diary",
-          "label": "書桌上的日記",
+          "id": "doc_s2",
+          "label": "管家日記",
           "type": "inspect",
           "rect": [
-            0.25,
-            0.55,
+            0.16,
+            0.58,
             0.15,
-            0.12
-          ],
-          "inspect_title": "文件二・叔公的日記",
-          "clue_text": "「她過世後，我聽不見她的聲音了。鏡子裡那位說，它可以替我記得——只要我把名字借給它用。\n\n我簽了。起初它只是學她說話。後來它開始學我。\n\n雙燭台是祖父留下的封印：兩火齊明，密室才開。驅散的詞我拆成兩半，一半在契約裡，一半在石碑上。它偷不全，就出不來。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ma_2",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "doc_folklore",
-          "label": "攤開的民俗筆記",
-          "type": "inspect",
-          "rect": [
-            0.55,
-            0.5,
-            0.14,
-            0.12
-          ],
-          "inspect_title": "文件三・民俗筆記",
-          "clue_text": "「鏡中存在以名字為食。說出『鏡子』，它知道你看見它；說出『名字』，它開始找你的。\n\n封印裂縫的方法：鐵釘釘住法陣的影子，再唸驅散詞。鐵釘要沾過酒窖的陳酒——祖父說，酒能讓影子變重。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ma_3",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "pickup_lighter",
-          "label": "菸斗旁的小東西",
-          "type": "pickup",
-          "rect": [
-            0.72,
-            0.62,
-            0.09,
-            0.08
-          ],
-          "item_id": "打火機",
-          "item_label": "打火機",
-          "visible_if": [
-            {
-              "not_item": "打火機"
-            }
-          ]
-        },
-        {
-          "id": "back_hall",
-          "label": "← 禮拜堂",
-          "type": "view_switch",
-          "rect": [
-            0.03,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "manor_hall"
-        }
-      ]
-    },
-    "gallery": {
-      "title": "畫廊（唸咒者）",
-      "base_image": "images/gallery.jpg",
-      "hotspots": [
-        {
-          "id": "doc_portraits",
-          "label": "家族畫像",
-          "type": "inspect",
-          "rect": [
-            0.2,
-            0.3,
-            0.16,
-            0.25
-          ],
-          "inspect_title": "文件四・畫像說明牌",
-          "clue_text": "歷代莊園主的畫像，臉全被刮花了，只剩叔公那幅還完整——但畫裡的叔公，眼睛看的方向和照片裡不一樣。\n\n說明牌背面刻著：「它先吃畫像裡的臉，再吃活人的。鏡室在畫廊盡頭，門和牆同色。集齊我的字，門會自己顯形。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ma_4",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "doc_contract",
-          "label": "畫框後的紙",
-          "type": "inspect",
-          "rect": [
-            0.55,
-            0.45,
-            0.13,
             0.14
           ],
-          "inspect_title": "文件五・契約副本",
-          "clue_text": "契約的文字大半褪色，只剩關鍵句還在：\n\n「……以名換聲，鏡中人代為保管。驅散之詞前半：『驅散暗影』。後半不在此處，它拿不到。」\n\n簽名欄是空的。不是沒簽——是簽名被吃掉了。",
+          "inspect_title": "文件二・管家日記",
+          "clue_text": "管家寫道，叔公晚年每晚都在壁爐前對著空沙發說話，稱對方為『住在反面的客人』。客人從不索取金錢，只要求叔公介紹每一位訪客，並讓訪客親口說出自己。日記最後一頁被撕去，只剩一句：今晚它問我，繼承人什麼時候到。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ma_5",
-              "sanity": 4
+              "key": "doc_occult_manor_2",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "pickup_scissors",
-          "label": "展示櫃裡的銀器",
-          "type": "pickup",
+          "id": "prop_s2",
+          "label": "兩只茶杯",
+          "type": "inspect",
           "rect": [
-            0.75,
-            0.6,
-            0.1,
-            0.1
+            0.62,
+            0.34,
+            0.16,
+            0.2
           ],
-          "item_id": "銀燭剪",
-          "item_label": "銀燭剪",
-          "visible_if": [
-            {
-              "not_item": "銀燭剪"
-            }
-          ]
+          "inspect_title": "兩只茶杯",
+          "clue_text": "一隻杯沿留著叔公慣用的菸草味，另一隻卻冰冷得像剛從井裡撈起。杯底的茶漬拼成一個倒寫的字母，正是繼承人姓氏的開頭。"
         },
         {
-          "id": "hidden_mirror",
-          "label": "畫廊盡頭的牆",
-          "type": "view_switch",
-          "rect": [
-            0.9,
-            0.3,
-            0.07,
-            0.35
-          ],
-          "subtle": true,
-          "target_view": "mirror_room",
-          "when": [
-            {
-              "docs_at_least": 7
-            }
-          ],
-          "locked_message": "牆面有一道幾乎看不見的縫。叔公說，集齊他的字，門會顯形。",
-          "effects": [
-            {
-              "action": "play_sfx",
-              "sfx": "creak"
-            }
-          ]
-        },
-        {
-          "id": "to_hall",
-          "label": "← 禮拜堂",
+          "id": "nav_s2_to_s1",
+          "label": "← 玄關大廳",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "manor_hall"
-        }
-      ]
-    },
-    "secret_crypt": {
-      "title": "地下密室（唸咒者）",
-      "base_image": "images/manor_crypt.jpg",
-      "hotspots": [
-        {
-          "id": "doc_tablet",
-          "label": "祭壇上的石碑",
-          "type": "inspect",
-          "rect": [
-            0.31,
-            0.25,
-            0.16,
-            0.3
-          ],
-          "inspect_title": "文件六・石碑刻紋",
-          "clue_text": "石碑刻著驅散詞的後半：\n\n「……封閉裂縫」\n\n碑座小字：「唸之前，先釘住法陣的影子。影子沒釘住，詞會被它學走。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ma_6",
-              "sanity": 4
-            }
-          ],
-          "closeup_image": "images/clue_tablet.jpg"
+          "target_view": "S1"
         },
         {
-          "id": "pin_rift",
-          "label": "地上的法陣",
-          "type": "use_item",
+          "id": "nav_s2_to_s3",
+          "label": "家族畫廊 →",
+          "type": "view_switch",
           "rect": [
-            0.45,
-            0.62,
-            0.2,
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_occult_manor_S2_S3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
             0.18
           ],
-          "required_item": "沾酒的鐵釘",
-          "consume_item": true,
-          "missing_item_message": "法陣的影子在地上緩緩移動，像水。需要能釘住影子的東西——民俗筆記裡提過。",
-          "visible_if": [
+          "inspect_title": "密碼線索",
+          "clue_text": "叔公手札的便條寫著四位數字2806，旁註『書房保險箱，只在它不在時打開』。輸入前先確認你的影子還跟著你，若影子慢了半拍，先唸退散咒再碰密碼盤。",
+          "when": [
             {
-              "not_flag": "rift_pinned"
+              "has_flag": "seer_lit"
             }
           ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
           "effects": [
             {
               "action": "set_flag",
-              "key": "rift_pinned",
+              "key": "seer_code_seen",
               "value": true
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_seer_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "2806",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "黃銅鑰匙"
             },
             {
               "action": "play_sfx",
@@ -448,171 +246,1782 @@
             },
             {
               "action": "show_toast",
-              "message": "鐵釘釘進法陣的影子。整個密室的空氣，凝固了。",
+              "message": "鎖開了，拿到黃銅鑰匙。",
               "color": "#80ed99"
             }
-          ]
-        },
-        {
-          "id": "to_cellar",
-          "label": "酒窖 →",
-          "type": "view_switch",
-          "rect": [
-            0.81,
-            0.78,
-            0.16,
-            0.1
           ],
-          "target_view": "wine_cellar"
-        },
-        {
-          "id": "back_hall2",
-          "label": "← 禮拜堂",
-          "type": "view_switch",
-          "rect": [
-            0.03,
-            0.78,
-            0.16,
-            0.1
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
           ],
-          "target_view": "manor_hall"
+          "puzzle_role": "seer",
+          "puzzle_no": 4
         }
       ]
     },
-    "wine_cellar": {
-      "title": "酒窖（唸咒者）",
-      "base_image": "images/wine_cellar.jpg",
+    "S3": {
+      "title": "家族畫廊（見咒者）",
+      "base_image": "images/gallery.jpg",
       "hotspots": [
         {
-          "id": "doc_ledger",
-          "label": "酒桶上的帳本",
+          "id": "doc_s3",
+          "label": "肖像修復單",
           "type": "inspect",
           "rect": [
-            0.25,
-            0.5,
-            0.14,
-            0.12
+            0.16,
+            0.58,
+            0.15,
+            0.14
           ],
-          "inspect_title": "文件七・酒窖帳本",
-          "clue_text": "帳本記著每年的酒，唯獨最老那桶的年份被刮掉，旁邊寫：「這桶不賣。釘子泡在裡面，泡了六十年。\n\n誰要用，誰就是繼承人。對不起。」",
+          "inspect_title": "文件三・肖像修復單",
+          "clue_text": "第一章的線索在此收束：修復師記錄，格雷家族每代都有一人從肖像中消失，名牌卻會多出一道新的刻痕。叔公拒絕修復自己的肖像，只要求把空白畫布掛在畫廊盡頭。他說那不是預留給死者的位置，而是留給『還沒被叫走的人』。修復單背面畫著三件物品的順序草圖，似乎與某道門有關。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ma_7",
-              "sanity": 4
+              "key": "doc_occult_manor_3",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "pickup_nail",
-          "label": "最老那桶酒",
-          "type": "pickup",
+          "id": "prop_s3",
+          "label": "空白肖像",
+          "type": "inspect",
           "rect": [
-            0.6,
-            0.45,
-            0.13,
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "空白肖像",
+          "clue_text": "畫布表面有細微的凸起，像有人從背面用指尖寫字。你退後一步，凸起拼出的輪廓竟與你站立的姿勢一模一樣。"
+        },
+        {
+          "id": "nav_s3_to_s2",
+          "label": "← 壁爐客廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "nav_s3_to_s4",
+          "label": "叔公書房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "p_seer_5",
+          "label": "空白肖像",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
             0.18
           ],
-          "item_id": "沾酒的鐵釘",
-          "item_label": "沾酒的鐵釘",
+          "required_item": "黃銅鑰匙",
+          "consume_item": false,
+          "missing_item_message": "需要黃銅鑰匙，密碼鎖後面應該有。",
           "visible_if": [
             {
-              "not_item": "沾酒的鐵釘"
-            },
-            {
-              "not_flag": "rift_pinned"
+              "not_flag": "seer_ch1_ready"
             }
           ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "S4": {
+      "title": "叔公書房（見咒者）",
+      "base_image": "images/s4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s4",
+          "label": "叔公手札",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件四・叔公手札",
+          "clue_text": "叔公年輕時在歐洲買下一面古鏡，賣家警告他：鏡中人能替人實現願望，代價是逐漸接管對方的稱呼與身分。起初它只在倒影裡慢半拍，後來能模仿聲音，最後能走出鏡面坐在他的椅子上。手札夾著一張便條，寫著一組一組四位數字，旁邊註明『書房保險箱，只在它不在時打開』。他還提醒，真正的退散咒就刻在書桌抽屜的內側。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_4",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s4",
+          "label": "書桌抽屜",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "書桌抽屜",
+          "clue_text": "抽屜內側刻著一行被指甲反覆描過的字：驅散暗影，封閉裂縫。刻痕旁有乾涸的血跡，顯然叔公曾在慌亂中一遍遍摸著它確認。"
+        },
+        {
+          "id": "nav_s4_to_s3",
+          "label": "← 家族畫廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3"
+        },
+        {
+          "id": "nav_s4_to_s5",
+          "label": "餐廳長桌 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5",
+          "when": [
+            {
+              "has_flag": "seer_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「銀鑰開門，燭火引路」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_seer_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "seer_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「銀鑰開門，燭火引路」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "S5": {
+      "title": "餐廳長桌（見咒者）",
+      "base_image": "images/s5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s5",
+          "label": "晚宴賓客名單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件五・晚宴賓客名單",
+          "clue_text": "第二章・晚宴。名單記錄了叔公最後一次宴客：十二位賓客入席，離席時卻有十三個人，管家無法分辨多出來的是誰。從那夜起，宅中僕人開始忘記彼此的稱呼，只能用職務互相叫喚。名單末尾寫道，鏡中人每收集一個稱呼，餐桌就多一副餐具。主位的空白卡若被寫滿，繼承儀式便算完成。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_5",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s5",
+          "label": "姓名卡",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "姓名卡",
+          "clue_text": "其他姓名卡的字跡各不相同，主位那張卻有被橡皮擦反覆擦拭的痕跡。光線斜照時，卡面浮現你名字的筆畫，又在你眨眼時消失。"
+        },
+        {
+          "id": "nav_s5_to_s4",
+          "label": "← 叔公書房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "nav_s5_to_s6",
+          "label": "溫室花房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6",
           "effects": [
             {
               "action": "jump_scare",
-              "kind": "corpse",
-              "once_flag": "scare_ma_cellar",
-              "sanity": -6,
-              "message": "酒桶之間，吊著一個人形。晃了一下——是你的影子？"
+              "kind": "shadow",
+              "once_flag": "scare_occult_manor_S5_S6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
             }
           ]
         },
         {
-          "id": "back_crypt",
-          "label": "← 密室",
-          "type": "view_switch",
+          "id": "p_seer_7",
+          "label": "拿起蠟燭與鹽圈",
+          "type": "pickup",
           "rect": [
-            0.03,
-            0.78,
+            0.42,
+            0.5,
             0.16,
-            0.1
+            0.18
           ],
-          "target_view": "secret_crypt"
+          "item_id": "蠟燭與鹽圈",
+          "item_label": "蠟燭與鹽圈",
+          "visible_if": [
+            {
+              "not_item": "蠟燭與鹽圈"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起蠟燭與鹽圈的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_seer_8",
+          "label": "餐廳長桌的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "occult_manor_seer",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_seer_10",
+          "label": "餐廳長桌深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "occult_manor_seer",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_seer",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "畫廊修復單與溫室澆水順序互相呼應：先觸碰餐廳長桌的舊開關，再觸碰溫室花房的舊開關，最後觸碰餐廳長桌深處的舊開關。順序正確時，黑布下的鏡面會同時安靜下來；若聽見有人在你身後數數，立刻停手並唸退散咒。"
         }
       ]
     },
-    "mirror_room": {
-      "title": "鏡室（隱藏）",
-      "base_image": "images/mirror_room.jpg",
+    "S6": {
+      "title": "溫室花房（見咒者）",
+      "base_image": "images/s6.jpg",
       "hotspots": [
         {
-          "id": "doc_truename",
-          "label": "鏡框後的文件",
+          "id": "doc_s6",
+          "label": "園丁的信",
           "type": "inspect",
           "rect": [
-            0.42,
-            0.45,
             0.16,
-            0.16
+            0.58,
+            0.15,
+            0.14
           ],
-          "inspect_title": "文件八・叔公的真名",
-          "clue_text": "出生證明影本，和叔公的字：\n\n「我叫 Edmund Ashworth。\n\n它吃掉了所有人記憶裡的這個名字，但紙還記得。繼承人：唸驅散詞的時候，心裡想著我的名字。\n\n它含著我的名字六十年，早就忘了自己沒有臉。把名字拿回來，它就只是一面鏡子。」",
+          "inspect_title": "文件六・園丁的信",
+          "clue_text": "園丁辭職前寫信給叔公，說溫室的玫瑰只在有人被鏡中人叫走的那晚盛開。花瓣背面會浮現被帶走者的字跡，拼起來是一句未說完的話。他勸叔公燒掉古鏡，叔公卻回信說，燒掉鏡面只會讓裂縫擴散到每一塊反光的玻璃。信末附著花房的澆水順序，暗示某三件物品必須依序觸碰。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ma_8",
-              "sanity": 4
+              "key": "doc_occult_manor_6",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "back_gallery",
-          "label": "← 畫廊",
+          "id": "prop_s6",
+          "label": "黑玫瑰",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "黑玫瑰",
+          "clue_text": "玫瑰的花心不是花蕊，而是一小片捲曲的鏡面。你湊近時，裡面倒映的不是你的臉，而是一張正在學習微笑的空白面孔。"
+        },
+        {
+          "id": "nav_s6_to_s5",
+          "label": "← 餐廳長桌",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "gallery",
+          "target_view": "S5"
+        },
+        {
+          "id": "nav_s6_to_s7",
+          "label": "地下酒窖 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7",
+          "when": [
+            {
+              "has_flag": "seer_ch2_done"
+            },
+            {
+              "has_flag": "seer_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_seer_9",
+          "label": "溫室花房的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "occult_manor_seer",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_seer_11",
+          "label": "黑玫瑰",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "蠟燭與鹽圈",
+          "consume_item": false,
+          "missing_item_message": "需要蠟燭與鹽圈。",
+          "when": [
+            {
+              "has_flag": "seer_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_seer_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "seer_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "seer_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "S7": {
+      "title": "地下酒窖（見咒者）",
+      "base_image": "images/s7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s7",
+          "label": "封窖紀錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件七・封窖紀錄",
+          "clue_text": "第三章・裂縫。叔公曾把古鏡沉入酒窖的水槽，以鹽、蠟與銀釘封住裂縫，宅子因此安靜了七年。紀錄警告，封印不是消滅，而是把門壓回原處；若有人在宅中說出禁忌詞，裂縫便會重新張開一寸。酒窖牆上刻著退散咒的另一半註解：唸咒時必須看著自己的影子，確認它還跟著你。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_7",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s7",
+          "label": "鹽封木桶",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "鹽封木桶",
+          "clue_text": "木桶封條寫著叔公的字跡：『不要打開，它在裡面練習走路。』你把耳朵貼近桶壁，聽見裡面傳來與你心跳完全同步的敲擊聲。"
+        },
+        {
+          "id": "nav_s7_to_s6",
+          "label": "← 溫室花房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6"
+        },
+        {
+          "id": "nav_s7_to_s8",
+          "label": "鏡廳門廊 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "p_seer_13",
+          "label": "拿起叔公的真名印章",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "叔公的真名印章",
+          "item_label": "叔公的真名印章",
+          "visible_if": [
+            {
+              "not_item": "叔公的真名印章"
+            }
+          ],
           "effects": [
             {
               "action": "jump_scare",
               "kind": "face",
-              "once_flag": "scare_ma_mirror",
-              "sanity": -6,
-              "message": "鏡子裡的你，先笑了。"
+              "once_flag": "scare_occult_manor_seer_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 13
+        }
+      ]
+    },
+    "S8": {
+      "title": "鏡廳門廊（見咒者）",
+      "base_image": "images/s8.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s8",
+          "label": "繼承儀式說明",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件八・繼承儀式說明",
+          "clue_text": "儀式說明寫道，繼承人與見證人必須分別完成兩側的封印，缺一不可。見咒者負責看清裂縫的形狀，唸咒者負責以聲音把裂縫縫合；若只有一人，便要在兩個身分之間來回切換。說明最後提醒，門後的它會用叔公的聲音求你簽名，因為它至今仍缺一個能合法離開宅子的身分。真正的終局咒，藏在它最不願你看見的地方。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_8",
+              "sanity": 3
             }
           ]
+        },
+        {
+          "id": "prop_s8",
+          "label": "銀牌門飾",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "銀牌門飾",
+          "clue_text": "銀牌上沒有字，只有無數細小的刮痕。你用指腹抹去霧氣，刮痕拼成一句話：它怕的不是碎裂，是被正確地叫出。"
+        },
+        {
+          "id": "nav_s8_to_s7",
+          "label": "← 地下酒窖",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7"
+        },
+        {
+          "id": "p_seer_14",
+          "label": "銀牌門飾",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "叔公的真名印章",
+          "consume_item": false,
+          "missing_item_message": "需要叔公的真名印章。",
+          "visible_if": [
+            {
+              "not_flag": "seer_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_seer_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「碎鏡斷契，無名歸塵」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_s8_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "C1": {
+      "title": "僕人臥室（唸咒者）",
+      "base_image": "images/wine_cellar.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c1",
+          "label": "女僕的遺書",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件九・女僕的遺書",
+          "clue_text": "第一章・僕人的證詞。女僕寫道，她進宅第三天便忘了自己的稱呼，家人來信也只剩空白的收件人。她發現鏡中人先偷走別人叫你的方式，再偷走你叫自己的方式，最後才來借你的臉。遺書藏在床墊下，旁邊放著一把鐵鑰匙，鑰匙牌上刻著一組一組四位數字。她在最後一行寫：若你還記得自己是誰，就不要在這裡睡著。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_9",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c1",
+          "label": "僕人合照",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "僕人合照",
+          "clue_text": "照片中最後排的身影逐年靠近鏡頭，臉也逐年清晰。最新一張裡，它站在你身後的位置，嘴唇正擺出你名字的形狀。"
+        },
+        {
+          "id": "nav_c1_to_c2",
+          "label": "廚房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "p_chanter_1",
+          "label": "拿起舊式錄音機",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "舊式錄音機",
+          "item_label": "舊式錄音機",
+          "visible_if": [
+            {
+              "not_item": "舊式錄音機"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_chanter_2",
+          "label": "僕人合照",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "舊式錄音機",
+          "consume_item": false,
+          "missing_item_message": "需要先找到舊式錄音機。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "C2": {
+      "title": "廚房（唸咒者）",
+      "base_image": "images/mirror_room.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c2",
+          "label": "廚師的備忘",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十・廚師的備忘",
+          "clue_text": "廚師記錄，叔公要求每道菜都不要放鹽，說鹽會讓『反面的客人』嚐出自己沒有舌頭。某夜他聽見餐廳傳來十三個人的咀嚼聲，推門卻只看見叔公一人。備忘末尾列著三道菜的上桌順序，旁邊畫著箭頭，像是某種儀式的步驟。他還註明，退散的聲音必須平穩，顫抖會讓它學得更快。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_10",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c2",
+          "label": "停擺的掛鐘",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "停擺的掛鐘",
+          "clue_text": "鐘擺被一根銀線綁住，停在午夜前一分鐘。你解開銀線的念頭剛起，廚房所有鍋蓋同時輕輕跳了一下。"
+        },
+        {
+          "id": "nav_c2_to_c1",
+          "label": "← 僕人臥室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C1"
+        },
+        {
+          "id": "nav_c2_to_c3",
+          "label": "洗衣房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_occult_manor_C2_C3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "女僕遺書旁的鐵鑰匙牌刻著四位數字2515，那是僕人通道的密碼。鑰匙牌背面還有一行小字：輸入時不要唸出聲，它正在學你的聲音。",
+          "when": [
+            {
+              "has_flag": "chanter_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_chanter_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "2515",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "僕人房鐵鑰匙"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到僕人房鐵鑰匙。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "C3": {
+      "title": "洗衣房（唸咒者）",
+      "base_image": "images/c3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c3",
+          "label": "洗衣清單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十一・洗衣清單",
+          "clue_text": "清單上每一件衣物都標著主人，唯獨一件白襯衫標著『新繼承人，待確認』。洗衣婦註明，這件襯衫每晚都會自己變濕，像剛被某個看不見的人穿著走過雨夜。她試著把它燒掉，灰燼卻在水槽裡重新拼成衣物的形狀。清單背面寫著：它準備好衣服了，只差一個能穿出門的身分。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_11",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c3",
+          "label": "白襯衫",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "白襯衫",
+          "clue_text": "襯衫口袋裡有一張你從未寫過的紙條，字跡與你一模一樣。紙條只寫了一句：天亮後，我會替你回家。"
+        },
+        {
+          "id": "nav_c3_to_c2",
+          "label": "← 廚房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "nav_c3_to_c4",
+          "label": "主臥室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "p_chanter_5",
+          "label": "白襯衫",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "僕人房鐵鑰匙",
+          "consume_item": false,
+          "missing_item_message": "需要僕人房鐵鑰匙，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "C4": {
+      "title": "主臥室（唸咒者）",
+      "base_image": "images/c4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c4",
+          "label": "醫生的訪視紀錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十二・醫生的訪視紀錄",
+          "clue_text": "第二章・叔公的病。醫生診斷叔公患有嚴重的失眠與妄想，卻在紀錄末尾承認，自己離開宅子後忘了病人的稱呼。叔公告訴醫生，鏡中人每晚坐在床邊練習他的簽名，已經能寫得比他本人更像。醫生建議拆除所有鏡面，叔公卻說，拆掉的只是門框，門還在。紀錄附著臥室保險櫃的提示，數字與書房那組互為倒序。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_12",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c4",
+          "label": "叔公的眼鏡",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "叔公的眼鏡",
+          "clue_text": "鏡片上沒有灰塵，像剛被人戴過。你舉起眼鏡看向帷幔，帷幔後浮現一個坐著的人影，放下眼鏡後又什麼都沒有。"
+        },
+        {
+          "id": "nav_c4_to_c3",
+          "label": "← 洗衣房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3"
+        },
+        {
+          "id": "nav_c4_to_c5",
+          "label": "兒童房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5",
+          "when": [
+            {
+              "has_flag": "chanter_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「低聲誦讀，門扉自啟」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_chanter_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "chanter_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「低聲誦讀，門扉自啟」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "C5": {
+      "title": "兒童房（唸咒者）",
+      "base_image": "images/c5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c5",
+          "label": "童謠抄本",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十三・童謠抄本",
+          "clue_text": "童謠唱道：『不要回頭看，不要應聲答，叫你的人站在反面，臉上沒有家。』抄本是叔公幼年時寫的，說明鏡中人早在他祖父那代便住進宅中。每一代繼承人都必須在宅中住一夜，證明自己仍是自己，否則便由它代替離開。童謠最後一頁畫著三個圖案，順序與畫廊修復單背面的草圖互相呼應。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_13",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c5",
+          "label": "積木宅子",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "積木宅子",
+          "clue_text": "積木宅子的玄關裡放著一個小小的人偶，臉被磨得一片空白。你移動人偶時，樓下玄關傳來一聲與你腳步相同的輕響。"
+        },
+        {
+          "id": "nav_c5_to_c4",
+          "label": "← 主臥室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "nav_c5_to_c6",
+          "label": "閣樓 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_occult_manor_C5_C6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_7",
+          "label": "拿起羽毛筆與家譜",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "羽毛筆與家譜",
+          "item_label": "羽毛筆與家譜",
+          "visible_if": [
+            {
+              "not_item": "羽毛筆與家譜"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起羽毛筆與家譜的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_chanter_8",
+          "label": "兒童房的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "occult_manor_chanter",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_chanter_10",
+          "label": "兒童房深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "occult_manor_chanter",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_chanter",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "廚師的上桌順序與童謠圖案指向同一套步驟：先觸碰兒童房的舊開關，再觸碰閣樓的舊開關，最後觸碰兒童房深處的舊開關。每完成一步就確認一次自己的影子，三步都對，鐘塔的齒輪才會開始轉動。"
+        }
+      ]
+    },
+    "C6": {
+      "title": "閣樓（唸咒者）",
+      "base_image": "images/c6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c6",
+          "label": "旅行箱清單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十四・旅行箱清單",
+          "clue_text": "第三章・它學會的東西。清單列著歷代被帶走者留下的物品：簽名、錄音、照片與一封封寫給家人的信。叔公註明，鏡中人不是天生像人，而是用這些遺物一點一點拼出人的樣子。它至今仍不會流淚，也不會在被叫到時自然回頭。清單最後一項尚未填寫，欄位名稱是『繼承人的聲音』。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_14",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c6",
+          "label": "上鎖的旅行箱",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "上鎖的旅行箱",
+          "clue_text": "箱子裡傳來翻動紙張的聲音，像有人在整理你的檔案。你敲了敲箱蓋，裡面也敲了兩下，節奏與你完全相同。"
+        },
+        {
+          "id": "nav_c6_to_c5",
+          "label": "← 兒童房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5"
+        },
+        {
+          "id": "nav_c6_to_c7",
+          "label": "鐘塔樓梯間 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7",
+          "when": [
+            {
+              "has_flag": "chanter_ch2_done"
+            },
+            {
+              "has_flag": "chanter_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_chanter_9",
+          "label": "閣樓的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "occult_manor_chanter",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_chanter_11",
+          "label": "上鎖的旅行箱",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "羽毛筆與家譜",
+          "consume_item": false,
+          "missing_item_message": "需要羽毛筆與家譜。",
+          "when": [
+            {
+              "has_flag": "chanter_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_chanter_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "chanter_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "chanter_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "C7": {
+      "title": "鐘塔樓梯間（唸咒者）",
+      "base_image": "images/c7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c7",
+          "label": "守鐘人筆記",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十五・守鐘人筆記",
+          "clue_text": "守鐘人寫道，古宅的鐘只在繼承儀式完成時敲響，天亮與否由鐘聲決定，不由太陽決定。鏡中人最怕鐘聲，因為鐘聲會讓宅中所有稱呼同時回到主人身上。他把終局咒的下半句刻在鐘錘上，上半句則藏在見咒者那側的門廊。筆記提醒，拉鐘繩前必須先完成兩側封印，否則敲響的將是它的名字。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_15",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c7",
+          "label": "鐘繩",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "鐘繩",
+          "clue_text": "鐘繩的纖維裡纏著銀線與黑髮，握上去時溫熱得像人的手腕。樓梯上方傳來叔公的聲音，輕聲說：拉吧，天快亮了。"
+        },
+        {
+          "id": "nav_c7_to_c6",
+          "label": "← 閣樓",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6"
+        },
+        {
+          "id": "p_chanter_13",
+          "label": "拿起鏡面遮布",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "鏡面遮布",
+          "item_label": "鏡面遮布",
+          "visible_if": [
+            {
+              "not_item": "鏡面遮布"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_occult_manor_chanter_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 13
+        },
+        {
+          "id": "p_chanter_14",
+          "label": "鐘繩",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "鏡面遮布",
+          "consume_item": false,
+          "missing_item_message": "需要鏡面遮布。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_chanter_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「呼喚真名，封印古宅」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_c7_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "H": {
+      "title": "無名鏡室（隱藏）",
+      "base_image": "images/manor_crypt.jpg",
+      "hotspots": [
+        {
+          "id": "doc_h",
+          "label": "叔公的最後一封信",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十六・叔公的最後一封信",
+          "clue_text": "真相寫在信的開頭：叔公艾德蒙・格雷早在七年前便已被鏡中人取代，寫遺囑、邀你入宅的，從來不是他。真正的叔公被困在鏡面之後，只能透過文件與刻痕向你求救，他的名字正是封印裂縫的鑰匙。鏡中人收集稱呼，是為了拼出一個能合法繼承宅子、走出大門的身分，而你是最完整的一塊。若你以真名呼喚叔公、同時碎鏡斷契，裂縫將關閉，被困者將回到自己的稱呼裡。信末只有一句：不要簽名，叫我回家。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_occult_manor_16",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_h",
+          "label": "無框古鏡",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "無框古鏡",
+          "clue_text": "古鏡表面有一道細如髮絲的裂縫，正隨著你的呼吸張合。裂縫深處，真正的叔公把手貼在鏡面上，嘴唇無聲地重複著同一個詞。"
+        },
+        {
+          "id": "nav_h_to_s8",
+          "label": "← 鏡廳門廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "nav_h_to_c7",
+          "label": "鐘塔樓梯間 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7"
         }
       ]
     }
   },
   "spells": [
     {
-      "id": "banish_rift",
-      "display_text": "驅散暗影，封閉裂縫",
+      "id": "occult_manor_seer_unlock",
+      "display_text": "銀鑰開門，燭火引路",
       "keywords": [
-        "暗影",
-        "裂縫"
+        "銀鑰",
+        "燭火"
       ],
       "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "unlock",
       "when": [
         {
-          "has_flag": "rift_pinned"
+          "has_flag": "seer_ch1_ready"
         }
       ],
       "on_complete": [
         {
           "action": "set_flag",
-          "key": "manor_escaped",
+          "key": "seer_gate_open",
           "value": true
         },
         {
@@ -620,21 +2029,460 @@
           "sfx": "unlock"
         },
         {
+          "action": "show_toast",
+          "message": "開封咒生效，見咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "occult_manor_chanter_unlock",
+      "display_text": "低聲誦讀，門扉自啟",
+      "keywords": [
+        "低聲",
+        "門扉"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "chanter_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，唸咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "occult_manor_seer_ward",
+      "display_text": "驅散暗影，封閉裂縫",
+      "keywords": [
+        "暗影",
+        "裂縫"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "occult_manor_chanter_ward",
+      "display_text": "退去低語，守住心神",
+      "keywords": [
+        "低語",
+        "心神"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "occult_manor_seer_final",
+      "display_text": "碎鏡斷契，無名歸塵",
+      "keywords": [
+        "碎鏡",
+        "歸塵"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
           "action": "win_game",
-          "message": "法陣的光熄滅，裂縫緩緩合上。莊園安靜下來，壁爐自己重新燃起。\n\n你住滿了一夜，繼承了莊園。只是偶爾路過鏡子，你會先確認——鏡子裡的人，有沒有先笑。",
+          "message": "鐘聲敲響的那一刻，宅中所有黑布同時落下，鏡面裡的倒影終於與你們同步。裂縫在鹽與燭火之間緩緩合攏，鏡中人拼湊的身分如灰塵般散去，餐桌上多出的餐具化作一捧黑灰。\n\n真正的叔公從鏡面之後跌出來，蒼老、虛弱，卻第一次完整地說出了自己的名字。他把遺囑撕成兩半，說這座宅子不該再由任何人繼承，天亮後便將它封存。\n\n你們走出大門時，雨已經停了。身後的古宅安靜地立著，所有窗戶都暗著。你回頭看了一眼，玄關的鏡面裡只有你自己，準時地、完整地，跟著你一起轉身。",
           "hidden_when": [
             {
-              "docs_at_least": 8
+              "docs_at_least": 16
             }
           ],
-          "hidden_message": "你唸完驅散詞，心裡想著那個名字：Edmund Ashworth。\n\n所有鏡子同時發出一聲輕響，像有什麼被吐了出來。禮拜堂叔公的畫像，眼睛看回了正確的方向。\n\n隔天，律師來電：遺囑上的名字恢復了，訃聞重印，鄰居們忽然都想起——「Edmund 老先生啊，他太太過世後，就沒再笑過。」\n\n你把出生證明影本裱起來，掛在畫廊盡頭。鏡室的門，再也沒有顯形過。"
+          "hidden_message": "無名鏡室裡，你以真名呼喚叔公，聲音穿過裂縫的瞬間，四壁鏡面同時亮起。被困在鏡後的歷代格雷家人逐一找回自己的稱呼，肖像畫廊的空白畫布上，浮現出一張張終於安息的臉。\n\n鏡中人試圖用你的聲音求饒，卻發現自己拼湊的每個稱呼都在離它而去。它縮回古鏡深處，裂縫在碎鏡斷契的咒聲中徹底關閉，只剩一面普通的、映著晨光的鏡子。\n\n叔公把真名印章交給你，說格雷家的詛咒到此為止。你們在鐘聲裡走出古宅，名單上的十三副餐具變回十二副，空白姓名卡上，第一次寫著叔公自己的名字。"
         }
+      ]
+    },
+    {
+      "id": "occult_manor_chanter_final",
+      "display_text": "呼喚真名，封印古宅",
+      "keywords": [
+        "真名",
+        "封印"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "鐘聲敲響的那一刻，宅中所有黑布同時落下，鏡面裡的倒影終於與你們同步。裂縫在鹽與燭火之間緩緩合攏，鏡中人拼湊的身分如灰塵般散去，餐桌上多出的餐具化作一捧黑灰。\n\n真正的叔公從鏡面之後跌出來，蒼老、虛弱，卻第一次完整地說出了自己的名字。他把遺囑撕成兩半，說這座宅子不該再由任何人繼承，天亮後便將它封存。\n\n你們走出大門時，雨已經停了。身後的古宅安靜地立著，所有窗戶都暗著。你回頭看了一眼，玄關的鏡面裡只有你自己，準時地、完整地，跟著你一起轉身。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "無名鏡室裡，你以真名呼喚叔公，聲音穿過裂縫的瞬間，四壁鏡面同時亮起。被困在鏡後的歷代格雷家人逐一找回自己的稱呼，肖像畫廊的空白畫布上，浮現出一張張終於安息的臉。\n\n鏡中人試圖用你的聲音求饒，卻發現自己拼湊的每個稱呼都在離它而去。它縮回古鏡深處，裂縫在碎鏡斷契的咒聲中徹底關閉，只剩一面普通的、映著晨光的鏡子。\n\n叔公把真名印章交給你，說格雷家的詛咒到此為止。你們在鐘聲裡走出古宅，名單上的十三副餐具變回十二副，空白姓名卡上，第一次寫著叔公自己的名字。"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "role": "seer",
+      "no": 1,
+      "room": "S1",
+      "hotspot": "p_seer_1"
+    },
+    {
+      "role": "seer",
+      "no": 2,
+      "room": "S1",
+      "hotspot": "p_seer_2"
+    },
+    {
+      "role": "seer",
+      "no": 3,
+      "room": "S2",
+      "hotspot": "p_seer_3"
+    },
+    {
+      "role": "seer",
+      "no": 4,
+      "room": "S2",
+      "hotspot": "p_seer_4"
+    },
+    {
+      "role": "seer",
+      "no": 5,
+      "room": "S3",
+      "hotspot": "p_seer_5"
+    },
+    {
+      "role": "seer",
+      "no": 6,
+      "room": "S4",
+      "hotspot": "p_seer_6"
+    },
+    {
+      "role": "seer",
+      "no": 7,
+      "room": "S5",
+      "hotspot": "p_seer_7"
+    },
+    {
+      "role": "seer",
+      "no": 8,
+      "room": "S5",
+      "hotspot": "p_seer_8"
+    },
+    {
+      "role": "seer",
+      "no": 9,
+      "room": "S6",
+      "hotspot": "p_seer_9"
+    },
+    {
+      "role": "seer",
+      "no": 10,
+      "room": "S5",
+      "hotspot": "p_seer_10"
+    },
+    {
+      "role": "seer",
+      "no": 11,
+      "room": "S6",
+      "hotspot": "p_seer_11"
+    },
+    {
+      "role": "seer",
+      "no": 12,
+      "room": "S6",
+      "hotspot": "p_seer_12"
+    },
+    {
+      "role": "seer",
+      "no": 13,
+      "room": "S7",
+      "hotspot": "p_seer_13"
+    },
+    {
+      "role": "seer",
+      "no": 14,
+      "room": "S8",
+      "hotspot": "p_seer_14"
+    },
+    {
+      "role": "seer",
+      "no": 15,
+      "room": "S8",
+      "hotspot": "p_seer_15"
+    },
+    {
+      "role": "chanter",
+      "no": 1,
+      "room": "C1",
+      "hotspot": "p_chanter_1"
+    },
+    {
+      "role": "chanter",
+      "no": 2,
+      "room": "C1",
+      "hotspot": "p_chanter_2"
+    },
+    {
+      "role": "chanter",
+      "no": 3,
+      "room": "C2",
+      "hotspot": "p_chanter_3"
+    },
+    {
+      "role": "chanter",
+      "no": 4,
+      "room": "C2",
+      "hotspot": "p_chanter_4"
+    },
+    {
+      "role": "chanter",
+      "no": 5,
+      "room": "C3",
+      "hotspot": "p_chanter_5"
+    },
+    {
+      "role": "chanter",
+      "no": 6,
+      "room": "C4",
+      "hotspot": "p_chanter_6"
+    },
+    {
+      "role": "chanter",
+      "no": 7,
+      "room": "C5",
+      "hotspot": "p_chanter_7"
+    },
+    {
+      "role": "chanter",
+      "no": 8,
+      "room": "C5",
+      "hotspot": "p_chanter_8"
+    },
+    {
+      "role": "chanter",
+      "no": 9,
+      "room": "C6",
+      "hotspot": "p_chanter_9"
+    },
+    {
+      "role": "chanter",
+      "no": 10,
+      "room": "C5",
+      "hotspot": "p_chanter_10"
+    },
+    {
+      "role": "chanter",
+      "no": 11,
+      "room": "C6",
+      "hotspot": "p_chanter_11"
+    },
+    {
+      "role": "chanter",
+      "no": 12,
+      "room": "C6",
+      "hotspot": "p_chanter_12"
+    },
+    {
+      "role": "chanter",
+      "no": 13,
+      "room": "C7",
+      "hotspot": "p_chanter_13"
+    },
+    {
+      "role": "chanter",
+      "no": 14,
+      "room": "C7",
+      "hotspot": "p_chanter_14"
+    },
+    {
+      "role": "chanter",
+      "no": 15,
+      "room": "C7",
+      "hotspot": "p_chanter_15"
+    }
+  ],
+  "hints": [
+    {
+      "until_flag": "seer_lit",
+      "when": [],
+      "levels": [
+        "見咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿銀框單片眼鏡，選中道具後點起點房間的落地鏡黑布。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch1_ready",
+      "when": [
+        {
+          "has_flag": "seer_lit"
+        }
+      ],
+      "levels": [
+        "見咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 2806），開鎖拿黃銅鑰匙，到第三間房使用。鬼逼近時唸退散咒「驅散暗影，封閉裂縫」。"
+      ]
+    },
+    {
+      "until_flag": "seer_gate_open",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "levels": [
+        "見咒側封印門要用開封咒。",
+        "唸「銀鑰開門，燭火引路」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch2_done",
+      "when": [
+        {
+          "has_flag": "seer_gate_open"
+        }
+      ],
+      "levels": [
+        "見咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿蠟燭與鹽圈，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "seer_final_ready",
+      "when": [
+        {
+          "has_flag": "seer_ch2_done"
+        }
+      ],
+      "levels": [
+        "見咒側最深處拿終局道具並使用。",
+        "拿叔公的真名印章到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "chanter_lit",
+      "when": [],
+      "levels": [
+        "唸咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿舊式錄音機，選中道具後點起點房間的僕人合照。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch1_ready",
+      "when": [
+        {
+          "has_flag": "chanter_lit"
+        }
+      ],
+      "levels": [
+        "唸咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 2515），開鎖拿僕人房鐵鑰匙，到第三間房使用。鬼逼近時唸退散咒「退去低語，守住心神」。"
+      ]
+    },
+    {
+      "until_flag": "chanter_gate_open",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "levels": [
+        "唸咒側封印門要用開封咒。",
+        "唸「低聲誦讀，門扉自啟」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch2_done",
+      "when": [
+        {
+          "has_flag": "chanter_gate_open"
+        }
+      ],
+      "levels": [
+        "唸咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿羽毛筆與家譜，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "chanter_final_ready",
+      "when": [
+        {
+          "has_flag": "chanter_ch2_done"
+        }
+      ],
+      "levels": [
+        "唸咒側最深處拿終局道具並使用。",
+        "拿鏡面遮布到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "levels": [
+        "兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"
       ]
     }
   ],
   "taboos": [
     {
-      "id": "curse_mirror",
+      "id": "curse_occult_manor",
       "words": [
         "鏡子",
         "名字"
@@ -644,59 +2492,77 @@
   ],
   "story": {
     "prologue": {
-      "title": "序章・黑曜莊園《鏡中倒影的契約》",
+      "title": "第一章・入宅",
       "shared_lines": [
-        "暴雨夜，一封蓋著黑蠟封章的遺囑信將你引至懸崖上的歐式古宅「黑曜莊園」。傳說每一任莊園主人都必須在午夜鐘聲響完前，向地窖裡的古碑立下聲音契約。",
-        "大廳的燭台早已熄滅，唯獨鏡廳裡的十二面落地銀鏡仍映照著不屬於你的倒影。",
-        "記住：莊園裡的古老契約以『真名』與『誓言』為引。念錯一個音節，鏡子裡的東西就會走出來取而代之。"
+        "雨夜裡，格雷古宅的窗戶一扇扇亮起，又一扇扇熄滅，像宅子在逐一確認來客。律師把遺囑與黃銅鑰匙交給你們，條件只有一條：在宅中住滿一夜，天亮前不得離開。",
+        "玄關的落地鏡蒙著黑布，布角卻被掀開了一線。布後沒有倒影，只有一片比黑暗更深的安靜，彷彿有什麼正貼著鏡面，仔細聽你們說話。",
+        "你們很快明白，這座宅子的門只認咒語，文件裡藏著咒，牆上刻著咒。見咒者看得見，唸咒者說得出；若只有一人，便要在兩個身分之間切換。今晚最危險的，是說出那兩個禁忌詞。"
       ],
       "role_intro": {
-        "seer": "【你的身分：遠房遺產繼承人】你手握黃銅提燈踏入黑曜莊園，大門隨即被狂風鎖死。你必須在六間陰森古室中拼湊出家族隱藏百年的血脈秘密。",
-        "chanter": "【你的身分：神秘學古語顧問】你透過古老的銅管傳聲器與莊園內保持聯繫，手邊攤開著殘缺的拉丁密儀手稿，負責解讀紋章與唸誦破契咒文。"
+        "seer": "你是見咒者，繼承人本人。你戴上叔公留下的銀框單片眼鏡後，牆面與文件開始浮現常人看不見的咒文。你負責看清裂縫的形狀，也負責分辨：哪一個叔公，才是真的叔公。",
+        "chanter": "你是唸咒者，繼承的見證人。你的聲音是這座宅子唯一承認的鑰匙，每一句咒語都必須完整、平穩地說出口。但請記住，宅子裡有東西正在學你的聲音，學得比你想像中快。"
       }
     },
     "room_whispers": {
-      "manor_hall": "挑高大廳的彩繪玻璃被閃電照亮一瞬，壁爐上方的家族徽章少了一枚寶石，地面留著拖曳重物的刮痕。",
-      "gallery": "肖像畫廊兩側掛滿歷代莊園主人的油畫。奇怪的是，從第三代開始，每一幅畫裡的眼睛都朝著鏡廳的方向斜視。",
-      "library": "禁書圖書館散發著羊皮紙與鐵鏽味。高聳書架之間，有一本鎖著銀扣的族譜正微微震動。",
-      "mirror_room": "十二面古老銀鏡圍成一個圓。你舉起手電筒時，其中一面鏡子裡的『你』慢了半秒才抬起手。",
-      "wine_cellar": "百年酒窖陰冷潮濕，橡木桶後方藏著一道被紅泥封死的磚牆，牆縫裡滲出淡淡的沒藥與蠟油香。",
-      "secret_crypt": "地下墓室中央立著一塊刻滿拉丁銘文的黑曜石碑，石棺蓋已經挪開三寸，裡面卻空無一物。"
+      "S1": "雨聲被厚重的橡木門隔在身後，屋裡卻比外面更冷。落地鏡的黑布下，有什麼正貼著布面緩緩呼吸。",
+      "S2": "壁爐裡沒有火，灰燼卻保持著剛熄滅的溫度。沙發扶手上放著兩杯茶，一杯已經喝完。",
+      "S3": "一排肖像沿著牆面望向你，年代越近，畫中人的臉越模糊。最末一幅只剩空白的畫布與一個金色名牌。",
+      "S4": "書桌上攤著家譜，墨水還沒乾。窗外沒有風，窗簾卻一下一下拍打著玻璃。",
+      "S5": "長桌擺了十二副餐具，椅背上各掛著一張姓名卡。主位那張卡是空白的，卻正對著你剛才站的位置。",
+      "S6": "玻璃屋頂漏下月光，枯死的玫瑰卻在夜裡重新開花。花香濃得令人頭暈，像是為了掩蓋別的氣味。",
+      "S7": "酒瓶在黑暗中輕輕碰撞，像有人沿著酒架慢慢走過。最深處的木桶上，釘著一張褪色的封條。",
+      "S8": "走廊兩側全是被黑布罩住的鏡面，黑布隨著你的腳步逐一鼓起。盡頭的門沒有把手，只有一塊冰冷的銀牌。",
+      "C1": "狹小的房間只有一張床與一只衣櫃，牆上掛著歷任僕人的合照。每張照片裡，都有一個站在最後排的模糊身影。",
+      "C2": "灶台上的湯還在冒熱氣，鍋邊放著寫了一半的菜單。牆上的掛鐘停在午夜前一分鐘。",
+      "C3": "晾衣繩上掛著不屬於任何人的白襯衫，尺寸與你完全相同。洗衣槽的水面平靜得像一塊玻璃。",
+      "C4": "四柱床的帷幔低垂，床頭櫃上放著叔公的眼鏡與一杯安眠藥。枕頭上有一道不屬於任何人的壓痕。",
+      "C5": "積木在地板上排成一座小小的宅子，窗戶全用黑紙貼住。搖馬無風自動，節奏像有人在數數。",
+      "C6": "閣樓堆滿被黑布罩住的家具，每一件的形狀都像坐著的人。最深處有一口上鎖的旅行箱，鎖孔裡透出微光。",
+      "C7": "螺旋樓梯向上消失在黑暗裡，鐘繩垂在你面前，繩結的形狀像一隻手。塔頂傳來齒輪轉動的聲音，卻始終不報時。",
+      "H": "這間房不在任何平面圖上，四壁都是沒有邊框的鏡面。你站在房中央，卻在每一面鏡中都慢了半拍。"
     },
     "flag_beats": {
-      "south_candle": {
-        "mode": "monologue",
-        "text": "燭光照亮大廳地毯下的隱藏紋章——這座莊園根本不是住宅，而是一座用來圈養『鏡中替身』的巨型法陣。"
-      },
-      "rift_pinned": {
+      "seer_gate_open": {
         "mode": "curtain",
-        "title": "中章轉折・空棺與第一代契約",
+        "title": "第二章・晚宴與裂縫",
         "lines": [
-          "黑曜石碑背面的血書揭開了所有謎團：初代莊園主人並未葬在這裡，他在百年前將靈魂寄宿進銀鏡，每隔三十年便以『繼承遺產』為餌，誘騙血親唸出獻身誓言。",
-          "只要順著遺囑指示打開正門就能逃離，但鏡中的契約會轉移到下一位繼承人身上；唯有在鏡廳與墓室同步唸出逆轉古咒，才能徹底粉碎黑曜石碑。"
+          "長桌上多出的一副餐具，證明鏡中人早已為自己留了位置。它收集稱呼、模仿聲音、練習簽名，只差一個合法的身分，就能替繼承人走出大門。",
+          "文件彼此呼應，拼出格雷家族百年的秘密：每一代都有一人從肖像中消失，空白畫布永遠掛在畫廊盡頭。叔公封住裂縫七年，如今裂縫正隨著你們的腳步重新張開。",
+          "鐘塔的齒輪開始轉動，午夜將至。兩側的封印必須同時完成，見咒者碎鏡斷契，唸咒者呼喚真名。門後傳來叔公的聲音，溫柔地勸你們簽下名字。"
         ]
+      },
+      "seer_final_ready": {
+        "mode": "monologue",
+        "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"
+      },
+      "chanter_final_ready": {
+        "mode": "monologue",
+        "text": "唸咒側的儀式就緒了。兩側接上時，任一終局咒都能結束這一切。"
       }
     },
     "endings": {
       "won": {
-        "title": "普通結局・暴雨懸崖",
+        "title": "普通結局",
         "lines": [
-          "大廳鐵門在雷聲中敞開，你跌跌撞撞逃離黑曜莊園，坐上停在懸崖邊的馬車。",
-          "後視鏡裡，莊園二樓鏡廳的窗戶亮起一點微光——那裡站著一個與你長得一模一樣的人，正對你微笑揮手。"
+          "鐘聲敲響的那一刻，宅中所有黑布同時落下，鏡面裡的倒影終於與你們同步。裂縫在鹽與燭火之間緩緩合攏，鏡中人拼湊的身分如灰塵般散去，餐桌上多出的餐具化作一捧黑灰。",
+          "真正的叔公從鏡面之後跌出來，蒼老、虛弱，卻第一次完整地說出了自己的名字。他把遺囑撕成兩半，說這座宅子不該再由任何人繼承，天亮後便將它封存。",
+          "你們走出大門時，雨已經停了。身後的古宅安靜地立著，所有窗戶都暗著。你回頭看了一眼，玄關的鏡面裡只有你自己，準時地、完整地，跟著你一起轉身。"
         ]
       },
       "won_hidden": {
-        "title": "隱藏真結局・碎鏡破約",
+        "title": "隱藏真結局",
         "lines": [
-          "逆轉古咒在地下墓室與鏡廳之間迴盪，十二面銀鏡同時綻開蛛網般的裂痕，在一聲刺耳的哀鳴中化作滿地銀砂。",
-          "暴雨戛然而止，黑曜石碑一分為二。晨霧散去時，這座囚禁了家族百年的古宅終於只剩下一棟安靜的空屋。"
+          "無名鏡室裡，你以真名呼喚叔公，聲音穿過裂縫的瞬間，四壁鏡面同時亮起。被困在鏡後的歷代格雷家人逐一找回自己的稱呼，肖像畫廊的空白畫布上，浮現出一張張終於安息的臉。",
+          "鏡中人試圖用你的聲音求饒，卻發現自己拼湊的每個稱呼都在離它而去。它縮回古鏡深處，裂縫在碎鏡斷契的咒聲中徹底關閉，只剩一面普通的、映著晨光的鏡子。",
+          "叔公把真名印章交給你，說格雷家的詛咒到此為止。你們在鐘聲裡走出古宅，名單上的十三副餐具變回十二副，空白姓名卡上，第一次寫著叔公自己的名字。"
         ]
       },
       "lost": {
-        "title": "絕望結局・鏡框之內",
+        "title": "絕望結局",
         "lines": [
-          "最後一面銀鏡發出冰冷吸力，你的聲音被硬生生抽離喉嚨。你看見另一個自己走出鏡面，拾起你的提燈從容走向大門。",
-          "你拚命拍打冰冷的玻璃，卻只能看著自己成為畫廊裡最新的一幅肖像。"
+          "午夜的鐘聲響起時，你聽見自己的聲音在門外喊你開門。你遲疑了太久，或是說出了不該說的詞，黑布下的呼吸聲終於找到了節奏。",
+          "登記簿上多了一道完美的簽名，筆跡與你一模一樣。繼承儀式完成，宅子的大門緩緩開啟，一個與你長得完全相同的人，穿著那件白襯衫走了出去。",
+          "而你留在鏡面之後，看著他替你回家、替你說話、替你活下去。畫廊盡頭的空白肖像上，慢慢浮現出一張臉——那是你，卻再也沒有人叫得出你的名字。"
         ]
       }
     }

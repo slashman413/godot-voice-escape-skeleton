@@ -86,7 +86,8 @@ func process_transcript(raw_text: String, is_final: bool = true, source: String 
 
 	if not best_spell.is_empty():
 		var spell_id := str(best_spell.get("id", ""))
-		if _can_trigger("spell:" + spell_id, now_ms, trigger_cooldown_ms):
+		var cd := 0 if str(best_spell.get("kind", "")) == "ward" else trigger_cooldown_ms
+		if _can_trigger("spell:" + spell_id, now_ms, cd):
 			NetworkManager.send_intent_to_host({
 				"cmd": "intent_spell",
 				"spell_id": spell_id,
@@ -111,6 +112,8 @@ func _score_spell(normalized_text: String, spell: Dictionary) -> float:
 		var kw := str(kw_var)
 		var candidates: Array = [kw]
 		candidates.append_array(KEYWORD_ALIASES.get(kw, []))
+		var extra: Dictionary = spell.get("aliases", {})
+		candidates.append_array(extra.get(kw, []))
 		for cand_var in candidates:
 			var norm_cand := _normalize(str(cand_var))
 			if not norm_cand.is_empty() and normalized_text.contains(norm_cand):

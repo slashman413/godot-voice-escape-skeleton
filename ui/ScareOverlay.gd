@@ -27,6 +27,16 @@ const PACK_FACES := {
 	"taiwan_old_house": "res://assets/images/ghost_face_taiwan.jpg",
 	"abandoned_hospital": "res://assets/images/ghost_face_hospital.jpg",
 	"occult_manor": "res://assets/images/ghost_face_manor.jpg",
+	# Expansion packs reuse the three photo faces, tinted per pack below.
+	"abandoned_school": "res://assets/images/ghost_face_taiwan.jpg",
+	"midnight_metro": "res://assets/images/ghost_face_hospital.jpg",
+	"onsen_ryokan": "res://assets/images/ghost_face_manor.jpg",
+}
+## Per-pack colour grade so a reused face still belongs to its scene.
+const PACK_FACE_TINTS := {
+	"abandoned_school": Color(0.82, 0.95, 0.80),
+	"midnight_metro": Color(0.78, 0.88, 1.05),
+	"onsen_ryokan": Color(1.05, 0.88, 0.78),
 }
 
 
@@ -123,7 +133,8 @@ func _on_jump_scare(kind: String, message: String) -> void:
 			_ghost.pivot_offset = _ghost.size * 0.5
 			_ghost.position = (vp - _ghost.size) * 0.5
 			_ghost.scale = Vector2(0.35, 0.35)
-			_ghost.modulate = Color(1, 1, 1, 0.0)
+			var tint: Color = PACK_FACE_TINTS.get(GameState.current_pack_id, Color.WHITE)
+			_ghost.modulate = Color(tint.r, tint.g, tint.b, 0.0)
 			for g in [_ghost_r, _ghost_c]:
 				g.size = _ghost.size
 				g.pivot_offset = _ghost.pivot_offset

@@ -45,7 +45,10 @@ var _relay_input: LineEdit
 var _room_input: LineEdit
 var _conn_status_label: Label
 var _mock_input: LineEdit
-var _quick_spell_box: HBoxContainer
+var _quick_spell_box: HFlowContainer
+var _hint_btn: Button
+var _ghost_warn_label: Label
+var _hint_level: int = 0
 var _log_box: RichTextLabel
 var _zip_dialog: FileDialog
 
@@ -95,7 +98,7 @@ func _ready() -> void:
 		_load_builtin_by_index(0)
 	if not _tutorial_shown:
 		_tutorial_shown = true
-		_show_toast("目標：探索房間、收集文件拼湊真相，選道具操作物件，唸出咒語逃出去（別說禁忌詞）。畫面微光處可調查，滑鼠移過去會顯示；右上「視角」鈕切換角色，門口標示可移動房間。", Color.html("#f4d58d"), 9.0)
+		_show_toast("目標：16 間房、16 份文件。見咒/唸咒各有 3 句咒語（開封、退散自救、終局），不必前後配合；鬼魂逼近時自己唸退散咒。微光處可調查，右上切換視角，卡住按「提示」。別說禁忌詞。", Color.html("#f4d58d"), 10.0)
 
 
 
@@ -229,7 +232,9 @@ func _connect_events() -> void:
 	EventBus.inventory_changed.connect(_rebuild_inventory)
 	EventBus.state_flag_changed.connect(func(_k: StringName, _v: Variant) -> void:
 		_update_docs_label()
-		_maybe_arm_face_scare())
+		_maybe_arm_face_scare()
+		if _ghost_warn_label != null:
+			_ghost_warn_label.visible = GameState.has_flag("ghost_approaching"))
 	EventBus.player_stepped.connect(_on_player_stepped)
 	EventBus.toast_requested.connect(_show_toast)
 	EventBus.game_outcome_reached.connect(_show_outcome)
@@ -319,6 +324,9 @@ func _on_zip_selected(zip_path: String) -> void:
 
 
 func _on_pack_loaded(pack: Dictionary) -> void:
+	_hint_level = 0
+	if _ghost_warn_label != null:
+		_ghost_warn_label.visible = false
 	_face_scare_armed = false
 	_face_scare_steps_left = -1
 	_maybe_arm_face_scare()
@@ -508,6 +516,12 @@ func _build_immersive_ui() -> void:
 	_voice_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice_status_lbl.modulate = Color(0.82, 0.80, 0.74, 0.9)
 	left_v.add_child(_voice_status_lbl)
+	_ghost_warn_label = Label.new()
+	_ghost_warn_label.text = "⚠ 鬼魂逼近中！唸退散咒自救（見咒/唸咒任一句）"
+	_ghost_warn_label.modulate = Color.html("#ff4d6d")
+	_ghost_warn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ghost_warn_label.visible = false
+	left_v.add_child(_ghost_warn_label)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -533,6 +547,12 @@ func _build_immersive_ui() -> void:
 	_voice_btn.pressed.connect(_on_toggle_voice)
 	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right_h.add_child(_voice_btn)
+
+	_hint_btn = Button.new()
+	_hint_btn.text = "提示"
+	_hint_btn.pressed.connect(_show_layered_hint)
+	_hint_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right_h.add_child(_hint_btn)
 
 	var menu_btn := Button.new()
 	_menu_btn = menu_btn
@@ -784,7 +804,7 @@ func _build_immersive_ui() -> void:
 	dv.add_child(bgm_check)
 
 
-	_quick_spell_box = HBoxContainer.new()
+	_quick_spell_box = HFlowContainer.new()
 	_quick_spell_box.visible = false
 	_quick_spell_box.add_theme_constant_override("separation", 6)
 	dv.add_child(_quick_spell_box)
@@ -802,6 +822,29 @@ func _build_immersive_ui() -> void:
 	_zip_dialog.filters = PackedStringArray(["*.zip ; Scenario Pack ZIP"])
 	_zip_dialog.file_selected.connect(_on_zip_selected)
 	add_child(_zip_dialog)
+
+
+## Layered hints: pack["hints"] = [{when:[...], until_flag, levels:[l1,l2,l3]}]
+## First matching unsolved entry wins; repeated presses go deeper.
+func _show_layered_hint() -> void:
+	var pack := GameState.active_pack
+	for h_var in pack.get("hints", []):
+		var h: Dictionary = h_var
+		var until := str(h.get("until_flag", ""))
+		if not until.is_empty() and GameState.has_flag(until):
+			continue
+		var conds: Array = h.get("when", [])
+		if not conds.is_empty() and not GameState.rule_engine.check_conditions(conds):
+			continue
+		var levels: Array = h.get("levels", [])
+		if levels.is_empty():
+			continue
+		var idx := mini(_hint_level, levels.size() - 1)
+		_hint_level += 1
+		EventBus.inspect_requested.emit("提示（第 %d 層）" % (idx + 1), str(levels[idx]) + ("\n\n再按一次「提示」看更具體的。" if idx < levels.size() - 1 else ""), null)
+		return
+	_hint_level = 0
+	EventBus.inspect_requested.emit("提示", "目前沒有卡關點：把每個房間的微光處都調查一遍，文件裡藏著咒語與順序；鬼魂逼近時唸退散咒。", null)
 
 
 func _load_font_setting() -> void:

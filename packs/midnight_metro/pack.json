@@ -1,0 +1,2570 @@
+{
+  "id": "midnight_metro",
+  "title": "深夜捷運：末班車不到站",
+  "subtitle": "廣播正在唸乘客的名字，唸到第三次的人，就會成為下一班車的一部分。",
+  "lang": "zh-TW",
+  "initial_sanity": 100,
+  "ambience": "amb_manor",
+  "documents_total": 16,
+  "intro_title": "末班車進站中，請勿應答",
+  "intro": "凌晨十二點四十七分，你們搭上的末班車在隧道裡停了下來。車窗外沒有站名，只有月台燈一盞一盞往後退，像列車還在行駛。廣播用溫柔的女聲唸著乘客的名字，一個接一個，唸到的人會不由自主站起來，走向車門。\n\n見咒者能看見刻在站體與車身上的隱字，唸咒者能聽見廣播底下真正的聲音。兩人被分隔在車站與列車兩側，只能靠文件與彼此留下的線索拼出全貌。單人遊玩時可隨時切換視角，另一人會停在原地等你。\n\n玩法提示：咒語藏在各房間的文件裡，讀完文件再開口唸咒。被鬼影逼近時，唸退散咒可以自救，但它只能爭取時間，不能解決根源。最重要的是——絕對不要說出禁忌詞，廣播聽得見，它一直在等有人親口說出那兩個詞。",
+  "roles": [
+    "seer",
+    "chanter"
+  ],
+  "role_start_views": {
+    "seer": "S1",
+    "chanter": "C1"
+  },
+  "views": {
+    "S1": {
+      "title": "末班月台（見咒者）",
+      "base_image": "images/s1.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s1",
+          "label": "末班車時刻表",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件一・末班車時刻表",
+          "clue_text": "本線末班車於每日零時四十七分發車，停靠各站後駛入車輛基地，不載客折返。時刻表最下方有一行手寫小字：若列車在隧道中停下，且廣播開始唸乘客姓名，請勿應答，請勿看向車門。字跡被反覆描過，像寫的人每年都要提醒自己一次。紙角蓋著一枚褪色的站戳：歸霧站。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_1",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s1",
+          "label": "停擺的月台鐘",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "停擺的月台鐘",
+          "clue_text": "鐘面玻璃內側凝著水霧，有人用指尖在霧上寫過字，只剩下最後一筆。秒針每抖一下，隧道深處就傳來一聲很輕的鈴響。"
+        },
+        {
+          "id": "nav_s1_to_s2",
+          "label": "閘門大廳 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "p_seer_1",
+          "label": "拿起站務員手電筒",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "站務員手電筒",
+          "item_label": "站務員手電筒",
+          "visible_if": [
+            {
+              "not_item": "站務員手電筒"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_seer_2",
+          "label": "停擺的月台鐘",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "站務員手電筒",
+          "consume_item": false,
+          "missing_item_message": "需要先找到站務員手電筒。",
+          "visible_if": [
+            {
+              "not_flag": "seer_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "S2": {
+      "title": "閘門大廳（見咒者）",
+      "base_image": "images/s2.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s2",
+          "label": "站務員交接簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件二・站務員交接簿",
+          "clue_text": "交接簿記錄著三十年來每一班夜班站務員的名字，最後一頁只剩陳霧生一人，連續簽了四百多天。他的字跡一天比一天潦草，最後幾行寫著：她又在廣播裡唸我了，這是第二十九年。第三次被唸到之前，必須找到願意接替的人，或者找到把名字還回去的方法。簿子夾層裡有一張泛黃的合照，月台上站著一男一女，女的穿著車長制服。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_2",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s2",
+          "label": "感應閘門",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "感應閘門",
+          "clue_text": "你把手伸過去，閘門發出嗶的一聲，螢幕顯示：餘額不足，乘車次數——九千九百九十九次。數字還在往上跳。"
+        },
+        {
+          "id": "nav_s2_to_s1",
+          "label": "← 末班月台",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S1"
+        },
+        {
+          "id": "nav_s2_to_s3",
+          "label": "售票走廊 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_midnight_metro_S2_S3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "號誌繼電室的控制盤下方刻著一行小字：總閘密碼是列車停下的時刻，也是月台鐘停擺的那一分鐘——4164。陳霧生在旁邊補了一句：記住它，唸咒時不要分心看廣播。",
+          "when": [
+            {
+              "has_flag": "seer_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_seer_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "4164",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "霧字代幣"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到霧字代幣。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "S3": {
+      "title": "售票走廊（見咒者）",
+      "base_image": "images/s3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s3",
+          "label": "退票申請單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件三・退票申請單",
+          "clue_text": "這是一疊從未受理的退票申請，申請人欄位寫著不同的名字，理由卻完全相同：我被唸到名字了，我不想上車。最上面一張的日期是明天，申請人一欄空白，只等有人填上。售票員的批註寫著：歸霧站不售票，只收名字。申請單背面用鉛筆畫著車站平面圖，某面牆後被圈了起來。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_3",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s3",
+          "label": "自動售票機",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "自動售票機",
+          "clue_text": "投幣口吐出一枚溫熱的代幣，正面刻著霧字，背面刻著一個你從未見過、卻覺得眼熟的站名。代幣在掌心輕輕震動，像心跳。"
+        },
+        {
+          "id": "nav_s3_to_s2",
+          "label": "← 閘門大廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "nav_s3_to_s4",
+          "label": "轉乘天橋 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "p_seer_5",
+          "label": "自動售票機",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "霧字代幣",
+          "consume_item": false,
+          "missing_item_message": "需要霧字代幣，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "S4": {
+      "title": "轉乘天橋（見咒者）",
+      "base_image": "images/s4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s4",
+          "label": "天橋維修告示",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件四・天橋維修告示",
+          "clue_text": "告示說天橋玻璃曾在三十年前的一場事故中全數震碎，之後每逢雨夜，玻璃上會浮現霧字。維修工人的附註寫道：霧字不是水氣，是有人在另一側寫字，寫的是開門的咒。附註下方抄著半句殘缺的口訣，後半被水漬糊掉，只看得出與燈光和軌道有關。若要讀全，須在列車進站的瞬間貼近玻璃。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_4",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s4",
+          "label": "起霧的玻璃牆",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "起霧的玻璃牆",
+          "clue_text": "你呵一口氣，霧面上浮出一行字：霧散燈明，軌道顯形。字跡停留三秒便散去，像有人在玻璃另一側收回了手。"
+        },
+        {
+          "id": "nav_s4_to_s3",
+          "label": "← 售票走廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3"
+        },
+        {
+          "id": "nav_s4_to_s5",
+          "label": "廢棄支線月台 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5",
+          "when": [
+            {
+              "has_flag": "seer_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「霧散燈明，軌道顯形」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_seer_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "seer_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「霧散燈明，軌道顯形」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "S5": {
+      "title": "廢棄支線月台（見咒者）",
+      "base_image": "images/s5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s5",
+          "label": "支線封閉公告",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件五・支線封閉公告",
+          "clue_text": "公告記載，歸霧支線於三十年前因隧道坍方永久封閉，當晚末班車上有四十七名乘客。官方說法是全員獲救，但公告附件的名單上，有兩個名字被紅筆圈起：站務員陳霧生、車長林夜行。附註寫著：兩人自願留下，以一人在站、一人在車的方式守住封閉區段。守的是什麼，公告沒有寫。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_5",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s5",
+          "label": "滴水的黑傘",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "滴水的黑傘",
+          "clue_text": "傘柄刻著林夜行三個字。你碰到傘的瞬間，耳邊響起廣播雜音，一個女聲輕輕唸了一個名字——不是你的，卻讓你心頭一緊。"
+        },
+        {
+          "id": "nav_s5_to_s4",
+          "label": "← 轉乘天橋",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "nav_s5_to_s6",
+          "label": "號誌繼電室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_midnight_metro_S5_S6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_7",
+          "label": "拿起號誌操作手冊",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "號誌操作手冊",
+          "item_label": "號誌操作手冊",
+          "visible_if": [
+            {
+              "not_item": "號誌操作手冊"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起號誌操作手冊的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_seer_8",
+          "label": "廢棄支線月台的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "midnight_metro_seer",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_seer_10",
+          "label": "廢棄支線月台深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "midnight_metro_seer",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_seer",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "號誌室便條與聯絡道施工圖互相印證：總閘裝置須依序操作——先廢棄支線月台的舊開關，再號誌繼電室的舊開關，最後廢棄支線月台深處的舊開關。錯一步，廣播唸名的速度就會加快。"
+        }
+      ]
+    },
+    "S6": {
+      "title": "號誌繼電室（見咒者）",
+      "base_image": "images/s6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s6",
+          "label": "號誌操作手冊",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件六・號誌操作手冊",
+          "clue_text": "手冊說明，封閉區段的號誌由人工繼電器控制，操作順序錯誤會讓列車誤認進站訊號。陳霧生在頁邊寫滿註記：她在車上唸名字，是為了讓列車以為還沒到站；我在站裡點燈，是為了讓她找得到路。只要燈還亮著，她就不會把乘客的名字唸完。最後一行是退散鬼影的口訣抄本，字跡顫抖：站穩心神，退開黑影。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_6",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s6",
+          "label": "號誌控制盤",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "號誌控制盤",
+          "clue_text": "控制盤上三顆按鈕的漆被摸得發亮，順序似乎與某種節奏有關。盤面貼著便條：先聽鈴，再看燈，最後才碰門。"
+        },
+        {
+          "id": "nav_s6_to_s5",
+          "label": "← 廢棄支線月台",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5"
+        },
+        {
+          "id": "nav_s6_to_s7",
+          "label": "車長休息室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7",
+          "when": [
+            {
+              "has_flag": "seer_ch2_done"
+            },
+            {
+              "has_flag": "seer_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_seer_9",
+          "label": "號誌繼電室的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "midnight_metro_seer",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_seer_11",
+          "label": "號誌控制盤",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "號誌操作手冊",
+          "consume_item": false,
+          "missing_item_message": "需要號誌操作手冊。",
+          "when": [
+            {
+              "has_flag": "seer_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_seer_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "seer_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "seer_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "S7": {
+      "title": "車長休息室（見咒者）",
+      "base_image": "images/s7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s7",
+          "label": "林夜行的信",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件七・林夜行的信",
+          "clue_text": "信是寫給陳霧生的，沒有寄出。林夜行說，坍方那晚廣播系統損壞，她只能一遍遍唸乘客的名字確認人數，唸到最後，隧道記住了她的聲音。從此只要末班車經過，隧道就會借她的聲音唸名字，唸滿三次的人便被登記為乘客，永遠留在車上。她寫道：霧生，別再替我點燈了，找到能把名字還給乘客的人，我們就都能下班了。信末附著開門咒的完整抄本：廣播靜默，車門開啟。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_7",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s7",
+          "label": "冒熱氣的茶杯",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "冒熱氣的茶杯",
+          "clue_text": "杯底壓著一張車票，起站與訖站都是歸霧站，日期是三十年前的今晚。票面背面寫著：兩個人一起唸，才算數。"
+        },
+        {
+          "id": "nav_s7_to_s6",
+          "label": "← 號誌繼電室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6"
+        },
+        {
+          "id": "nav_s7_to_s8",
+          "label": "隧道檢修口 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "p_seer_13",
+          "label": "拿起歸霧站站名牌",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "歸霧站站名牌",
+          "item_label": "歸霧站站名牌",
+          "visible_if": [
+            {
+              "not_item": "歸霧站站名牌"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_midnight_metro_seer_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 13
+        }
+      ]
+    },
+    "S8": {
+      "title": "隧道檢修口（見咒者）",
+      "base_image": "images/s8.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s8",
+          "label": "檢修人員警告",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件八・檢修人員警告",
+          "clue_text": "警告牌寫著：檢修口下方為第零月台，未經許可不得進入。陳霧生在牌子背面刻了字：名字牆是被唸滿三次的人留下的，他們在等有人把名字還回去。還名的方法有兩半，一半在站裡，一半在車上，必須由兩個人同時唸出。刻痕最後一行是站側的那一半：末班停靠，名字歸還。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_8",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s8",
+          "label": "刻滿名字的牆",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "刻滿名字的牆",
+          "clue_text": "你伸手摸過那些名字，指尖下傳來細微的震動，像許多人隔著牆同時說話。最下方有兩個新刻的空位，大小剛好容下你和同伴的名字。"
+        },
+        {
+          "id": "nav_s8_to_s7",
+          "label": "← 車長休息室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7"
+        },
+        {
+          "id": "p_seer_14",
+          "label": "刻滿名字的牆",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "歸霧站站名牌",
+          "consume_item": false,
+          "missing_item_message": "需要歸霧站站名牌。",
+          "visible_if": [
+            {
+              "not_flag": "seer_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_seer_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「末班停靠，名字歸還」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_s8_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "C1": {
+      "title": "末節車廂（唸咒者）",
+      "base_image": "images/c1.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c1",
+          "label": "乘客須知",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件九・乘客須知",
+          "clue_text": "須知貼在車門旁，條文與一般列車無異，最後一條卻用紅字印著：聽見廣播唸到你的名字，請留在座位上，不要應答，不要走向車門。若同行者被唸到，請握住他的手，唸出他的小名。須知下方有人用指甲刻了小字：她唸得越來越快了，因為她快忘記自己的名字了。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_9",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c1",
+          "label": "溫熱的座椅",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "溫熱的座椅",
+          "clue_text": "座椅還留著體溫，椅背上貼著一張座位卡，寫著一個陌生名字與座位號碼。廣播雜音裡，你似乎聽見有人輕聲說謝謝。"
+        },
+        {
+          "id": "nav_c1_to_c2",
+          "label": "連通道車廂 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "p_chanter_1",
+          "label": "拿起車長徽章",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "車長徽章",
+          "item_label": "車長徽章",
+          "visible_if": [
+            {
+              "not_item": "車長徽章"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_chanter_2",
+          "label": "溫熱的座椅",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "車長徽章",
+          "consume_item": false,
+          "missing_item_message": "需要先找到車長徽章。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "C2": {
+      "title": "連通道車廂（唸咒者）",
+      "base_image": "images/c2.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c2",
+          "label": "車廂巡查表",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十・車廂巡查表",
+          "clue_text": "巡查表記錄每節車廂的乘客數，總數永遠是四十七，與三十年前那晚相同。林夜行的筆跡在備註欄寫道：人數對不上時，廣播就會開始唸名字補數，唸到誰，誰就補上空位。今晚少了兩個，所以她會唸得特別勤。表格最後一欄是她的自救口訣：聽見真聲，不應假名。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_10",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c2",
+          "label": "車窗上的手印",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "車窗上的手印",
+          "clue_text": "窗內側有一枚小小的手印，五指張開，像有人曾貼著玻璃往外看。你把手覆上去，窗外恰好閃過一盞月台燈，燈下站著一個人影。"
+        },
+        {
+          "id": "nav_c2_to_c1",
+          "label": "← 末節車廂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C1"
+        },
+        {
+          "id": "nav_c2_to_c3",
+          "label": "優先席車廂 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_midnight_metro_C2_C3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "駕駛日誌的封底印著一組數字，被紅筆圈了起來：5005。旁邊是林夜行的筆跡：這是車門手動釋放的密碼，輸入時若聽見有人唸你的名字，就停下來，等它唸完再繼續。",
+          "when": [
+            {
+              "has_flag": "chanter_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_chanter_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "5005",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "座位卡"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到座位卡。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "C3": {
+      "title": "優先席車廂（唸咒者）",
+      "base_image": "images/c3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c3",
+          "label": "遺失物登記簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十一・遺失物登記簿",
+          "clue_text": "登記簿裡全是乘客遺落的物品：雨傘、便當盒、婚戒、孩子的鞋。每一件都標著日期，最早是三十年前，最近是上個月。林夜行在最後一頁寫：他們不是遺落，是被登記時留下的；只要名字還在廣播裡，東西就回不去。簿子夾著一張照片，車長林夜行站在月台燈下，身旁是年輕的陳霧生，兩人笑著看鏡頭。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_11",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c3",
+          "label": "乾枯的白花",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "乾枯的白花",
+          "clue_text": "緞帶上寫著：給夜行，第三十年。花束下壓著一枚車長徽章，背面刻著她的名字，筆畫已經磨得發亮。"
+        },
+        {
+          "id": "nav_c3_to_c2",
+          "label": "← 連通道車廂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "nav_c3_to_c4",
+          "label": "廣告燈箱車廂 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "p_chanter_5",
+          "label": "乾枯的白花",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "座位卡",
+          "consume_item": false,
+          "missing_item_message": "需要座位卡，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "C4": {
+      "title": "廣告燈箱車廂（唸咒者）",
+      "base_image": "images/c4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c4",
+          "label": "廣告刊登合約",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十二・廣告刊登合約",
+          "clue_text": "合約顯示這張海報刊登了三十年，刊登者是陳霧生，費用每年自動續繳。海報文案只有一句話：燈還亮著，就找得到路。合約附件是陳霧生的留言：夜行，我把開門的咒藏在燈箱後面，你若還記得怎麼讀，就自己開門出來吧。燈箱邊緣果然有一道細縫，透出微光。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_12",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c4",
+          "label": "閃爍的燈箱",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "閃爍的燈箱",
+          "clue_text": "燈箱每閃一次，海報裡的乘客就少一個，最後只剩穿車長制服的女子站在空月台上。她的嘴型像在說：還差一點。"
+        },
+        {
+          "id": "nav_c4_to_c3",
+          "label": "← 優先席車廂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3"
+        },
+        {
+          "id": "nav_c4_to_c5",
+          "label": "駕駛室前廊 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5",
+          "when": [
+            {
+              "has_flag": "chanter_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「廣播靜默，車門開啟」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_chanter_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "chanter_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「廣播靜默，車門開啟」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "C5": {
+      "title": "駕駛室前廊（唸咒者）",
+      "base_image": "images/c5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c5",
+          "label": "駕駛日誌",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十三・駕駛日誌",
+          "clue_text": "日誌記錄著列車三十年來每晚的行駛：速度、號誌、停靠站，唯獨沒有終點站。最後一頁寫著：列車靠廣播唸名維持運行，名字唸完，車就停；車一停，隧道就塌。駕駛員的簽名欄是空的，只有一行小字：駕駛座上沒有人，開車的是乘客名單本身。日誌夾層裡藏著車側還名咒的另一半：終點已至，眾人離席。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_13",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c5",
+          "label": "封條下的門把",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "封條下的門把",
+          "clue_text": "門把冰冷，敲擊聲在你握住它的瞬間停了。門縫裡透出一線光，光裡飄著細塵，像有人在門後屏住呼吸。"
+        },
+        {
+          "id": "nav_c5_to_c4",
+          "label": "← 廣告燈箱車廂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "nav_c5_to_c6",
+          "label": "地下聯絡道 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_midnight_metro_C5_C6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_7",
+          "label": "拿起駕駛日誌",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "駕駛日誌",
+          "item_label": "駕駛日誌",
+          "visible_if": [
+            {
+              "not_item": "駕駛日誌"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起駕駛日誌的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_chanter_8",
+          "label": "駕駛室前廊的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "midnight_metro_chanter",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_chanter_10",
+          "label": "駕駛室前廊深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "midnight_metro_chanter",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_chanter",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "巡查表背面畫著三個圖示，順序與車廂廣播的提示音相同：先駕駛室前廊的舊開關，再地下聯絡道的舊開關，最後駕駛室前廊深處的舊開關。林夜行註記：照順序來，車門才會聽話。"
+        }
+      ]
+    },
+    "C6": {
+      "title": "地下聯絡道（唸咒者）",
+      "base_image": "images/c6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c6",
+          "label": "聯絡道施工圖",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十四・聯絡道施工圖",
+          "clue_text": "施工圖顯示聯絡道原是坍方時的逃生通道，出口被封死在第零月台下方。圖上標著三處手動裝置，須依序操作才能打開封閉區段的總閘。陳霧生在圖邊註記：順序我寫在號誌室了，先鈴、再燈、後門，錯一步，廣播就會唸得更快。圖的背面畫著一盞燈與一列車，中間牽著一條線。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_14",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c6",
+          "label": "滴水的管線",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "滴水的管線",
+          "clue_text": "水滴落下的節奏與廣播唸名的節奏完全一致。你數著水滴，忽然意識到——下一個被唸到的名字，快要輪到你們了。"
+        },
+        {
+          "id": "nav_c6_to_c5",
+          "label": "← 駕駛室前廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5"
+        },
+        {
+          "id": "nav_c6_to_c7",
+          "label": "歸霧站月台 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7",
+          "when": [
+            {
+              "has_flag": "chanter_ch2_done"
+            },
+            {
+              "has_flag": "chanter_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_chanter_9",
+          "label": "地下聯絡道的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "midnight_metro_chanter",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_chanter_11",
+          "label": "滴水的管線",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "駕駛日誌",
+          "consume_item": false,
+          "missing_item_message": "需要駕駛日誌。",
+          "when": [
+            {
+              "has_flag": "chanter_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_chanter_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "chanter_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "chanter_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "C7": {
+      "title": "歸霧站月台（唸咒者）",
+      "base_image": "images/c7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c7",
+          "label": "站名牌拆卸記錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十五・站名牌拆卸記錄",
+          "clue_text": "記錄說歸霧站的站名牌在封站那天被拆下，藏進第零月台，因為只要站名還在，列車就必須停靠。陳霧生與林夜行約定，一人守站名，一人守名單，等到有人願意同時還名與停車，兩人便能一起離開。記錄最後寫著：那一天如果來了，請先唸還名咒，再唸停車咒，順序不可顛倒。月台盡頭的牆後，隱約傳來另一人的腳步聲。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_15",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c7",
+          "label": "無字的站名牌座",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "無字的站名牌座",
+          "clue_text": "牌座上留著長方形的新漆痕，大小與某塊被藏起來的牌子吻合。你貼近牆面，聽見牆另一側有人輕輕敲了三下。"
+        },
+        {
+          "id": "nav_c7_to_c6",
+          "label": "← 地下聯絡道",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6"
+        },
+        {
+          "id": "p_chanter_13",
+          "label": "拿起乘客名單",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "乘客名單",
+          "item_label": "乘客名單",
+          "visible_if": [
+            {
+              "not_item": "乘客名單"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_midnight_metro_chanter_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 13
+        },
+        {
+          "id": "p_chanter_14",
+          "label": "無字的站名牌座",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "乘客名單",
+          "consume_item": false,
+          "missing_item_message": "需要乘客名單。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_chanter_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「終點已至，眾人離席」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_c7_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "H": {
+      "title": "第零月台（隱藏）",
+      "base_image": "images/h.jpg",
+      "hotspots": [
+        {
+          "id": "doc_h",
+          "label": "歸霧站站史",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十六・歸霧站站史",
+          "clue_text": "站史記載，歸霧站建於隧道最深處，原是施工人員的臨時停靠點，從未正式營運。坍方那晚，林夜行以廣播唸名穩住乘客，陳霧生在站內點燈引導疏散，四十七人全數生還——除了自願留下的兩人。隧道記住了唸名的聲音與點燈的人，從此每晚重演那一夜，只差最後一步：有人把名字還給乘客，有人讓列車真正停下。站史最後一頁是空白的，標題寫著：今晚，由你們寫完。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_midnight_metro_16",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_h",
+          "label": "被藏起的站名牌",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "被藏起的站名牌",
+          "clue_text": "站名牌背面刻著兩個名字：陳霧生、林夜行，旁邊還有一行小字：謝謝你們替我們把燈熄掉。牌子入手溫熱，像剛被人握過。"
+        },
+        {
+          "id": "nav_h_to_s8",
+          "label": "← 隧道檢修口",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "nav_h_to_c7",
+          "label": "歸霧站月台 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7"
+        }
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "midnight_metro_seer_unlock",
+      "display_text": "霧散燈明，軌道顯形",
+      "keywords": [
+        "霧散",
+        "顯形"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "seer_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，見咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "midnight_metro_chanter_unlock",
+      "display_text": "廣播靜默，車門開啟",
+      "keywords": [
+        "靜默",
+        "開啟"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "chanter_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，唸咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "midnight_metro_seer_ward",
+      "display_text": "站穩心神，退開黑影",
+      "keywords": [
+        "站穩",
+        "退開"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "midnight_metro_chanter_ward",
+      "display_text": "聽見真聲，不應假名",
+      "keywords": [
+        "真聲",
+        "不應"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "midnight_metro_seer_final",
+      "display_text": "末班停靠，名字歸還",
+      "keywords": [
+        "末班",
+        "歸還"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "站側唸出還名咒的同一刻，車側的停車咒也落下最後一個字。廣播的女聲停在半句，長長地吐出一口氣，像三十年來第一次能好好呼吸。\n\n車門開啟，月台上的人影一個接一個走向出口，經過你們身邊時輕聲道謝。最後走出來的是穿車長制服的女子，月台燈下等她的人放下手電筒，兩人並肩走進清晨前的微光裡。\n\n列車緩緩駛入車輛基地，月台鐘的秒針重新走動。時刻表最下方那行手寫小字淡去了，只剩站戳還在——歸霧站，今晚正式廢站。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們在第零月台找到了被藏起的站名牌，也讀完了站史的最後一頁。當站名牌掛回原處，廣播唸出了三十年來從未唸過的兩個名字：陳霧生、林夜行。\n\n人影們齊齊轉身，向月台燈與列車的方向鞠躬。林夜行摘下車長徽章放在座位上，陳霧生熄掉手電筒，兩人的影子在晨光裡慢慢變淡，最後只剩笑聲。\n\n你們走出車站時，天邊正亮。口袋裡的霧字代幣變成了一枚普通的硬幣，背面刻著一行小字：謝謝你們替我們把燈熄掉。今晚的末班車，終於到站了。"
+        }
+      ]
+    },
+    {
+      "id": "midnight_metro_chanter_final",
+      "display_text": "終點已至，眾人離席",
+      "keywords": [
+        "終點",
+        "離席"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "站側唸出還名咒的同一刻，車側的停車咒也落下最後一個字。廣播的女聲停在半句，長長地吐出一口氣，像三十年來第一次能好好呼吸。\n\n車門開啟，月台上的人影一個接一個走向出口，經過你們身邊時輕聲道謝。最後走出來的是穿車長制服的女子，月台燈下等她的人放下手電筒，兩人並肩走進清晨前的微光裡。\n\n列車緩緩駛入車輛基地，月台鐘的秒針重新走動。時刻表最下方那行手寫小字淡去了，只剩站戳還在——歸霧站，今晚正式廢站。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們在第零月台找到了被藏起的站名牌，也讀完了站史的最後一頁。當站名牌掛回原處，廣播唸出了三十年來從未唸過的兩個名字：陳霧生、林夜行。\n\n人影們齊齊轉身，向月台燈與列車的方向鞠躬。林夜行摘下車長徽章放在座位上，陳霧生熄掉手電筒，兩人的影子在晨光裡慢慢變淡，最後只剩笑聲。\n\n你們走出車站時，天邊正亮。口袋裡的霧字代幣變成了一枚普通的硬幣，背面刻著一行小字：謝謝你們替我們把燈熄掉。今晚的末班車，終於到站了。"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "role": "seer",
+      "no": 1,
+      "room": "S1",
+      "hotspot": "p_seer_1"
+    },
+    {
+      "role": "seer",
+      "no": 2,
+      "room": "S1",
+      "hotspot": "p_seer_2"
+    },
+    {
+      "role": "seer",
+      "no": 3,
+      "room": "S2",
+      "hotspot": "p_seer_3"
+    },
+    {
+      "role": "seer",
+      "no": 4,
+      "room": "S2",
+      "hotspot": "p_seer_4"
+    },
+    {
+      "role": "seer",
+      "no": 5,
+      "room": "S3",
+      "hotspot": "p_seer_5"
+    },
+    {
+      "role": "seer",
+      "no": 6,
+      "room": "S4",
+      "hotspot": "p_seer_6"
+    },
+    {
+      "role": "seer",
+      "no": 7,
+      "room": "S5",
+      "hotspot": "p_seer_7"
+    },
+    {
+      "role": "seer",
+      "no": 8,
+      "room": "S5",
+      "hotspot": "p_seer_8"
+    },
+    {
+      "role": "seer",
+      "no": 9,
+      "room": "S6",
+      "hotspot": "p_seer_9"
+    },
+    {
+      "role": "seer",
+      "no": 10,
+      "room": "S5",
+      "hotspot": "p_seer_10"
+    },
+    {
+      "role": "seer",
+      "no": 11,
+      "room": "S6",
+      "hotspot": "p_seer_11"
+    },
+    {
+      "role": "seer",
+      "no": 12,
+      "room": "S6",
+      "hotspot": "p_seer_12"
+    },
+    {
+      "role": "seer",
+      "no": 13,
+      "room": "S7",
+      "hotspot": "p_seer_13"
+    },
+    {
+      "role": "seer",
+      "no": 14,
+      "room": "S8",
+      "hotspot": "p_seer_14"
+    },
+    {
+      "role": "seer",
+      "no": 15,
+      "room": "S8",
+      "hotspot": "p_seer_15"
+    },
+    {
+      "role": "chanter",
+      "no": 1,
+      "room": "C1",
+      "hotspot": "p_chanter_1"
+    },
+    {
+      "role": "chanter",
+      "no": 2,
+      "room": "C1",
+      "hotspot": "p_chanter_2"
+    },
+    {
+      "role": "chanter",
+      "no": 3,
+      "room": "C2",
+      "hotspot": "p_chanter_3"
+    },
+    {
+      "role": "chanter",
+      "no": 4,
+      "room": "C2",
+      "hotspot": "p_chanter_4"
+    },
+    {
+      "role": "chanter",
+      "no": 5,
+      "room": "C3",
+      "hotspot": "p_chanter_5"
+    },
+    {
+      "role": "chanter",
+      "no": 6,
+      "room": "C4",
+      "hotspot": "p_chanter_6"
+    },
+    {
+      "role": "chanter",
+      "no": 7,
+      "room": "C5",
+      "hotspot": "p_chanter_7"
+    },
+    {
+      "role": "chanter",
+      "no": 8,
+      "room": "C5",
+      "hotspot": "p_chanter_8"
+    },
+    {
+      "role": "chanter",
+      "no": 9,
+      "room": "C6",
+      "hotspot": "p_chanter_9"
+    },
+    {
+      "role": "chanter",
+      "no": 10,
+      "room": "C5",
+      "hotspot": "p_chanter_10"
+    },
+    {
+      "role": "chanter",
+      "no": 11,
+      "room": "C6",
+      "hotspot": "p_chanter_11"
+    },
+    {
+      "role": "chanter",
+      "no": 12,
+      "room": "C6",
+      "hotspot": "p_chanter_12"
+    },
+    {
+      "role": "chanter",
+      "no": 13,
+      "room": "C7",
+      "hotspot": "p_chanter_13"
+    },
+    {
+      "role": "chanter",
+      "no": 14,
+      "room": "C7",
+      "hotspot": "p_chanter_14"
+    },
+    {
+      "role": "chanter",
+      "no": 15,
+      "room": "C7",
+      "hotspot": "p_chanter_15"
+    }
+  ],
+  "hints": [
+    {
+      "until_flag": "seer_lit",
+      "when": [],
+      "levels": [
+        "見咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿站務員手電筒，選中道具後點起點房間的停擺的月台鐘。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch1_ready",
+      "when": [
+        {
+          "has_flag": "seer_lit"
+        }
+      ],
+      "levels": [
+        "見咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 4164），開鎖拿霧字代幣，到第三間房使用。鬼逼近時唸退散咒「站穩心神，退開黑影」。"
+      ]
+    },
+    {
+      "until_flag": "seer_gate_open",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "levels": [
+        "見咒側封印門要用開封咒。",
+        "唸「霧散燈明，軌道顯形」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch2_done",
+      "when": [
+        {
+          "has_flag": "seer_gate_open"
+        }
+      ],
+      "levels": [
+        "見咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿號誌操作手冊，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "seer_final_ready",
+      "when": [
+        {
+          "has_flag": "seer_ch2_done"
+        }
+      ],
+      "levels": [
+        "見咒側最深處拿終局道具並使用。",
+        "拿歸霧站站名牌到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "chanter_lit",
+      "when": [],
+      "levels": [
+        "唸咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿車長徽章，選中道具後點起點房間的溫熱的座椅。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch1_ready",
+      "when": [
+        {
+          "has_flag": "chanter_lit"
+        }
+      ],
+      "levels": [
+        "唸咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 5005），開鎖拿座位卡，到第三間房使用。鬼逼近時唸退散咒「聽見真聲，不應假名」。"
+      ]
+    },
+    {
+      "until_flag": "chanter_gate_open",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "levels": [
+        "唸咒側封印門要用開封咒。",
+        "唸「廣播靜默，車門開啟」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch2_done",
+      "when": [
+        {
+          "has_flag": "chanter_gate_open"
+        }
+      ],
+      "levels": [
+        "唸咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿駕駛日誌，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "chanter_final_ready",
+      "when": [
+        {
+          "has_flag": "chanter_ch2_done"
+        }
+      ],
+      "levels": [
+        "唸咒側最深處拿終局道具並使用。",
+        "拿乘客名單到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "levels": [
+        "兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"
+      ]
+    }
+  ],
+  "taboos": [
+    {
+      "id": "curse_midnight_metro",
+      "words": [
+        "回家",
+        "晚安"
+      ],
+      "sanity_penalty": 15
+    }
+  ],
+  "story": {
+    "prologue": {
+      "title": "第一章・末班車",
+      "shared_lines": [
+        "你們是最後兩個上車的乘客。末班車駛入隧道後，車窗外的燈一盞接一盞熄滅，廣播卻在這時響起，用溫柔的女聲唸著名字——唸的不是站名，是乘客。",
+        "列車停在不存在的車站旁，車門不開，月台上卻站著一個提燈的人影。見咒者被拉進車站一側，唸咒者留在列車裡，兩人隔著車窗看見彼此，聲音卻傳不過去。",
+        "廣播唸完第一輪名字，停頓片刻，又從頭開始。文件裡警告過：被唸滿三次的人，會被登記為這班車的乘客。你們必須在第三輪結束前，找到讓列車真正停下的方法。"
+      ],
+      "role_intro": {
+        "seer": "你站在空無一人的月台上，手裡多了一支站務員手電筒。牆面、玻璃與軌道上浮現著只有你看得見的隱字，像有人三十年來一直在這裡寫信，等一個讀得懂的人。",
+        "chanter": "你留在列車裡，耳邊除了廣播，還有一層更低的聲音，像有人在廣播底下輕聲說話。那是真正的林夜行——她在等一個聽得見她的人。"
+      }
+    },
+    "room_whispers": {
+      "S1": "月台鐘停在十二點四十七分，秒針卻還在抖。遠處隧道有風，帶著鐵鏽和雨水的味道。",
+      "S2": "閘門全開著，感應燈一格一格亮起，又一格一格熄滅，像有人正逐一通過。",
+      "S3": "售票機螢幕亮著，目的地欄位自己捲動著，停在一個地圖上不存在的站名。",
+      "S4": "天橋玻璃外是漆黑的隧道與交錯的軌道。你的倒影比你慢了半拍才抬頭。",
+      "S5": "這座月台不在任何路線圖上。長椅上整齊放著一把黑傘，傘面還在滴水。",
+      "S6": "繼電器整排咔噠作響，像有人在牆裡敲電碼。紅綠燈號在你眼前自行切換。",
+      "S7": "休息室的床鋪整齊，茶杯裡的水還冒著熱氣。牆上掛著兩套制服，一套站務，一套車長。",
+      "S8": "檢修口的鐵門半掩著，門後是向下的階梯與潮濕的風。牆上刻滿了名字，一個疊著一個。",
+      "C1": "車廂裡空無一人，座椅上卻留著剛坐過的凹痕。廣播滋滋作響，像在清喉嚨。",
+      "C2": "連通道的橡膠褶皺一張一合，像列車在呼吸。窗外隧道壁上閃過一張張臉。",
+      "C3": "優先席上放著一束乾枯的白花，繫著緞帶。廣播在這裡特別清晰，女聲溫柔得令人發毛。",
+      "C4": "燈箱廣告全是同一張海報：歸霧站，歡迎搭乘。海報裡的乘客全都看著你。",
+      "C5": "駕駛室門上貼著封條，門後傳來規律的敲擊聲，三下，停頓，再三下。",
+      "C6": "聯絡道連接列車與車站的地下層，牆上管線滴水，腳步聲在身後多出一個。",
+      "C7": "列車停靠的月台沒有站名牌，只有廣播一遍遍說：歸霧站到了，歸霧站到了。",
+      "H": "這裡是所有路線圖的空白處。月台上站滿了人影，靜靜看著進站的列車，像等了三十年。"
+    },
+    "flag_beats": {
+      "seer_gate_open": {
+        "mode": "curtain",
+        "title": "第二章・歸霧站",
+        "lines": [
+          "文件拼出了三十年前的那一夜：隧道坍方，車長林夜行以廣播唸名穩住四十七名乘客，站務員陳霧生在站內點燈引路。所有人都活了下來，除了自願留下守住封閉區段的兩人。",
+          "隧道記住了唸名的聲音，也記住了點燈的人。從此每晚末班車經過，廣播便重演那一夜，唸名補數，尋找能接替的乘客。陳霧生點了三十年的燈，林夜行唸了三十年的名字，兩人都快忘記自己的名字了。",
+          "還名的方法被拆成兩半，一半藏在車站，一半藏在列車，必須由兩個人同時唸出。你們忽然明白：今晚被選中的不是乘客，而是接替者——或者，終結者。"
+        ]
+      },
+      "seer_final_ready": {
+        "mode": "monologue",
+        "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"
+      },
+      "chanter_final_ready": {
+        "mode": "monologue",
+        "text": "唸咒側的儀式就緒了。兩側接上時，任一終局咒都能結束這一切。"
+      }
+    },
+    "endings": {
+      "won": {
+        "title": "普通結局",
+        "lines": [
+          "站側唸出還名咒的同一刻，車側的停車咒也落下最後一個字。廣播的女聲停在半句，長長地吐出一口氣，像三十年來第一次能好好呼吸。",
+          "車門開啟，月台上的人影一個接一個走向出口，經過你們身邊時輕聲道謝。最後走出來的是穿車長制服的女子，月台燈下等她的人放下手電筒，兩人並肩走進清晨前的微光裡。",
+          "列車緩緩駛入車輛基地，月台鐘的秒針重新走動。時刻表最下方那行手寫小字淡去了，只剩站戳還在——歸霧站，今晚正式廢站。"
+        ]
+      },
+      "won_hidden": {
+        "title": "隱藏真結局",
+        "lines": [
+          "你們在第零月台找到了被藏起的站名牌，也讀完了站史的最後一頁。當站名牌掛回原處，廣播唸出了三十年來從未唸過的兩個名字：陳霧生、林夜行。",
+          "人影們齊齊轉身，向月台燈與列車的方向鞠躬。林夜行摘下車長徽章放在座位上，陳霧生熄掉手電筒，兩人的影子在晨光裡慢慢變淡，最後只剩笑聲。",
+          "你們走出車站時，天邊正亮。口袋裡的霧字代幣變成了一枚普通的硬幣，背面刻著一行小字：謝謝你們替我們把燈熄掉。今晚的末班車，終於到站了。"
+        ]
+      },
+      "lost": {
+        "title": "絕望結局",
+        "lines": [
+          "廣播唸到第三輪，你們的名字被完整地唸了出來。身體先於意識站起，走向開啟的車門，座位卡自動填上了你們的名字與座位號碼。",
+          "列車重新啟動，窗外月台燈一盞盞往後退。提燈的人影站在月台上目送你們，眼神裡有歉意，也有解脫——接替者找到了，他終於可以休息了。",
+          "從今晚起，廣播裡多了一個聲音，月台上多了一個提燈的人。下一班末班車的乘客若聽見有人唸他們的名字，那會是你們的聲音。"
+        ]
+      }
+    }
+  }
+}

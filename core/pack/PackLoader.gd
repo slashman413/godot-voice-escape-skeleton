@@ -6,6 +6,9 @@ const BUILTIN_PACK_IDS: Array = [
 	"taiwan_old_house",
 	"abandoned_hospital",
 	"occult_manor",
+	"abandoned_school",
+	"midnight_metro",
+	"onsen_ryokan",
 ]
 
 

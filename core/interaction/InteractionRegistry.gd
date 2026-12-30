@@ -77,6 +77,29 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 				GameState.switch_local_view(target_view)
 				_dispatch_effects_if_any(hotspot.get("effects", []))
 
+		"sequence":
+			AudioManager.play_sfx("click")
+			_dispatch_effects_if_any([{
+				"action": "sequence_step",
+				"group": str(hotspot.get("sequence_group", "seq")),
+				"step": int(hotspot.get("sequence_step", 0)),
+				"total": int(hotspot.get("sequence_total", 3)),
+				"flag": str(hotspot.get("sequence_flag", "")),
+				"done_message": str(hotspot.get("done_message", "")),
+				"reset_message": str(hotspot.get("reset_message", "")),
+			}])
+
+		"spell_gate":
+			# A barrier only a spell opens: clicking explains (layered hint),
+			# chanting the right spell sets its flag via on_complete.
+			AudioManager.play_sfx("click")
+			var gate_flag := str(hotspot.get("gate_flag", ""))
+			if not gate_flag.is_empty() and GameState.has_flag(gate_flag):
+				EventBus.toast_requested.emit(str(hotspot.get("open_message", "封印已開。")), Color.html("#80ed99"))
+			else:
+				EventBus.inspect_requested.emit(str(hotspot.get("inspect_title", hotspot.get("label", "封印"))), str(hotspot.get("clue_text", "")), null)
+				_dispatch_effects_if_any(hotspot.get("effects", []))
+
 		"silence_trigger":
 			AudioManager.play_sfx("scare")
 			EventBus.silence_challenge_started.emit(

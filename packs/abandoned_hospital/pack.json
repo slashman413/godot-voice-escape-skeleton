@@ -1,223 +1,244 @@
 {
   "id": "abandoned_hospital",
   "title": "廢棄療養院：夜班的人",
-  "subtitle": "姊姊失蹤的第十年",
+  "subtitle": "廢棄療養院・七號病房申請轉移",
   "lang": "zh-TW",
   "initial_sanity": 100,
   "ambience": "amb_hospital",
-  "documents_total": 8,
-  "intro_title": "夜班",
-  "intro": "姊姊陳以安十年前在這間療養院上夜班，然後「離職」了。\n\n沒有離職證明，沒有最後一通電話。院方說她偷了管制藥品跑了，家人信了十年——除了你。\n\n今晚 B2 的封鎖要拆除了。你從維修通道溜進來，手機沒訊號，空調還在運轉，心電圖的聲音從某間病房傳出來，規律得不像廢棄了十年。\n\n（收集文件拼湊真相；密碼要從文件推理，不要亂試。別說禁忌詞——有人在聽。）",
+  "documents_total": 16,
+  "intro_title": "十年前那個夜班",
+  "intro": "十年前，你的姊姊周雅婷在這間療養院值夜班，從此失蹤，只留下一張沒打完的交班紀錄。今晚療養院就要拆除，你帶著手電筒翻牆進來，只想找到她最後去過的地方。\n\n這是雙視角恐怖密室：見咒者看得見病歷與咒文，唸咒者聽得見呼叫鈴與回應；單人遊玩時可隨時切換兩種視角，樓上與地下二層彼此相連，線索必須拼起來才走得出去。\n\n玩法提示：咒語都藏在各房的文件裡，讀完文件再開口唸咒；白衣身影逼近時，用退散咒自救，把它逼回走廊盡頭。螢幕上標示的兩個禁忌詞絕對不要唸出聲——這間療養院的呼叫系統還活著，說出口的話，會被它錄下來，一遍遍重播。\n\n姊姊失蹤前最後一通電話只說了一句：七號病房的病人，今晚又被申請轉移了。可是這間療養院的平面圖上，從來就沒有七號病房。",
   "roles": [
     "seer",
     "chanter"
   ],
   "role_start_views": {
-    "seer": "records_office",
-    "chanter": "pharmacy_ward"
+    "seer": "S1",
+    "chanter": "C1"
   },
   "views": {
-    "records_office": {
-      "title": "病歷檔案室（見咒者）",
+    "S1": {
+      "title": "病歷室（見咒者）",
       "base_image": "images/records_room.jpg",
       "hotspots": [
         {
-          "id": "doc_handover",
-          "label": "桌上的交班本",
+          "id": "doc_s1",
+          "label": "夜班交班紀錄",
           "type": "inspect",
           "rect": [
-            0.04,
-            0.47,
-            0.2,
-            0.2
-          ],
-          "inspect_title": "文件一・交班紀錄",
-          "clue_text": "最後一頁是姊姊的字，日期是她失蹤那天：\n\n「夜班：陳以安（員工編號 A-114072）。七號房阿哲又說牆裡有人走路，我去看了，沒有。\n\n院長今晚又來 B2 了。他不查房，他只去藥局。\n\n如果我沒交班，找藥櫃。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_1",
-              "sanity": 4
-            }
-          ],
-          "closeup_image": "images/clue_chart.jpg"
-        },
-        {
-          "id": "doc_chart",
-          "label": "抽屜裡的病歷",
-          "type": "inspect",
-          "rect": [
-            0.3,
-            0.55,
-            0.14,
+            0.16,
+            0.58,
+            0.15,
             0.14
           ],
-          "inspect_title": "文件二・七號病房病歷",
-          "clue_text": "病人：林阿哲，17 歲。入院日期：3 月 14 日。診斷欄被塗改過三次，最後寫的是「適應障礙」。\n\n用藥紀錄全是代號：X-7、X-7、X-7。簽名醫師那一欄，永遠是同一個潦草的簽名。\n\n備註（姊姊的字）：「他不是病人。他是被選的。」",
+          "inspect_title": "文件一・夜班交班紀錄",
+          "clue_text": "夜班護理師周雅婷紀錄：凌晨一點，七號病房呼叫鈴響，前往查看，房內無人，床單卻是溫的。凌晨兩點，轉移申請單又出現在護理站，簽核欄是空白的。凌晨三點，我決定把這幾天的紀錄存進隨身碟，藏到沒人找得到的地方。天亮之前，我一定要弄清楚，病人都被轉移到哪裡去了。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ho_2",
-              "sanity": 4
+              "key": "doc_abandoned_hospital_1",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "wall_intercom",
-          "label": "牆上的對講機",
+          "id": "prop_s1",
+          "label": "半開的病歷鐵櫃",
           "type": "inspect",
           "rect": [
-            0.79,
+            0.62,
+            0.34,
             0.16,
-            0.15,
-            0.32
+            0.2
           ],
-          "inspect_title": "緊急對講機",
-          "clue_text": "紅燈還亮著，線路是通的。面板上貼著姊姊的字條：\n\n「撤離暗號的格式：__號病房申請__。\n前半在病房裡，後半……你知道的，他等了十年。」"
+          "inspect_title": "半開的病歷鐵櫃",
+          "clue_text": "櫃裡整排病歷都積著灰，唯獨一本是乾淨的，封面寫著「七號」。翻開來，每一頁的病人姓名都不同，入院日期卻都是同一天。"
         },
         {
-          "id": "to_nurse",
-          "label": "護理站 →",
+          "id": "nav_s1_to_s2",
+          "label": "掛號大廳 →",
           "type": "view_switch",
           "rect": [
-            0.81,
-            0.78,
-            0.16,
+            0.8,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "nurse_station"
-        }
-      ]
-    },
-    "nurse_station": {
-      "title": "護理站（見咒者）",
-      "base_image": "images/nurse_station.jpg",
-      "hotspots": [
-        {
-          "id": "doc_schedule",
-          "label": "牆上的值班表",
-          "type": "inspect",
-          "rect": [
-            0.15,
-            0.25,
-            0.16,
-            0.22
-          ],
-          "inspect_title": "文件三・值班表",
-          "clue_text": "十年前的班表，姊姊的名字被紅筆劃掉，旁邊寫「離職」。\n\n但劃掉的那一格底下，她自己寫的小字還在：「B2 藥櫃密碼，記不住就想我的員工編號——後面那四碼。」\n\n值班表邊緣還有一行：「七號房門禁密碼是他入院那天，月日四碼。他說這樣他才記得自己是哪天進來的。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_3",
-              "sanity": 4
-            }
-          ]
+          "target_view": "S2"
         },
         {
-          "id": "doc_graffiti",
-          "label": "櫃子後的塗鴉",
-          "type": "inspect",
-          "rect": [
-            0.6,
-            0.5,
-            0.14,
-            0.16
-          ],
-          "inspect_title": "文件四・牆上塗鴉",
-          "clue_text": "櫃子後面的牆上，用指甲刻的：\n\n「不要叫醫生。不要喊救命。\n他聽到這兩個詞，就知道你醒著。\n\n——阿哲」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_4",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "pickup_card",
-          "label": "抽屜深處的塑膠片",
+          "id": "p_seer_1",
+          "label": "拿起紫外線手電筒",
           "type": "pickup",
           "rect": [
             0.42,
-            0.62,
-            0.1,
-            0.08
+            0.5,
+            0.16,
+            0.18
           ],
-          "item_id": "門禁卡",
-          "item_label": "門禁卡",
+          "item_id": "紫外線手電筒",
+          "item_label": "紫外線手電筒",
           "visible_if": [
             {
-              "not_item": "門禁卡"
+              "not_item": "紫外線手電筒"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_seer_2",
+          "label": "半開的病歷鐵櫃",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "紫外線手電筒",
+          "consume_item": false,
+          "missing_item_message": "需要先找到紫外線手電筒。",
+          "visible_if": [
+            {
+              "not_flag": "seer_lit"
             }
           ],
           "effects": [
             {
-              "action": "jump_scare",
-              "kind": "walk",
-              "once_flag": "scare_ho_nurse",
-              "sanity": -5,
-              "message": "走廊盡頭，有人推著車走過去。車輪聲……停在門外。"
+              "action": "set_flag",
+              "key": "seer_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "S2": {
+      "title": "掛號大廳（見咒者）",
+      "base_image": "images/nurse_station.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s2",
+          "label": "掛號櫃檯的公告",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件二・掛號櫃檯的公告",
+          "clue_text": "公告寫著：本院夜間不開放掛號，夜班人員請勿回應非住院病人的呼叫。公告下方有人用紅筆添了一行：可是呼叫鈴每晚都響，響的都是七號。添字的人筆跡很抖，末尾畫了一個小小的護理師帽。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_2",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "back_records",
+          "id": "prop_s2",
+          "label": "停在七號的號碼燈",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "停在七號的號碼燈",
+          "clue_text": "號碼燈的燈管一明一滅，閃爍的節奏像在打暗號。你數了數，剛好是姊姊以前敲你房門的節奏。"
+        },
+        {
+          "id": "nav_s2_to_s1",
           "label": "← 病歷室",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "records_office"
+          "target_view": "S1"
         },
         {
-          "id": "to_ward7",
-          "label": "七號病房 →",
+          "id": "nav_s2_to_s3",
+          "label": "二號診間 →",
           "type": "view_switch",
           "rect": [
-            0.81,
-            0.78,
-            0.16,
+            0.8,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "ward7",
-          "when": [
+          "target_view": "S3",
+          "effects": [
             {
-              "has_flag": "ward7_open"
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_abandoned_hospital_S2_S3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
             }
-          ],
-          "locked_message": "七號病房的門禁燈是紅的。門邊有密碼面板，也要刷卡。"
+          ]
         },
         {
-          "id": "ward7_keypad",
-          "label": "門邊的面板",
-          "type": "keypad",
+          "id": "p_seer_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
           "rect": [
-            0.86,
-            0.4,
-            0.1,
+            0.42,
+            0.5,
+            0.16,
             0.18
           ],
-          "code": "0314",
-          "hint": "四位數。跟七號房的病人有關——文件裡有他的日子。",
+          "inspect_title": "密碼線索",
+          "clue_text": "護理站留言板背面寫著：隨身碟的密碼，是姊姊值班的第一天——3841。她說，記住開始的日子，才知道自己為什麼還沒下班。",
           "when": [
             {
-              "has_item": "門禁卡"
+              "has_flag": "seer_lit"
             }
           ],
-          "locked_message": "面板沒反應。先刷卡，卡應該在護理站某處。",
-          "visible_if": [
-            {
-              "not_flag": "ward7_open"
-            }
-          ],
-          "on_success": [
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
             {
               "action": "set_flag",
-              "key": "ward7_open",
+              "key": "seer_code_seen",
               "value": true
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_seer_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "3841",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "病歷室門卡"
             },
             {
               "action": "play_sfx",
@@ -225,266 +246,860 @@
             },
             {
               "action": "show_toast",
-              "message": "門禁燈轉綠。七號病房的門，開了一條縫。",
+              "message": "鎖開了，拿到病歷室門卡。",
               "color": "#80ed99"
             }
           ],
           "on_fail": [
             {
-              "action": "modify_sanity",
-              "delta": -10
-            },
-            {
-              "action": "trigger_scare",
-              "intensity": 0.6
+              "action": "play_sfx",
+              "sfx": "fail"
             },
             {
               "action": "show_toast",
-              "message": "密碼錯誤，警示音在走廊裡迴盪（理智 -10）",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
               "color": "#ff4d6d"
             }
-          ]
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 4
         }
       ]
     },
-    "ward7": {
-      "title": "七號病房（見咒者）",
+    "S3": {
+      "title": "二號診間（見咒者）",
       "base_image": "images/ward7.jpg",
       "hotspots": [
         {
-          "id": "doc_diary",
-          "label": "床墊下的本子",
+          "id": "doc_s3",
+          "label": "診間處置單",
           "type": "inspect",
           "rect": [
-            0.3,
-            0.6,
+            0.16,
+            0.58,
             0.15,
-            0.12
+            0.14
           ],
-          "inspect_title": "文件五・阿哲的日記",
-          "clue_text": "「3/14 我進來了。他們說我有病。\n3/20 藥讓我聽見牆裡的腳步。\n4/02 以安姐說她會帶我出去。她說撤離的時候要對對講機講：七號病房申請轉移。講了，門就會開。\n4/09 她沒來。牆裡的腳步停在藥局那邊了。\n\n後面的頁數全是同一個字：等、等、等。」",
+          "inspect_title": "文件三・診間處置單",
+          "clue_text": "處置單上密密麻麻蓋滿「轉移」章，病人欄卻全部空白。單子背面寫著：沒有名字的病人，不算病人；沒有紀錄的轉移，不算轉移。這是院長親口交代的規矩，誰問，誰就去值夜班。周雅婷問了，所以她連續值了三十天夜班。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_ho_5",
-              "sanity": 4
+              "key": "doc_abandoned_hospital_3",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "pickup_key",
-          "label": "床頭櫃的夾層",
-          "type": "pickup",
+          "id": "prop_s3",
+          "label": "壓出人形的診療床",
+          "type": "inspect",
           "rect": [
             0.62,
-            0.45,
-            0.1,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "壓出人形的診療床",
+          "clue_text": "紙巾上的人形比成人小，像個孩子。你伸手去摸，凹陷處緩緩回彈，像有人剛坐起來，又躺了回去。"
+        },
+        {
+          "id": "nav_s3_to_s2",
+          "label": "← 掛號大廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
             0.1
           ],
-          "item_id": "小鑰匙",
-          "item_label": "小鑰匙",
+          "target_view": "S2"
+        },
+        {
+          "id": "nav_s3_to_s4",
+          "label": "藥局 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "p_seer_5",
+          "label": "壓出人形的診療床",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "病歷室門卡",
+          "consume_item": false,
+          "missing_item_message": "需要病歷室門卡，密碼鎖後面應該有。",
           "visible_if": [
             {
-              "not_item": "小鑰匙"
+              "not_flag": "seer_ch1_ready"
             }
           ],
           "effects": [
             {
-              "action": "jump_scare",
-              "kind": "corpse",
-              "once_flag": "scare_ho_ward7",
-              "sanity": -6,
-              "message": "床上……剛才有人躺著。你眨眼的瞬間，被子是平的。"
+              "action": "set_flag",
+              "key": "seer_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "S4": {
+      "title": "藥局（見咒者）",
+      "base_image": "images/s4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s4",
+          "label": "管制藥品清冊",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件四・管制藥品清冊",
+          "clue_text": "清冊顯示，鎮靜類藥品每晚固定少一劑，領藥簽名欄寫的都是同一個名字：七號。清冊最後一頁夾著姊姊的字條：他們不是在治病，是在讓病人安靜。安靜到被推走的時候，連呼叫鈴都按不了。我把領藥紀錄也存進隨身碟了。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_4",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "back_nurse",
+          "id": "prop_s4",
+          "label": "少了一劑的藥櫃",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "少了一劑的藥櫃",
+          "clue_text": "藥瓶排得整整齊齊，唯獨空缺的那格貼著一張標籤，寫著「今晚」。標籤的膠還沒乾，像剛貼上去不久。"
+        },
+        {
+          "id": "nav_s4_to_s3",
+          "label": "← 二號診間",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3"
+        },
+        {
+          "id": "nav_s4_to_s5",
+          "label": "護理站 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5",
+          "when": [
+            {
+              "has_flag": "seer_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「七號病房，申請轉移」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_seer_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "seer_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「七號病房，申請轉移」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "S5": {
+      "title": "護理站（見咒者）",
+      "base_image": "images/s5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s5",
+          "label": "護理站留言板",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件五・護理站留言板",
+          "clue_text": "留言板上釘滿夜班人員的便條：七號又響了、不要一個人去、聽見腳步聲就回護理站。最底下那張是姊姊的字：我今晚去地下二層看看，轉移的推床每次都往那裡去。如果我沒回來，隨身碟在我名牌後面，密碼是我值班的第一天。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_5",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s5",
+          "label": "亮著的呼叫面板",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "亮著的呼叫面板",
+          "clue_text": "七號燈下方的喇叭傳出細微的呼吸聲，一下、一下，和你的心跳慢慢同步。你退開一步，呼吸聲也跟著退開。"
+        },
+        {
+          "id": "nav_s5_to_s4",
+          "label": "← 藥局",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "nav_s5_to_s6",
+          "label": "七號病房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_abandoned_hospital_S5_S6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_7",
+          "label": "拿起護理師名牌",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "護理師名牌",
+          "item_label": "護理師名牌",
+          "visible_if": [
+            {
+              "not_item": "護理師名牌"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起護理師名牌的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_seer_8",
+          "label": "護理站的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "abandoned_hospital_seer",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_seer_10",
+          "label": "護理站深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "abandoned_hospital_seer",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_seer",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "交班紀錄本註明夜班儀式次序：先亮護理站的舊開關，再掛七號病房的舊開關，最後插入護理站深處的舊開關。次序錯了，呼叫面板會把七號燈，換成你的房號。"
+        }
+      ]
+    },
+    "S6": {
+      "title": "七號病房（見咒者）",
+      "base_image": "images/s6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s6",
+          "label": "七號病房床頭卡",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件六・七號病房床頭卡",
+          "clue_text": "床頭卡上的姓名欄被反覆塗改，最後只剩一個「七」字。注意事項寫著：夜間申請轉移，勿問去向，勿留紀錄。卡片背面是姊姊藏的字：這張床躺過很多人，沒有一個人從正門出去過。他們的名字被塗掉，病歷被抽走，家屬只收到一句「已轉院」。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_6",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s6",
+          "label": "起伏的病床被單",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "起伏的病床被單",
+          "clue_text": "你掀開被單一角，底下只有一個壓出人形的凹陷，和一隻還在計時的點滴。點滴管的另一端，消失在牆裡。"
+        },
+        {
+          "id": "nav_s6_to_s5",
           "label": "← 護理站",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "nurse_station"
-        }
-      ]
-    },
-    "pharmacy_ward": {
-      "title": "B2 藥局（唸咒者）",
-      "base_image": "images/pharmacy_locked.jpg",
-      "alt_image": "images/pharmacy_unlocked.jpg",
-      "alt_flag": "hospital_escaped",
-      "hotspots": [
+          "target_view": "S5"
+        },
         {
-          "id": "med_keypad",
-          "label": "藥櫃的電子鎖",
-          "type": "keypad",
+          "id": "nav_s6_to_s7",
+          "label": "手術室 →",
+          "type": "view_switch",
           "rect": [
-            0.29,
-            0.28,
-            0.21,
-            0.54
+            0.8,
+            0.8,
+            0.17,
+            0.1
           ],
-          "code": "4072",
-          "hint": "四位數。姊姊說過，記不住就想她的員工編號。",
+          "target_view": "S7",
+          "when": [
+            {
+              "has_flag": "seer_ch2_done"
+            },
+            {
+              "has_flag": "seer_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_seer_9",
+          "label": "七號病房的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "abandoned_hospital_seer",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_seer_11",
+          "label": "起伏的病床被單",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "護理師名牌",
+          "consume_item": false,
+          "missing_item_message": "需要護理師名牌。",
+          "when": [
+            {
+              "has_flag": "seer_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
           "visible_if": [
             {
-              "not_flag": "cabinet_opened"
+              "not_flag": "seer_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_seer_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "seer_silence_done"
             }
           ],
           "on_success": [
             {
               "action": "set_flag",
-              "key": "cabinet_opened",
+              "key": "seer_silence_done",
               "value": true
             },
             {
-              "action": "play_sfx",
-              "sfx": "unlock"
-            },
-            {
               "action": "show_toast",
-              "message": "藥櫃開了。警報響起——走廊那邊，有腳步聲在靠近！",
-              "color": "#ffd166"
-            },
-            {
-              "action": "jump_scare",
-              "kind": "face",
-              "once_flag": "scare_ho_cabinet",
-              "sanity": -6,
-              "message": "藥櫃的玻璃上，映著一張站在你身後的臉。"
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
             }
           ],
           "on_fail": [
             {
               "action": "modify_sanity",
-              "delta": -10
+              "delta": -6
             },
             {
-              "action": "trigger_scare",
-              "intensity": 0.6
+              "action": "play_sfx",
+              "sfx": "scare"
             },
             {
               "action": "show_toast",
-              "message": "密碼錯誤！警鈴引來了腳步聲（理智 -10）",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
               "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "S7": {
+      "title": "手術室（見咒者）",
+      "base_image": "images/s7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s7",
+          "label": "手術排程表",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件七・手術排程表",
+          "clue_text": "排程表上沒有任何一台手術是白天排的，全部在凌晨，術式欄只寫「摘取」兩個字。主刀欄簽的是院長的名字，助手欄一片空白。排程表邊緣有姊姊的註記：我查過了，這些病人入院時都簽了「自願轉移」同意書，簽名的筆跡，卻全部出自同一個人。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_7",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "pickup_usb",
-          "label": "藥櫃深處的鐵盒",
-          "type": "use_item",
+          "id": "prop_s7",
+          "label": "排成箭頭的手術刀",
+          "type": "inspect",
           "rect": [
-            0.55,
-            0.5,
-            0.12,
-            0.12
+            0.62,
+            0.34,
+            0.16,
+            0.2
           ],
-          "required_item": "小鑰匙",
-          "consume_item": false,
-          "missing_item_message": "鐵盒鎖著，鎖孔很小。鑰匙不在這裡——想想誰會藏鑰匙，藏在哪裡。",
+          "inspect_title": "排成箭頭的手術刀",
+          "clue_text": "刀尖全指向手術室後牆，那裡有一道沒有把手的門。門縫裡透出地下二層才有的冷氣，和推床輪子的聲音。"
+        },
+        {
+          "id": "nav_s7_to_s6",
+          "label": "← 七號病房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6"
+        },
+        {
+          "id": "nav_s7_to_s8",
+          "label": "地下二層太平間 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "p_seer_13",
+          "label": "拿起證據隨身碟",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "證據隨身碟",
+          "item_label": "證據隨身碟",
           "visible_if": [
             {
-              "has_flag": "cabinet_opened"
-            },
-            {
-              "not_item": "證據USB"
+              "not_item": "證據隨身碟"
             }
           ],
           "effects": [
             {
-              "action": "give_item",
-              "item": "證據USB"
-            },
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_abandoned_hospital_seer_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 13
+        }
+      ]
+    },
+    "S8": {
+      "title": "地下二層太平間（見咒者）",
+      "base_image": "images/s8.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s8",
+          "label": "太平間登記簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件八・太平間登記簿",
+          "clue_text": "登記簿最後一筆寫於十年前：無名氏，女性，夜班送入，家屬未領。登記人簽名被塗掉，塗改處透出「周雅婷」三個字。登記簿夾層裡藏著一張照片：姊姊站在七號櫃前，手裡舉著隨身碟，對著鏡頭比了一個「噓」的手勢。",
+          "effects": [
             {
-              "action": "play_sfx",
-              "sfx": "pickup"
-            },
-            {
-              "action": "show_toast",
-              "message": "鐵盒裡是姊姊藏的 USB，標籤寫著：「X-7 試藥紀錄，給我妹。」",
-              "color": "#80ed99"
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_8",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "hidden_door",
-          "label": "櫃子後的牆縫",
+          "id": "prop_s8",
+          "label": "七號冷藏櫃",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "七號冷藏櫃",
+          "clue_text": "櫃內壁結著霜，霜上有一串指印，從裡面往外抓。白鞋的鞋帶綁得很整齊，像主人只是暫時離開，隨時會回來穿上。"
+        },
+        {
+          "id": "nav_s8_to_s7",
+          "label": "← 手術室",
           "type": "view_switch",
           "rect": [
-            0.78,
-            0.35,
-            0.07,
-            0.3
+            0.03,
+            0.8,
+            0.17,
+            0.1
           ],
-          "subtle": true,
-          "target_view": "hidden_ward",
-          "when": [
+          "target_view": "S7"
+        },
+        {
+          "id": "p_seer_14",
+          "label": "七號冷藏櫃",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "證據隨身碟",
+          "consume_item": false,
+          "missing_item_message": "需要證據隨身碟。",
+          "visible_if": [
             {
-              "has_flag": "cabinet_opened"
+              "not_flag": "seer_final_ready"
             }
           ],
-          "locked_message": "牆縫後面有風，但櫃子擋著，推不動。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_seer_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「雅婷聽見，證據出門」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_s8_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
           "effects": [
             {
               "action": "play_sfx",
               "sfx": "creak"
-            },
+            }
+          ]
+        }
+      ]
+    },
+    "C1": {
+      "title": "夜班走廊（唸咒者）",
+      "base_image": "images/corridor.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c1",
+          "label": "走廊牆上的巡房表",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件九・走廊牆上的巡房表",
+          "clue_text": "巡房表上，十年前那三十個夜班，每一格都簽著周雅婷的名字。第三十格之後，簽名沒有停，一路簽到昨晚，筆跡越來越淡。巡房表下方寫著：夜班的人還在巡房。她巡的不是病人，是不讓推床再往地下二層去。",
+          "effects": [
             {
-              "action": "jump_scare",
-              "kind": "shadow",
-              "once_flag": "scare_ho_hidden",
-              "sanity": -5,
-              "message": "夾層裡有人站著，面對牆壁，一動也不動。"
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_9",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "to_corridor",
-          "label": "B2 走廊 →",
+          "id": "prop_c1",
+          "label": "空推床",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "空推床",
+          "clue_text": "推床的輪子還在緩緩轉動，床面留著一個人形的凹陷，束縛帶一條條自己解開。你聽見有人在你耳邊說：這床，今晚不用了。"
+        },
+        {
+          "id": "nav_c1_to_c2",
+          "label": "治療室 →",
           "type": "view_switch",
           "rect": [
-            0.81,
-            0.78,
-            0.16,
+            0.8,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "corridor"
-        }
-      ]
-    },
-    "corridor": {
-      "title": "B2 走廊（唸咒者）",
-      "base_image": "images/corridor.jpg",
-      "hotspots": [
+          "target_view": "C2"
+        },
         {
-          "id": "patrol_silence",
-          "label": "走廊盡頭的腳步聲",
-          "type": "silence_trigger",
+          "id": "p_chanter_1",
+          "label": "拿起夜班呼叫器",
+          "type": "pickup",
           "rect": [
-            0.66,
-            0.18,
-            0.22,
-            0.66
+            0.42,
+            0.5,
+            0.16,
+            0.18
           ],
-          "duration_sec": 5.0,
-          "max_db": -26.0,
+          "item_id": "夜班呼叫器",
+          "item_label": "夜班呼叫器",
           "visible_if": [
             {
-              "has_flag": "cabinet_opened"
-            },
-            {
-              "not_flag": "patrol_survived"
+              "not_item": "夜班呼叫器"
             }
           ],
-          "on_success": [
+          "puzzle_role": "chanter",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_chanter_2",
+          "label": "空推床",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "夜班呼叫器",
+          "consume_item": false,
+          "missing_item_message": "需要先找到夜班呼叫器。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_lit"
+            }
+          ],
+          "effects": [
             {
               "action": "set_flag",
-              "key": "patrol_survived",
+              "key": "chanter_lit",
               "value": true
             },
             {
@@ -493,137 +1108,920 @@
             },
             {
               "action": "show_toast",
-              "message": "腳步聲在門外停了很久，終於遠去。現在，去對講機報暗號。",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "C2": {
+      "title": "治療室（唸咒者）",
+      "base_image": "images/pharmacy_locked.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c2",
+          "label": "治療紀錄單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十・治療紀錄單",
+          "clue_text": "紀錄單寫著：七號病人，夜間躁動，加強鎮靜，申請轉移。同一句話重複了幾百次，日期橫跨十年。紀錄單背面有另一種筆跡：他們把「轉移」寫成治療，把「消失」寫成出院。我是周雅婷，我把每一張單子都拍下來了，證據都在隨身碟裡。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_10",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c2",
+          "label": "自己按下的呼叫鈴",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "自己按下的呼叫鈴",
+          "clue_text": "呼叫鈴的按鈕凹陷下去，像被一隻看不見的手按著不放。喇叭裡傳出雜訊，雜訊中夾著一個女人的聲音，反覆說著房號。"
+        },
+        {
+          "id": "nav_c2_to_c1",
+          "label": "← 夜班走廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C1"
+        },
+        {
+          "id": "nav_c2_to_c3",
+          "label": "洗衣房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_abandoned_hospital_C2_C3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "洗衣房交接單夾層裡有一串數字，是姊姊用制服鈕扣排的：3052。旁邊寫著：這是地下二層門禁的密碼，他們改了十年，還是改不掉我的生日。",
+          "when": [
+            {
+              "has_flag": "chanter_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_chanter_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "3052",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "地下二層門卡"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到地下二層門卡。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "C3": {
+      "title": "洗衣房（唸咒者）",
+      "base_image": "images/c3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c3",
+          "label": "洗衣房交接單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十一・洗衣房交接單",
+          "clue_text": "交接單記著：夜班制服每日送洗，七號病房床單另行處理，不得與其他衣物混洗。交接單末尾添了一行：周護理師的制服洗了十年，還是洗不掉地下二層的味道。她說她不走了，要看著這裡，直到有人把證據帶出去。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_11",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c3",
+          "label": "轉動的工業洗衣機",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "轉動的工業洗衣機",
+          "clue_text": "滾筒裡的白衣一件件貼上玻璃，又滑下去，像一張張臉。名牌那件始終停在正中央，名牌後面，好像藏著什麼小小的、方形的東西。"
+        },
+        {
+          "id": "nav_c3_to_c2",
+          "label": "← 治療室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "nav_c3_to_c4",
+          "label": "院長室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "p_chanter_5",
+          "label": "轉動的工業洗衣機",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "地下二層門卡",
+          "consume_item": false,
+          "missing_item_message": "需要地下二層門卡，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "C4": {
+      "title": "院長室（唸咒者）",
+      "base_image": "images/c4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c4",
+          "label": "院長的備忘錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十二・院長的備忘錄",
+          "clue_text": "備忘錄寫著：七號病房專案，家屬安撫金照常發放，轉移紀錄一律銷毀。周雅婷若再追問，安排她長期夜班，讓她自己消失在夜班裡。備忘錄最後一行被劃掉又重寫：她失蹤後，呼叫鈴還是每晚響。推床推不動了，好像有人坐在上面，不讓走。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_12",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c4",
+          "label": "獎狀後的保險箱",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "獎狀後的保險箱",
+          "clue_text": "保險箱裡沒有錢，只有整疊「自願轉移」同意書，和一本寫滿金額的帳冊。帳冊最後一頁，記著一筆十年前的支出：夜班人員，封口費。"
+        },
+        {
+          "id": "nav_c4_to_c3",
+          "label": "← 洗衣房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3"
+        },
+        {
+          "id": "nav_c4_to_c5",
+          "label": "廢棄電梯井 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5",
+          "when": [
+            {
+              "has_flag": "chanter_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「夜班交接，名牌歸還」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_chanter_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "chanter_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「夜班交接，名牌歸還」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "C5": {
+      "title": "廢棄電梯井（唸咒者）",
+      "base_image": "images/c5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c5",
+          "label": "電梯維修紀錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十三・電梯維修紀錄",
+          "clue_text": "維修紀錄顯示，這部電梯十年前就該停用，卻每晚凌晨自動運行，只往地下二層。維修員註記：轎廂裡常有推床的輪痕，監視器拍不到人，只拍到床自己進去、自己出來。周護理師失蹤那晚，電梯跑了七趟。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_13",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c5",
+          "label": "停在地下二層的電梯",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "停在地下二層的電梯",
+          "clue_text": "轎廂壁上有無數指甲刮痕，集中在門邊，像有人被推著進來時拚命抓門。刮痕最深處，刻著一個小小的「婷」字。"
+        },
+        {
+          "id": "nav_c5_to_c4",
+          "label": "← 院長室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "nav_c5_to_c6",
+          "label": "地下二層檔案庫房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_abandoned_hospital_C5_C6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_7",
+          "label": "拿起交班紀錄本",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "交班紀錄本",
+          "item_label": "交班紀錄本",
+          "visible_if": [
+            {
+              "not_item": "交班紀錄本"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起交班紀錄本的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_chanter_8",
+          "label": "廢棄電梯井的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "abandoned_hospital_chanter",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_chanter_10",
+          "label": "廢棄電梯井深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "abandoned_hospital_chanter",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_chanter",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "轉移通道的刻痕排成一行：先按廢棄電梯井的舊開關，再簽地下二層檔案庫房的舊開關，最後播放廢棄電梯井深處的舊開關。姊姊說，交班的次序，她等了十年，不許再錯。"
+        }
+      ]
+    },
+    "C6": {
+      "title": "地下二層檔案庫房（唸咒者）",
+      "base_image": "images/c6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c6",
+          "label": "銷毀清單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十四・銷毀清單",
+          "clue_text": "清單列著十年來銷毀的病歷編號，唯獨七號病房的那批，註明「未銷毀，遺失」。清單背面是姊姊的字：他們找不到隨身碟，因為我把它藏在最不可能的地方——我的名牌後面，洗衣房那件制服裡。找到它，帶出去，替那些被塗掉名字的人，把名字找回來。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_14",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c6",
+          "label": "寫著你名字的申請單",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "寫著你名字的申請單",
+          "clue_text": "申請單上的日期是今晚，轉移原因寫著：夜班人員家屬，申請轉移。你的名字下方，已經有人替你簽好了名，筆跡和你的一模一樣。"
+        },
+        {
+          "id": "nav_c6_to_c5",
+          "label": "← 廢棄電梯井",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5"
+        },
+        {
+          "id": "nav_c6_to_c7",
+          "label": "地下二層轉移通道 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7",
+          "when": [
+            {
+              "has_flag": "chanter_ch2_done"
+            },
+            {
+              "has_flag": "chanter_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_chanter_9",
+          "label": "地下二層檔案庫房的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "abandoned_hospital_chanter",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_chanter_11",
+          "label": "寫著你名字的申請單",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "交班紀錄本",
+          "consume_item": false,
+          "missing_item_message": "需要交班紀錄本。",
+          "when": [
+            {
+              "has_flag": "chanter_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_chanter_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "chanter_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "chanter_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
               "color": "#80ed99"
             }
           ],
           "on_fail": [
             {
               "action": "modify_sanity",
-              "delta": -20
+              "delta": -6
             },
             {
-              "action": "trigger_scare",
-              "intensity": 0.95
+              "action": "play_sfx",
+              "sfx": "scare"
             },
             {
               "action": "show_toast",
-              "message": "它聽到你的聲音了！（理智 -20）再試一次！",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
               "color": "#ff4d6d"
             }
-          ]
-        },
-        {
-          "id": "doc_signoff",
-          "label": "牆上的簽收單",
-          "type": "inspect",
-          "rect": [
-            0.15,
-            0.4,
-            0.14,
-            0.18
           ],
-          "inspect_title": "文件六・藥品簽收單",
-          "clue_text": "X-7 批次簽收單，簽收人全是同一個潦草簽名。\n\n最後一張的備註欄，姊姊的字：「這批藥的受試者名單我影印了，藏在夾層。院長如果看到這張——你已經來不及了。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_6",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "back_pharmacy",
-          "label": "← 藥局",
-          "type": "view_switch",
-          "rect": [
-            0.03,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "pharmacy_ward"
+          "puzzle_role": "chanter",
+          "puzzle_no": 12
         }
       ]
     },
-    "hidden_ward": {
-      "title": "藥局夾層（隱藏）",
-      "base_image": "images/hidden_ward.jpg",
+    "C7": {
+      "title": "地下二層轉移通道（唸咒者）",
+      "base_image": "images/c7.jpg",
       "hotspots": [
         {
-          "id": "doc_list",
-          "label": "牆上的名單",
+          "id": "doc_c7",
+          "label": "通道牆上的刻痕",
           "type": "inspect",
           "rect": [
-            0.3,
-            0.4,
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十五・通道牆上的刻痕",
+          "clue_text": "刻痕是姊姊用髮夾刻的：轉移的咒分兩半，一半在見咒者手裡，一半在唸咒者口中。證據出門之前，夜班不能結束；名字喊對之前，推床不會停。我在這裡巡了十年，等一個人來接我的班，說一聲「交班了」。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_15",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c7",
+          "label": "轉移出口的門",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
             0.16,
             0.2
           ],
-          "inspect_title": "文件七・試藥名單",
-          "clue_text": "十七個名字，年齡 15 到 19，全部標註「適應障礙」。\n\n最後一行是後來加上去的，字跡抖得很厲害：\n\n「陳以安，24 歲。自己送上門的。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_7",
-              "sanity": 4
-            }
-          ]
+          "inspect_title": "轉移出口的門",
+          "clue_text": "門把上纏著一條護理師的髮帶，褪色了，卻綁得很緊。門縫裡塞著一張交班紀錄，日期是今晚，簽名欄空著，等人來簽。"
         },
         {
-          "id": "doc_sister",
-          "label": "地上的錄音筆逐字稿",
-          "type": "inspect",
-          "rect": [
-            0.58,
-            0.62,
-            0.15,
-            0.12
-          ],
-          "inspect_title": "文件八・姊姊的最後紀錄",
-          "clue_text": "「錄音轉文字，僅存片段：\n\n……他們把我關在夾層，說等我『冷靜』。阿哲，對不起，姊姊沒帶你出去。\n\n小安，如果妳找到這裡，不要哭。把 USB 交給記者，把名單唸出來。我們不是離職，我們是被消失的。\n\n門外有腳步聲。他來了。不要叫醫生，不要喊——」\n\n（錄音結束）」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_ho_8",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "back_pharmacy2",
-          "label": "← 藥局",
+          "id": "nav_c7_to_c6",
+          "label": "← 地下二層檔案庫房",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "pharmacy_ward"
+          "target_view": "C6"
+        },
+        {
+          "id": "p_chanter_13",
+          "label": "拿起姊姊的錄音筆",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "姊姊的錄音筆",
+          "item_label": "姊姊的錄音筆",
+          "visible_if": [
+            {
+              "not_item": "姊姊的錄音筆"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_abandoned_hospital_chanter_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 13
+        },
+        {
+          "id": "p_chanter_14",
+          "label": "轉移出口的門",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "姊姊的錄音筆",
+          "consume_item": false,
+          "missing_item_message": "需要姊姊的錄音筆。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_chanter_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「地下二層，燈滅交班」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_c7_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "H": {
+      "title": "牆後值班室（隱藏）",
+      "base_image": "images/hidden_ward.jpg",
+      "hotspots": [
+        {
+          "id": "doc_h",
+          "label": "值班室的最後紀錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十六・值班室的最後紀錄",
+          "clue_text": "紀錄寫於十年前那個夜班：我把證據藏好了，推床也擋住了，他們找不到我，只能把我登記成無名氏。沒關係，名字不重要，證據出去就好。只是夜班好長，呼叫鈴一直響，我一個人巡了十年。如果你讀到這裡，請替我把隨身碟帶出去，然後跟我說一聲：姊，交班了，你可以下班了。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_abandoned_hospital_16",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_h",
+          "label": "冒著熱氣的茶",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "冒著熱氣的茶",
+          "clue_text": "茶杯旁放著一支錄音筆，紅燈還亮著。你按下播放，姊姊的聲音傳出來：這裡是夜班護理師周雅婷，七號病房，申請轉移——轉移到有光的地方。"
+        },
+        {
+          "id": "nav_h_to_s8",
+          "label": "← 地下二層太平間",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "nav_h_to_c7",
+          "label": "地下二層轉移通道 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7"
         }
       ]
     }
   },
   "spells": [
     {
-      "id": "radio_evac",
-      "display_text": "七號病房申請轉移",
+      "id": "abandoned_hospital_seer_unlock",
+      "display_text": "七號病房，申請轉移",
       "keywords": [
         "七號",
         "轉移"
       ],
       "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "unlock",
       "when": [
         {
-          "has_flag": "patrol_survived"
+          "has_flag": "seer_ch1_ready"
         }
       ],
       "on_complete": [
         {
           "action": "set_flag",
-          "key": "hospital_escaped",
+          "key": "seer_gate_open",
           "value": true
         },
         {
@@ -631,24 +2029,460 @@
           "sfx": "unlock"
         },
         {
+          "action": "show_toast",
+          "message": "開封咒生效，見咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "abandoned_hospital_chanter_unlock",
+      "display_text": "夜班交接，名牌歸還",
+      "keywords": [
+        "夜班",
+        "名牌"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "chanter_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，唸咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "abandoned_hospital_seer_ward",
+      "display_text": "白衣勿近，退回走廊",
+      "keywords": [
+        "白衣",
+        "退回"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "abandoned_hospital_chanter_ward",
+      "display_text": "呼叫鈴停，腳步遠離",
+      "keywords": [
+        "呼叫",
+        "遠離"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "abandoned_hospital_seer_final",
+      "display_text": "雅婷聽見，證據出門",
+      "keywords": [
+        "雅婷",
+        "證據"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
           "action": "win_game",
-          "message": "對講機沙沙作響，然後傳來一個你等了十年的聲音——是錄音，是姊姊預錄的撤離確認。\n\n出口指示燈轉綠，鐵門緩緩開啟。你衝出 B2 時，天還沒亮。\n\n你活著出來了。但姊姊和阿哲的故事，還留在那棟樓裡。",
+          "message": "證據隨身碟交到記者手裡的那天，療養院的拆除工程停了。新聞播出被塗掉名字的病人名單，一個一個，家屬終於知道他們去了哪裡。\n\n呼叫面板上的七號燈，十年來第一次熄滅。走廊盡頭的白衣身影推著空推床，緩緩走進晨光裡，推床上什麼都沒有了。\n\n你站在療養院門口，輕輕說了一聲：姊，交班了。風裡傳來呼叫鈴最後響了一次，短短一聲，像一句遲到十年的晚安。",
           "hidden_when": [
             {
-              "docs_at_least": 8
-            },
-            {
-              "has_item": "證據USB"
+              "docs_at_least": 16
             }
           ],
-          "hidden_message": "你對著對講機唸完暗號，姊姊的錄音響起。鐵門開啟，你帶著 USB 和十七個名字衝出 B2。\n\n三個月後，報導刊出：療養院非法試藥、院長被起訴、十七名「離職/出院」的青少年全數找到下落。\n\n姊姊的名字從「竊藥離職」更正為「吹哨者」。阿哲的母親在記者會上說：「我兒子等這句話，等了十年。」\n\n你把交班本放在姊姊墓前。最後一頁，你補上了一行：夜班，交班完成。"
+          "hidden_message": "你們走進牆後值班室，茶還冒著熱氣，錄音筆的紅燈還亮著。你按下播放，姊姊的聲音說：七號病房，申請轉移——轉移到有光的地方。\n\n你把她的名字寫回巡房表最後一格，簽上今晚的日期，再把交班紀錄本合上。值班室的燈一盞盞熄滅，地下二層的冷氣停了，太平間七號櫃的門，輕輕關上。\n\n天亮時，證據隨身碟裡的名單全部公開，院長被帶走調查。拆除工地外，有人放了一束花和一張卡片：周雅婷護理師，謝謝妳值了十年的夜班，現在可以下班了。"
         }
+      ]
+    },
+    {
+      "id": "abandoned_hospital_chanter_final",
+      "display_text": "地下二層，燈滅交班",
+      "keywords": [
+        "地下",
+        "交班"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "證據隨身碟交到記者手裡的那天，療養院的拆除工程停了。新聞播出被塗掉名字的病人名單，一個一個，家屬終於知道他們去了哪裡。\n\n呼叫面板上的七號燈，十年來第一次熄滅。走廊盡頭的白衣身影推著空推床，緩緩走進晨光裡，推床上什麼都沒有了。\n\n你站在療養院門口，輕輕說了一聲：姊，交班了。風裡傳來呼叫鈴最後響了一次，短短一聲，像一句遲到十年的晚安。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們走進牆後值班室，茶還冒著熱氣，錄音筆的紅燈還亮著。你按下播放，姊姊的聲音說：七號病房，申請轉移——轉移到有光的地方。\n\n你把她的名字寫回巡房表最後一格，簽上今晚的日期，再把交班紀錄本合上。值班室的燈一盞盞熄滅，地下二層的冷氣停了，太平間七號櫃的門，輕輕關上。\n\n天亮時，證據隨身碟裡的名單全部公開，院長被帶走調查。拆除工地外，有人放了一束花和一張卡片：周雅婷護理師，謝謝妳值了十年的夜班，現在可以下班了。"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "role": "seer",
+      "no": 1,
+      "room": "S1",
+      "hotspot": "p_seer_1"
+    },
+    {
+      "role": "seer",
+      "no": 2,
+      "room": "S1",
+      "hotspot": "p_seer_2"
+    },
+    {
+      "role": "seer",
+      "no": 3,
+      "room": "S2",
+      "hotspot": "p_seer_3"
+    },
+    {
+      "role": "seer",
+      "no": 4,
+      "room": "S2",
+      "hotspot": "p_seer_4"
+    },
+    {
+      "role": "seer",
+      "no": 5,
+      "room": "S3",
+      "hotspot": "p_seer_5"
+    },
+    {
+      "role": "seer",
+      "no": 6,
+      "room": "S4",
+      "hotspot": "p_seer_6"
+    },
+    {
+      "role": "seer",
+      "no": 7,
+      "room": "S5",
+      "hotspot": "p_seer_7"
+    },
+    {
+      "role": "seer",
+      "no": 8,
+      "room": "S5",
+      "hotspot": "p_seer_8"
+    },
+    {
+      "role": "seer",
+      "no": 9,
+      "room": "S6",
+      "hotspot": "p_seer_9"
+    },
+    {
+      "role": "seer",
+      "no": 10,
+      "room": "S5",
+      "hotspot": "p_seer_10"
+    },
+    {
+      "role": "seer",
+      "no": 11,
+      "room": "S6",
+      "hotspot": "p_seer_11"
+    },
+    {
+      "role": "seer",
+      "no": 12,
+      "room": "S6",
+      "hotspot": "p_seer_12"
+    },
+    {
+      "role": "seer",
+      "no": 13,
+      "room": "S7",
+      "hotspot": "p_seer_13"
+    },
+    {
+      "role": "seer",
+      "no": 14,
+      "room": "S8",
+      "hotspot": "p_seer_14"
+    },
+    {
+      "role": "seer",
+      "no": 15,
+      "room": "S8",
+      "hotspot": "p_seer_15"
+    },
+    {
+      "role": "chanter",
+      "no": 1,
+      "room": "C1",
+      "hotspot": "p_chanter_1"
+    },
+    {
+      "role": "chanter",
+      "no": 2,
+      "room": "C1",
+      "hotspot": "p_chanter_2"
+    },
+    {
+      "role": "chanter",
+      "no": 3,
+      "room": "C2",
+      "hotspot": "p_chanter_3"
+    },
+    {
+      "role": "chanter",
+      "no": 4,
+      "room": "C2",
+      "hotspot": "p_chanter_4"
+    },
+    {
+      "role": "chanter",
+      "no": 5,
+      "room": "C3",
+      "hotspot": "p_chanter_5"
+    },
+    {
+      "role": "chanter",
+      "no": 6,
+      "room": "C4",
+      "hotspot": "p_chanter_6"
+    },
+    {
+      "role": "chanter",
+      "no": 7,
+      "room": "C5",
+      "hotspot": "p_chanter_7"
+    },
+    {
+      "role": "chanter",
+      "no": 8,
+      "room": "C5",
+      "hotspot": "p_chanter_8"
+    },
+    {
+      "role": "chanter",
+      "no": 9,
+      "room": "C6",
+      "hotspot": "p_chanter_9"
+    },
+    {
+      "role": "chanter",
+      "no": 10,
+      "room": "C5",
+      "hotspot": "p_chanter_10"
+    },
+    {
+      "role": "chanter",
+      "no": 11,
+      "room": "C6",
+      "hotspot": "p_chanter_11"
+    },
+    {
+      "role": "chanter",
+      "no": 12,
+      "room": "C6",
+      "hotspot": "p_chanter_12"
+    },
+    {
+      "role": "chanter",
+      "no": 13,
+      "room": "C7",
+      "hotspot": "p_chanter_13"
+    },
+    {
+      "role": "chanter",
+      "no": 14,
+      "room": "C7",
+      "hotspot": "p_chanter_14"
+    },
+    {
+      "role": "chanter",
+      "no": 15,
+      "room": "C7",
+      "hotspot": "p_chanter_15"
+    }
+  ],
+  "hints": [
+    {
+      "until_flag": "seer_lit",
+      "when": [],
+      "levels": [
+        "見咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿紫外線手電筒，選中道具後點起點房間的半開的病歷鐵櫃。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch1_ready",
+      "when": [
+        {
+          "has_flag": "seer_lit"
+        }
+      ],
+      "levels": [
+        "見咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 3841），開鎖拿病歷室門卡，到第三間房使用。鬼逼近時唸退散咒「白衣勿近，退回走廊」。"
+      ]
+    },
+    {
+      "until_flag": "seer_gate_open",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "levels": [
+        "見咒側封印門要用開封咒。",
+        "唸「七號病房，申請轉移」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch2_done",
+      "when": [
+        {
+          "has_flag": "seer_gate_open"
+        }
+      ],
+      "levels": [
+        "見咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿護理師名牌，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "seer_final_ready",
+      "when": [
+        {
+          "has_flag": "seer_ch2_done"
+        }
+      ],
+      "levels": [
+        "見咒側最深處拿終局道具並使用。",
+        "拿證據隨身碟到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "chanter_lit",
+      "when": [],
+      "levels": [
+        "唸咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿夜班呼叫器，選中道具後點起點房間的空推床。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch1_ready",
+      "when": [
+        {
+          "has_flag": "chanter_lit"
+        }
+      ],
+      "levels": [
+        "唸咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 3052），開鎖拿地下二層門卡，到第三間房使用。鬼逼近時唸退散咒「呼叫鈴停，腳步遠離」。"
+      ]
+    },
+    {
+      "until_flag": "chanter_gate_open",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "levels": [
+        "唸咒側封印門要用開封咒。",
+        "唸「夜班交接，名牌歸還」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch2_done",
+      "when": [
+        {
+          "has_flag": "chanter_gate_open"
+        }
+      ],
+      "levels": [
+        "唸咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿交班紀錄本，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "chanter_final_ready",
+      "when": [
+        {
+          "has_flag": "chanter_ch2_done"
+        }
+      ],
+      "levels": [
+        "唸咒側最深處拿終局道具並使用。",
+        "拿姊姊的錄音筆到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "levels": [
+        "兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"
       ]
     }
   ],
   "taboos": [
     {
-      "id": "curse_doctor",
+      "id": "curse_abandoned_hospital",
       "words": [
         "醫生",
         "救命"
@@ -658,60 +2492,77 @@
   ],
   "story": {
     "prologue": {
-      "title": "序章・仁愛療養院《七號病房的靜默》",
+      "title": "第一章・不存在的七號病房",
       "shared_lines": [
-        "1998 年停業的「仁愛精神療養院」封存於基隆山坡。表面上是因財務危機關閉，實則因為地下層一項代號『靜默頻率』的聲波鎮靜實驗徹底失控。",
-        "院內所有廣播喇叭至今仍會在半夜自動響起低頻雜訊。任何過大的聲響，都會喚醒徘徊在長廊盡頭的『聽診者』。",
-        "你們只有一個小時——在主配電盤徹底斷電前，找出七號病房的真相並逃出大樓。"
+        "十年前，夜班護理師周雅婷在這間療養院失蹤，警方只找到一張沒打完的交班紀錄，和一雙留在太平間的白鞋。",
+        "療養院的平面圖上沒有七號病房，可是呼叫面板上的七號燈，亮了整整十年。每晚凌晨，都有推床往地下二層去，推床上躺著被塗掉名字的人。",
+        "今晚療養院就要拆除，你們一個看得見病歷裡的咒，一個聽得見呼叫鈴裡的聲音。在找到姊姊藏起來的證據之前，夜班不會結束。"
       ],
       "role_intro": {
-        "seer": "【你的身分：調查記者】你的姊姊五年前來此拍攝廢墟紀錄片後人間蒸發。你潛入病歷室，手電筒微弱的冷光照出滿地散落的病患編號卡。",
-        "chanter": "【你的身分：聲學工程師】你在院外改裝廂型車內截獲了療養院的舊式廣播頻段。你可以透過特定聲頻口令覆寫門禁語音辨識，但也必須隨時監控隊友的噪音與理智。"
+        "seer": "你是見咒者。你看得見病歷裡藏的咒、被塗掉的名字、銷毀清單上的真相。呼叫系統錄不了你的眼睛，只能錄你的聲音——所以讀的時候，千萬不要唸出聲。",
+        "chanter": "你是唸咒者。你的聲音能申請轉移、能逼退白衣身影，也能喊出那個等了十年的交班。但呼叫系統正一遍遍錄你，你說的每一句話，都可能被它重播給整間療養院聽。"
       }
     },
     "room_whispers": {
-      "records_office": "泛黃的病歷夾堆到天花板，空氣裡殘留著福馬林與發霉紙張的刺鼻氣味。有人剛翻過 1998 年的檔案櫃。",
-      "pharmacy_ward": "鐵捲門半降的藥房裡擺滿棕色玻璃藥瓶，門鎖是老式電子密碼盤，旁邊貼著一張被指甲抓爛的服藥時間表。",
-      "corridor": "長廊盡頭的緊急出口燈一明一滅。每走一步，身後的地磚似乎都多了一聲慢半拍的回音。",
-      "nurse_station": "護理站的呼叫面板還亮著唯一一盞紅燈——『WARD 07』。值班日誌最後一頁寫著：『別回答廣播裡的聲音。』",
-      "ward7": "七號隔離病房的牆面貼滿泛黃吸音棉，鐵床邊的牆上密密麻麻刻著同一句話：『我沒有生病，是聲音在替我說話。』",
-      "hidden_ward": "暗門後方是從未出現在建築藍圖上的地下監聽室。中央的盤式錄音機正緩緩轉動，磁帶上標著你的名字。"
+      "S1": "鐵櫃一排排站著，像睡著的病人。最裡面那排，櫃門自己開了一條縫。",
+      "S2": "號碼燈還亮著，停在七號。空無一人的大廳裡，椅子一張張自己排成了候診的隊伍。",
+      "S3": "診療床的紙巾被壓出一個人形，還帶著體溫。牆上的視力表，最下面一行寫的不是字母。",
+      "S4": "藥櫃的玻璃映出你身後站著一個白衣人影。你回頭，只有整排過期十年的藥瓶。",
+      "S5": "呼叫面板上，七號燈亮著，已經亮了十年。櫃檯後傳來翻交班本的聲音，紙頁一張張自己翻動。",
+      "S6": "平面圖上不存在的房間，門牌卻擦得發亮。病床上躺著一個人形，被單隨著呼吸緩緩起伏。",
+      "S7": "無影燈亮著，手術台上鋪著無菌巾，巾下隆起一個人的形狀。器械盤裡，手術刀自己排成了箭頭。",
+      "S8": "冷藏櫃一格格關著，唯獨七號櫃開著，裡面沒有遺體，只有一雙護理師的白鞋，鞋尖朝外。",
+      "C1": "走廊的燈一盞盞熄滅，只剩盡頭那盞亮著。燈下站著一個白衣身影，推著一張空推床。",
+      "C2": "點滴架上掛著一袋透明液體，滴速和你的心跳一模一樣。治療床旁的呼叫鈴，自己按了下去。",
+      "C3": "工業洗衣機還在轉，滾筒裡翻著一件件白衣。有一件停在玻璃前，胸口的名牌寫著周雅婷。",
+      "C4": "辦公桌上擺著十年前的報紙，頭條是療養院評鑑優等。牆上的獎狀後面，傳來保險箱轉動的聲音。",
+      "C5": "電梯停在地下二層，門開著，轎廂裡亮著燈。樓層顯示跳著數字，從七開始，往下數。",
+      "C6": "整間庫房堆滿銷毀到一半的病歷，碎紙機還插著電。紙屑裡，有一張完整的轉移申請單，簽核欄寫著你的名字。",
+      "C7": "通道的牆上全是推床撞出的痕跡，盡頭有一扇門，門上寫著「轉移出口」。門後傳來救護車的聲音，一遍又一遍。",
+      "H": "牆後竟然有一間值班室，桌上放著一杯還冒熱氣的茶。椅背上掛著一件護理師制服，名牌寫著周雅婷。"
     },
     "flag_beats": {
-      "cabinet_opened": {
-        "mode": "monologue",
-        "text": "藥房領藥單上的簽名欄裡，院長簽下的實驗批號竟與你姊姊失蹤前寄出的最後一封明信片郵戳完全一致。"
-      },
-      "ward7_open": {
+      "seer_gate_open": {
         "mode": "curtain",
-        "title": "中章轉折・受試者 07 號的錄音帶",
+        "title": "第二章・被塗掉名字的人",
         "lines": [
-          "盤式錄音機播放出沙沙的電流聲，接著傳來你再熟悉不過的聲音——不是你姊姊，而是五年前的你自己。",
-          "「如果我忘記了這段錄音，請記住：當年走進七號病房的人是我，姊姊是為了把我換出去，才自願留在地下層承受聲波共振。」",
-          "你可以直接拿走緊急逃生門鑰匙離開，或者深入隱藏病房關閉主共振器，把這棟樓裡所有被囚禁的聲音徹底釋放。"
+          "病歷一頁頁拼起來，真相浮出水面：七號病房的病人被鎮靜、被申請轉移、被推往地下二層，名字被塗掉，家屬只收到一句「已轉院」。",
+          "姊姊查出這一切，把領藥紀錄、轉移單、同意書全存進隨身碟，藏在自己的名牌後面。院長讓她連續值三十天夜班，想讓她自己消失在夜班裡。",
+          "她確實消失了，卻沒有離開。十年來，巡房表上的簽名從未中斷，推床再也推不動——夜班的人還在巡房，等一個人來接她的班。"
         ]
+      },
+      "seer_final_ready": {
+        "mode": "monologue",
+        "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"
+      },
+      "chanter_final_ready": {
+        "mode": "monologue",
+        "text": "唸咒側的儀式就緒了。兩側接上時，任一終局咒都能結束這一切。"
       }
     },
     "endings": {
       "won": {
-        "title": "普通結局・寂靜之外",
+        "title": "普通結局",
         "lines": [
-          "鐵門在身後重重關上，基隆山區的冷雨澆在臉上，你終於重新聽見正常的風聲。",
-          "只是每當深夜戴上耳機，背景底噪裡總會浮現一段極輕的呼喚，像護理站那盞永遠不會熄滅的七號紅燈。"
+          "證據隨身碟交到記者手裡的那天，療養院的拆除工程停了。新聞播出被塗掉名字的病人名單，一個一個，家屬終於知道他們去了哪裡。",
+          "呼叫面板上的七號燈，十年來第一次熄滅。走廊盡頭的白衣身影推著空推床，緩緩走進晨光裡，推床上什麼都沒有了。",
+          "你站在療養院門口，輕輕說了一聲：姊，交班了。風裡傳來呼叫鈴最後響了一次，短短一聲，像一句遲到十年的晚安。"
         ]
       },
       "won_hidden": {
-        "title": "隱藏真結局・終止共振",
+        "title": "隱藏真結局",
         "lines": [
-          "主共振器在覆寫口令下爆出刺眼火花，整棟療養院的廣播同時陷入真正的寂靜。盤式錄音機停在最後一格，掉出一枚刻著姊姊名字的銀色錄音筆。",
-          "走出大門時，東邊海平面剛透出魚肚白。那些被困在雜訊裡二十多年的名字，終於重見天日。"
+          "你們走進牆後值班室，茶還冒著熱氣，錄音筆的紅燈還亮著。你按下播放，姊姊的聲音說：七號病房，申請轉移——轉移到有光的地方。",
+          "你把她的名字寫回巡房表最後一格，簽上今晚的日期，再把交班紀錄本合上。值班室的燈一盞盞熄滅，地下二層的冷氣停了，太平間七號櫃的門，輕輕關上。",
+          "天亮時，證據隨身碟裡的名單全部公開，院長被帶走調查。拆除工地外，有人放了一束花和一張卡片：周雅婷護理師，謝謝妳值了十年的夜班，現在可以下班了。"
         ]
       },
       "lost": {
-        "title": "絕望結局・新的廣播員",
+        "title": "絕望結局",
         "lines": [
-          "你沒能忍住那聲驚呼。長廊裡的腳步聲瞬間逼近，廣播系統發出尖銳的回授音。",
-          "隔夜，下一批誤闖廢墟的探險者聽見護理站傳來溫柔而空洞的廣播——那正是你的聲音。"
+          "你回應了呼叫鈴。推床從走廊盡頭緩緩推來，床面留著一個人形的凹陷，束縛帶一條條自己繫好。",
+          "轉移申請單上，你的名字已經簽好了。電梯往地下二層去，樓層顯示從七開始往下數，數到你聽不見為止。",
+          "從今晚起，巡房表上多了一個簽名，呼叫面板上多了一盞燈。夜班的人又多了一個，而姊姊還在巡房，等下一個來接班的人。"
         ]
       }
     }

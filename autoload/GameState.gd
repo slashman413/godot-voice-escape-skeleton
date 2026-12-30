@@ -14,6 +14,10 @@ var inventory: Array[String] = []
 var sanity: float = 100.0
 var outcome: String = "playing"
 
+var ghost_deadline_ms: int = 0
+var ghost_penalty: float = 8.0
+var _role_views: Dictionary = {}  # solo role-switch returns to your room
+
 var ritual_sync: Node = null
 var rule_engine: Node = null
 
@@ -41,6 +45,8 @@ func apply_loaded_pack(pack_data: Dictionary, broadcast_to_peers: bool = false) 
 	if not roles.has(local_role) and not roles.is_empty():
 		local_role = str(roles[0])
 
+	_role_views.clear()
+	ghost_deadline_ms = 0
 	current_view_id = _default_view_for_role(local_role)
 
 	EventBus.pack_loaded.emit(pack_data)
@@ -54,11 +60,26 @@ func apply_loaded_pack(pack_data: Dictionary, broadcast_to_peers: bool = false) 
 
 
 func set_local_role(role_id: String) -> void:
+	if role_id != local_role and not current_view_id.is_empty():
+		_role_views[local_role] = current_view_id
 	local_role = role_id
 	EventBus.role_changed.emit(role_id)
 	if not active_pack.is_empty():
-		current_view_id = _default_view_for_role(role_id)
+		var remembered := str(_role_views.get(role_id, ""))
+		var views: Dictionary = active_pack.get("views", {})
+		current_view_id = remembered if views.has(remembered) else _default_view_for_role(role_id)
 		EventBus.room_view_changed.emit(current_view_id)
+
+
+func _process(_delta: float) -> void:
+	# Host-authoritative ghost-approach deadline (solo = local host).
+	if outcome != "playing" or not NetworkManager.is_host():
+		return
+	if has_flag("ghost_approaching") and ghost_deadline_ms > 0 and Time.get_ticks_msec() >= ghost_deadline_ms:
+		ghost_deadline_ms = 0
+		NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": "ghost_approaching", "value": false})
+		NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(sanity - ghost_penalty, 0.0, 100.0)})
+		NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": "face", "message": "來不及唸咒——它貼到你臉上了！（理智 -%d）" % int(ghost_penalty)})
 
 
 func switch_local_view(view_id: String) -> void:
@@ -195,7 +216,11 @@ func _host_evaluate_spell(actor_peer_id: int, spell_id: String, confidence: floa
 		"status": status,
 		"actor_peer_id": actor_peer_id,
 	})
-	if status == "step_primed":
+	if status == "already_cast":
+		NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": "這句咒語已經生效過了，不必再唸。", "color": "#a7c4bc"})
+	elif status == "spell_cooldown":
+		NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": "退散咒還在回氣，稍等幾秒再唸。", "color": "#ffd166"})
+	elif status == "step_primed":
 		var solo := NetworkManager.get_peer_count() <= 1
 		NetworkManager.broadcast_from_host({
 			"cmd": "state_toast",

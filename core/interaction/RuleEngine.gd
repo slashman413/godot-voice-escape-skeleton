@@ -24,6 +24,13 @@ func check_conditions(conditions: Array) -> bool:
 			return false
 		if cond.has("docs_at_least") and GameState.doc_count() < int(cond["docs_at_least"]):
 			return false
+		if cond.has("any_flag"):
+			var any_ok := false
+			for k in cond["any_flag"]:
+				if GameState.has_flag(str(k)):
+					any_ok = true
+			if not any_ok:
+				return false
 	return true
 
 
@@ -91,6 +98,40 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 					if sdelta != 0.0:
 						NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(GameState.sanity + sdelta, 0.0, 100.0)})
 					NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": str(eff.get("kind", "shadow")), "message": str(eff.get("message", ""))})
+			"ghost_approach":
+				# Ghost closes in: player has window_sec to chant a ward
+				# spell (either role, solo included) or lose sanity.
+				if not GameState.has_flag("ghost_approaching"):
+					GameState.ghost_deadline_ms = Time.get_ticks_msec() + int(float(eff.get("window_sec", 25.0)) * 1000.0)
+					GameState.ghost_penalty = float(eff.get("penalty", 8.0))
+					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": "ghost_approaching", "value": true})
+					NetworkManager.broadcast_from_host({"cmd": "state_jump_scare", "kind": str(eff.get("kind", "walk")), "message": str(eff.get("message", "鬼魂正在逼近！唸退散咒自救！"))})
+			"dispel_ghost":
+				if GameState.has_flag("ghost_approaching"):
+					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": "ghost_approaching", "value": false})
+					NetworkManager.broadcast_from_host({"cmd": "state_sanity", "value": clampf(GameState.sanity + float(eff.get("sanity", 6.0)), 0.0, 100.0)})
+					NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("message", "退散咒生效，逼近的氣息散去了。")), "color": "#80ed99"})
+				else:
+					NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("idle_message", "退散咒在空氣中散開——現在沒有東西逼近。")), "color": "#a7c4bc"})
+			"sequence_step":
+				var group := str(eff.get("group", "seq"))
+				var prog_key := "seq_" + group + "_progress"
+				var prog := int(GameState.flags.get(prog_key, 0))
+				var step := int(eff.get("step", 0))
+				var total := int(eff.get("total", 3))
+				if step == prog + 1:
+					prog += 1
+					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": prog_key, "value": prog})
+					if prog >= total:
+						NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": str(eff.get("flag", group + "_done")), "value": true})
+						NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "unlock"})
+						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("done_message", "順序對了，機關鬆動了。")), "color": "#80ed99"})
+					else:
+						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("step_message", "有反應……（%d/%d）")) % [prog, total] if str(eff.get("step_message", "")).contains("%") else str(eff.get("step_message", "有反應……")), "color": "#ffd166"})
+				else:
+					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": prog_key, "value": 0})
+					NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "fail"})
+					NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("reset_message", "順序錯了，機關重新鎖死。想想文件裡的順序。")), "color": "#ef476f"})
 			"win_game":
 				var hidden_when: Array = eff.get("hidden_when", [])
 				var is_hidden := not hidden_when.is_empty() and check_conditions(hidden_when)

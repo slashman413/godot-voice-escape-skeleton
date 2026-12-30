@@ -1,0 +1,2570 @@
+{
+  "id": "onsen_ryokan",
+  "title": "山中溫泉旅館：湯煙裡的客人",
+  "subtitle": "住客名簿上多了一個名字，入住日期是明天，退房日期是一百年前。",
+  "lang": "zh-TW",
+  "initial_sanity": 100,
+  "ambience": "amb_taiwan",
+  "documents_total": 16,
+  "intro_title": "霧湯屋・今夜滿房",
+  "intro": "山路因落石封閉，你們投宿進這間百年溫泉旅館「霧湯屋」。女將阿菊婆笑著遞上鑰匙，說今夜只有你們一組客人。可是櫃檯上的住客名簿攤開著，今天的欄位裡，已經多了一個名字——字跡新鮮，墨還沒乾。\n\n見咒者能看見木牌、石壁與湯煙裡浮現的隱字，唸咒者能聽見泉聲底下真正的呼喚。旅館在深夜把兩人分隔在湯屋與客房兩側，只能靠文件與線索拼出真相。單人遊玩時可隨時切換視角，另一人會停在原地等你。\n\n玩法提示：咒語藏在各房間的文件裡，讀完文件再開口唸咒。被湯煙裡的影子逼近時，唸退散咒可以自救，但它只能爭取時間，不能解決根源。最重要的是——絕對不要說出禁忌詞，湯池聽得見，它一直在等有人親口說出那兩個詞。",
+  "roles": [
+    "seer",
+    "chanter"
+  ],
+  "role_start_views": {
+    "seer": "S1",
+    "chanter": "C1"
+  },
+  "views": {
+    "S1": {
+      "title": "玄關大廳（見咒者）",
+      "base_image": "images/s1.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s1",
+          "label": "霧湯屋迎客牌",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件一・霧湯屋迎客牌",
+          "clue_text": "迎客牌寫著霧湯屋創業於一百年前，泉質溫和，湯煙不散，號稱能洗去旅人的疲憊與名字。牌子背面刻著歷代女將的名字，一代一個，從不重複。最下方是現任女將阿菊，刻痕卻比其他名字都淺，像刻的人猶豫了很久。牌角掛著一串木牌鑰匙，少了一支。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_1",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s1",
+          "label": "濕木屐",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "濕木屐",
+          "clue_text": "木屐全是同一個尺寸，鞋底沾著湯屋的硫磺粉。你數了數，剛好十三雙——而今夜的客人，應該只有你們兩個。"
+        },
+        {
+          "id": "nav_s1_to_s2",
+          "label": "櫃檯帳房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "p_seer_1",
+          "label": "拿起石燈籠提燈",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "石燈籠提燈",
+          "item_label": "石燈籠提燈",
+          "visible_if": [
+            {
+              "not_item": "石燈籠提燈"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_seer_2",
+          "label": "濕木屐",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "石燈籠提燈",
+          "consume_item": false,
+          "missing_item_message": "需要先找到石燈籠提燈。",
+          "visible_if": [
+            {
+              "not_flag": "seer_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "S2": {
+      "title": "櫃檯帳房（見咒者）",
+      "base_image": "images/s2.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s2",
+          "label": "住客名簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件二・住客名簿",
+          "clue_text": "名簿記錄著百年來每一位客人，字跡工整，從未塗改。今天的欄位裡有三個名字：你們兩個，以及一個叫雪江的人，入住日期寫著明天，退房日期卻是一百年前。阿菊婆在頁邊寫道：她每年今夜都會來，住一晚，帶走一個名字。今年輪到誰，看誰先答應她的呼喚。名簿的裝訂線裡夾著一張褪色的照片，一名年輕女子站在湯池邊，笑著看鏡頭。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_2",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s2",
+          "label": "住客名簿",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "住客名簿",
+          "clue_text": "你翻到一百年前那一頁，雪江的名字第一次出現，旁邊蓋著霧湯屋初代女將的印章。再往後翻，每一年的同一天，都有她的名字。"
+        },
+        {
+          "id": "nav_s2_to_s1",
+          "label": "← 玄關大廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S1"
+        },
+        {
+          "id": "nav_s2_to_s3",
+          "label": "庭園迴廊 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_onsen_ryokan_S2_S3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "泉源小屋的管理簿封底刻著一組數字：4760。阿菊婆註記：這是神龕石板的密碼，輸入時若聽見湯煙裡有人喚你，不要應答，等聲音散了再繼續。",
+          "when": [
+            {
+              "has_flag": "seer_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_seer_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "4760",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "雪江木牌"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到雪江木牌。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "S3": {
+      "title": "庭園迴廊（見咒者）",
+      "base_image": "images/s3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s3",
+          "label": "庭園石碑拓本",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件三・庭園石碑拓本",
+          "clue_text": "拓本拓的是庭園深處的石碑，碑文記載霧湯屋開業那年山崩，泉眼被埋，初代女將雪江向山神許願，以自己的名字換泉水湧出，救了受困的客人。碑文最後一句被鑿掉了，只剩拓本邊緣的註記：名字押在湯底，百年為期；期滿之夜，須有人把名字還給她，否則由新客抵償。今年，正是第一百年。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_3",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s3",
+          "label": "石燈籠",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "石燈籠",
+          "clue_text": "燈籠裡的火是青色的，湊近看，火焰中浮著細小的字：湯煙散盡，木牌顯字。你眨眨眼，字又散成煙了。"
+        },
+        {
+          "id": "nav_s3_to_s2",
+          "label": "← 櫃檯帳房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "nav_s3_to_s4",
+          "label": "湯屋前廳 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "p_seer_5",
+          "label": "石燈籠",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "雪江木牌",
+          "consume_item": false,
+          "missing_item_message": "需要雪江木牌，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "S4": {
+      "title": "湯屋前廳（見咒者）",
+      "base_image": "images/s4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s4",
+          "label": "湯屋守則",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件四・湯屋守則",
+          "clue_text": "守則寫著：入湯前須把名字寫在木牌上掛好，出湯時取回，名字才算完整。若聽見湯煙裡有人喚你的名字，不可應答，不可回頭。守則最後一條是阿菊婆補寫的：若木牌上的名字自己變了，立刻離開湯屋，來櫃檯找我——如果我還記得自己是誰的話。木牌牆上，有兩塊新木牌正輕輕晃動，上面是你們的名字。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_4",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s4",
+          "label": "名字木牌牆",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "名字木牌牆",
+          "clue_text": "木牌多到數不清，年代從百年前排到今天。你找到雪江的那塊，木紋裡滲著水，摸起來是溫的，像剛從湯裡撈出來。"
+        },
+        {
+          "id": "nav_s4_to_s3",
+          "label": "← 庭園迴廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3"
+        },
+        {
+          "id": "nav_s4_to_s5",
+          "label": "露天湯池 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5",
+          "when": [
+            {
+              "has_flag": "seer_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「湯煙散盡，木牌顯字」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_seer_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "seer_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「湯煙散盡，木牌顯字」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "S5": {
+      "title": "露天湯池（見咒者）",
+      "base_image": "images/s5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s5",
+          "label": "湯池維護記錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件五・湯池維護記錄",
+          "clue_text": "記錄說湯池每十年清一次底，每次都撈起同一塊刻著雪江二字的石頭，丟回山裡，隔天又出現在池底。阿菊婆寫道：她不是在作祟，她是在等期滿。可是等了一百年，她已經忘記自己在等什麼，只記得每年今夜要帶走一個名字，證明自己還存在。記錄末尾附著退散水影的口訣：屏息凝神，退避水影。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_5",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s5",
+          "label": "湯池邊的石頭",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "湯池邊的石頭",
+          "clue_text": "石頭上刻著雪江二字，筆畫被泉水磨得圓潤。你握住它，水面霧氣忽然散開一瞬，對岸站著一名女子，朝你點了點頭。"
+        },
+        {
+          "id": "nav_s5_to_s4",
+          "label": "← 湯屋前廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "nav_s5_to_s6",
+          "label": "泉源小屋 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_onsen_ryokan_S5_S6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_7",
+          "label": "拿起湯屋守則",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "湯屋守則",
+          "item_label": "湯屋守則",
+          "visible_if": [
+            {
+              "not_item": "湯屋守則"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起湯屋守則的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_seer_8",
+          "label": "露天湯池的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "onsen_ryokan_seer",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_seer_10",
+          "label": "露天湯池深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "onsen_ryokan_seer",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_seer",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "神龕祭祀記錄與酒窖封存記錄互相印證：湯底石室的機關須依序操作——先露天湯池的舊開關，再泉源小屋的舊開關，最後露天湯池深處的舊開關。錯一步，湯煙就會變濃，呼喚聲也會變近。"
+        }
+      ]
+    },
+    "S6": {
+      "title": "泉源小屋（見咒者）",
+      "base_image": "images/s6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s6",
+          "label": "泉源管理簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件六・泉源管理簿",
+          "clue_text": "管理簿記載泉眼的水量百年來從未減少，只在每年今夜短暫停湧，像山在屏息。歷代女將的照片一字排開，每個人都在同一個年紀接任、同一個年紀老去，唯獨初代雪江的照片永遠年輕。阿菊婆在簿末寫道：我們守的不是泉，是她的名字；名字還回去，泉還會在，只是湯煙會散。簿子夾著開門的口訣抄本：簾幕輕啟，泉聲引路。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_6",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s6",
+          "label": "歷代女將照片牆",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "歷代女將照片牆",
+          "clue_text": "照片裡的女將們全都看著同一個方向——湯池的方向。最後一張是阿菊婆年輕時，她身旁站著一個模糊的人影，臉被湯煙遮住。"
+        },
+        {
+          "id": "nav_s6_to_s5",
+          "label": "← 露天湯池",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5"
+        },
+        {
+          "id": "nav_s6_to_s7",
+          "label": "女將私室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7",
+          "when": [
+            {
+              "has_flag": "seer_ch2_done"
+            },
+            {
+              "has_flag": "seer_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_seer_9",
+          "label": "泉源小屋的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "onsen_ryokan_seer",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_seer_11",
+          "label": "歷代女將照片牆",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "湯屋守則",
+          "consume_item": false,
+          "missing_item_message": "需要湯屋守則。",
+          "when": [
+            {
+              "has_flag": "seer_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_seer_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "seer_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "seer_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "S7": {
+      "title": "女將私室（見咒者）",
+      "base_image": "images/s7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s7",
+          "label": "阿菊的信",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件七・阿菊的信",
+          "clue_text": "信是寫給下一任女將的，阿菊婆說，她守了霧湯屋六十年，每年今夜都替雪江在名簿上留一個位置。今年是第一百年，期滿之夜，必須由兩位客人同時還名：一人在湯側唸出她的名字，一人在房側合上名簿。她寫道：我老了，記性也快被湯煙帶走了，若今夜不成，明年名簿上多出的名字，就會是我。信末附著湯側還名咒：名簿合上，客人離館。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_7",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s7",
+          "label": "兩副碗筷",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "兩副碗筷",
+          "clue_text": "其中一副碗筷前放著一張小卡，寫著雪江様。碗裡的湯還冒著熱氣，湯麵上浮著一片花瓣，形狀像一個字。"
+        },
+        {
+          "id": "nav_s7_to_s6",
+          "label": "← 泉源小屋",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6"
+        },
+        {
+          "id": "nav_s7_to_s8",
+          "label": "神龕儲藏室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "p_seer_13",
+          "label": "拿起湯底石碑拓本",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "湯底石碑拓本",
+          "item_label": "湯底石碑拓本",
+          "visible_if": [
+            {
+              "not_item": "湯底石碑拓本"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_onsen_ryokan_seer_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 13
+        }
+      ]
+    },
+    "S8": {
+      "title": "神龕儲藏室（見咒者）",
+      "base_image": "images/s8.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s8",
+          "label": "神龕祭祀記錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件八・神龕祭祀記錄",
+          "clue_text": "記錄說歷代女將每年今夜都會在神龕前祭祀，唸一遍雪江的名字，讓她記得自己是誰。今年的記錄還沒寫，只留下一行阿菊婆的字：今夜若有客人願意幫忙，請帶他們去湯底石室，那裡有她真正的名字。神龕下方壓著一塊石板，石板上的刻痕與湯池邊的石頭一模一樣。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_8",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s8",
+          "label": "小神龕",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "小神龕",
+          "clue_text": "龕裡供的不是神像，是一塊寫著雪江二字的木牌，牌前放著新鮮的白花。你靠近時，花瓣輕輕顫動，像有人在龕後呼吸。"
+        },
+        {
+          "id": "nav_s8_to_s7",
+          "label": "← 女將私室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7"
+        },
+        {
+          "id": "p_seer_14",
+          "label": "小神龕",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "湯底石碑拓本",
+          "consume_item": false,
+          "missing_item_message": "需要湯底石碑拓本。",
+          "visible_if": [
+            {
+              "not_flag": "seer_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_seer_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「名簿合上，客人離館」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_s8_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "C1": {
+      "title": "客房走廊（唸咒者）",
+      "base_image": "images/c1.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c1",
+          "label": "客房分配表",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件九・客房分配表",
+          "clue_text": "分配表顯示今夜所有客房都已入住，住客姓名欄卻全是同一個名字：雪江。阿菊婆在表尾註記：她每年只住一間房，但影子會住滿整棟樓；聽見隔壁房有人喚你，不要應答，那是她在試名字。分配表背面畫著旅館平面圖，湯池下方被圈了起來，標著石室二字。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_9",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c1",
+          "label": "透光的門縫",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "透光的門縫",
+          "clue_text": "你蹲下看門縫，裡面有人影停在門後，與你隔門相對。影子輕輕敲了三下門，像在問：可以進來嗎？"
+        },
+        {
+          "id": "nav_c1_to_c2",
+          "label": "椿花之間 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "p_chanter_1",
+          "label": "拿起心燈燭台",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "心燈燭台",
+          "item_label": "心燈燭台",
+          "visible_if": [
+            {
+              "not_item": "心燈燭台"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_chanter_2",
+          "label": "透光的門縫",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "心燈燭台",
+          "consume_item": false,
+          "missing_item_message": "需要先找到心燈燭台。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "C2": {
+      "title": "椿花之間（唸咒者）",
+      "base_image": "images/c2.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c2",
+          "label": "客房留言本",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十・客房留言本",
+          "clue_text": "留言本裡是歷年客人的留言，大多稱讚湯泉與料理，唯獨每年同一天的留言，字跡全都相同：謝謝招待，我的名字借放一晚。最近一則是去年的，寫道：今年也沒等到還名的人，明年再來。留言本夾著一張明信片，寄件人是雪江，收件地址是霧湯屋，郵戳是一百年前。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_10",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c2",
+          "label": "枕邊的木牌",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "枕邊的木牌",
+          "clue_text": "木牌上是你們的名字，字跡卻不是你們的。你翻過木牌，背面刻著小字：名字借放中，期滿歸還。"
+        },
+        {
+          "id": "nav_c2_to_c1",
+          "label": "← 客房走廊",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C1"
+        },
+        {
+          "id": "nav_c2_to_c3",
+          "label": "宴會大廳 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_onsen_ryokan_C2_C3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "酒窖封存記錄的最後一頁印著一組數字，被紅筆圈了起來：5910。旁邊是阿菊婆的字：這是別館封條的密碼，開門前先確認，門後哼歌的聲音停了沒有。",
+          "when": [
+            {
+              "has_flag": "chanter_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_chanter_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "5910",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "客房木牌鑰匙"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到客房木牌鑰匙。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "C3": {
+      "title": "宴會大廳（唸咒者）",
+      "base_image": "images/c3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c3",
+          "label": "宴會菜單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十一・宴會菜單",
+          "clue_text": "菜單是百年前的開業宴席菜單，每年今夜原樣重現，據說是雪江生前最後主持的宴席。阿菊婆在菜單背面寫道：她記得每一道菜，記得每位客人的座位，唯獨記不得自己的臉。若有人能唸出她的全名，她就能想起自己是誰。菜單邊緣用小字抄著自救口訣：不答呼喚，守住心燈。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_11",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c3",
+          "label": "無人的長桌",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "無人的長桌",
+          "clue_text": "主位前放著一張名牌，寫著雪江。你走近時，桌上的燭火齊齊向你傾斜，像滿座客人同時轉頭看你。"
+        },
+        {
+          "id": "nav_c3_to_c2",
+          "label": "← 椿花之間",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "nav_c3_to_c4",
+          "label": "廚房後場 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "p_chanter_5",
+          "label": "無人的長桌",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "客房木牌鑰匙",
+          "consume_item": false,
+          "missing_item_message": "需要客房木牌鑰匙，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "C4": {
+      "title": "廚房後場（唸咒者）",
+      "base_image": "images/c4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c4",
+          "label": "廚房交班簿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十二・廚房交班簿",
+          "clue_text": "交班簿記錄著每年的宴席準備，最後一頁是阿菊婆的字：今夜的菜是替她做的，也是替你們做的，吃了湯屋的菜，名字就借放成功了一半，所以——什麼都不要吃。簿子夾層裡有一張舊照片，雪江站在廚房裡，圍裙上繡著她的全名：霧島雪江。照片背面寫著：全名只有家人能唸，唸的人必須心甘情願。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_12",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c4",
+          "label": "燉湯的鍋",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "燉湯的鍋",
+          "clue_text": "鍋蓋被蒸氣頂得輕輕跳動，湯麵上浮著的字時隱時現。你屏住呼吸湊近，字跡拼出半句話：還差一點。"
+        },
+        {
+          "id": "nav_c4_to_c3",
+          "label": "← 宴會大廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3"
+        },
+        {
+          "id": "nav_c4_to_c5",
+          "label": "員工宿舍 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5",
+          "when": [
+            {
+              "has_flag": "chanter_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「簾幕輕啟，泉聲引路」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_chanter_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "chanter_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「簾幕輕啟，泉聲引路」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "C5": {
+      "title": "員工宿舍（唸咒者）",
+      "base_image": "images/c5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c5",
+          "label": "員工名冊",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十三・員工名冊",
+          "clue_text": "名冊記載霧湯屋百年來的員工，每個人都在同一個日子到職、同一天離職，唯獨初代女將雪江的離職欄空白至今。阿菊婆註記：她不是不走，是走不了；名字押在湯底，人就只能留在湯煙裡。今年期滿，若無人還名，她就會從名冊上徹底消失，連影子都不剩。名冊最後一頁藏著房側的還名咒：晨鐘敲響，山霧退去。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_13",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c5",
+          "label": "空著的床鋪",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "空著的床鋪",
+          "clue_text": "空床的枕邊放著一面小鏡子，鏡面蒙著霧。你擦了擦，鏡中出現一名年輕女子站在你身後，嘴型像在說謝謝。"
+        },
+        {
+          "id": "nav_c5_to_c4",
+          "label": "← 廚房後場",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "nav_c5_to_c6",
+          "label": "地下酒窖 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_onsen_ryokan_C5_C6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_7",
+          "label": "拿起員工名冊",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "員工名冊",
+          "item_label": "員工名冊",
+          "visible_if": [
+            {
+              "not_item": "員工名冊"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起員工名冊的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_chanter_8",
+          "label": "員工宿舍的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "onsen_ryokan_chanter",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_chanter_10",
+          "label": "員工宿舍深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "onsen_ryokan_chanter",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_chanter",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "客房分配表背面畫著三個圖示，順序與宴會大廳燭火傾斜的方向相同：先員工宿舍的舊開關，再地下酒窖的舊開關，最後員工宿舍深處的舊開關。阿菊婆註記：照順序來，門才會開。"
+        }
+      ]
+    },
+    "C6": {
+      "title": "地下酒窖（唸咒者）",
+      "base_image": "images/c6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c6",
+          "label": "酒窖封存記錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十四・酒窖封存記錄",
+          "clue_text": "記錄說開業那年封存的酒，要等雪江離館那天才開封，歷代女將每年今夜都會下來看一眼。今年的記錄是阿菊婆寫的：酒還在，甕上的名字還在，今夜若能開封，霧湯屋就真正滿一百年了。記錄背面標著三處機關的位置，須依序操作才能打開通往湯底石室的門。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_14",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c6",
+          "label": "百年酒甕",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "百年酒甕",
+          "clue_text": "酒甕封紙上寫著霧島雪江四個字，墨色如新。你輕敲甕身，裡面傳來液體晃動的聲音，像有人在裡面翻身。"
+        },
+        {
+          "id": "nav_c6_to_c5",
+          "label": "← 員工宿舍",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5"
+        },
+        {
+          "id": "nav_c6_to_c7",
+          "label": "封閉的別館 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7",
+          "when": [
+            {
+              "has_flag": "chanter_ch2_done"
+            },
+            {
+              "has_flag": "chanter_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_chanter_9",
+          "label": "地下酒窖的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "onsen_ryokan_chanter",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_chanter_11",
+          "label": "百年酒甕",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "員工名冊",
+          "consume_item": false,
+          "missing_item_message": "需要員工名冊。",
+          "when": [
+            {
+              "has_flag": "chanter_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_chanter_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "chanter_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "chanter_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "C7": {
+      "title": "封閉的別館（唸咒者）",
+      "base_image": "images/c7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c7",
+          "label": "別館封閉記錄",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十五・別館封閉記錄",
+          "clue_text": "記錄記載，山崩那夜雪江把客人全數安置到別館，自己留在湯屋向山神許願，泉水才重新湧出。客人獲救，她的名字卻被押進湯底，從此每年今夜以客人的身分回來，住一晚，帶走一個名字，證明自己還被記得。記錄最後寫著：還名須兩人同時，一人在湯側唸全名，一人在房側合名簿，順序不可顛倒。封條後，木屐聲停在門邊，像在等你開口。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_15",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c7",
+          "label": "貼著封條的門",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "貼著封條的門",
+          "clue_text": "封條上寫著雪江二字，筆跡與名簿上的一模一樣。你把耳朵貼上門，聽見裡面有人輕聲哼著湯池邊的那首歌。"
+        },
+        {
+          "id": "nav_c7_to_c6",
+          "label": "← 地下酒窖",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6"
+        },
+        {
+          "id": "p_chanter_13",
+          "label": "拿起住客名簿",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "住客名簿",
+          "item_label": "住客名簿",
+          "visible_if": [
+            {
+              "not_item": "住客名簿"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_onsen_ryokan_chanter_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 13
+        },
+        {
+          "id": "p_chanter_14",
+          "label": "貼著封條的門",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "住客名簿",
+          "consume_item": false,
+          "missing_item_message": "需要住客名簿。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_chanter_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「晨鐘敲響，山霧退去」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_c7_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
+            }
+          ]
+        }
+      ]
+    },
+    "H": {
+      "title": "湯底石室（隱藏）",
+      "base_image": "images/h.jpg",
+      "hotspots": [
+        {
+          "id": "doc_h",
+          "label": "霧湯屋百年史",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十六・霧湯屋百年史",
+          "clue_text": "百年史記載，霧島雪江開業那年以自己的名字向山神換泉，救下受困客人，約定期滿百年，由心甘情願的客人把名字還給她。歷代女將守著約定，每年在名簿上替她留一個位置，等還名的人出現。今年正是第一百年，今夜的客人，就是你們。百年史最後一頁是空白的，標題寫著：今夜，由你們寫完。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_onsen_ryokan_16",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_h",
+          "label": "刻滿名字的石碑",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "刻滿名字的石碑",
+          "clue_text": "石碑上刻著百年來被借放的名字，最上方是霧島雪江四個字，刻痕最深。你伸手觸摸，泉水從刻痕裡滲出，溫熱得像眼淚。"
+        },
+        {
+          "id": "nav_h_to_s8",
+          "label": "← 神龕儲藏室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "nav_h_to_c7",
+          "label": "封閉的別館 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7"
+        }
+      ]
+    }
+  },
+  "spells": [
+    {
+      "id": "onsen_ryokan_seer_unlock",
+      "display_text": "湯煙散盡，木牌顯字",
+      "keywords": [
+        "湯煙",
+        "顯字"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "seer_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，見咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "onsen_ryokan_chanter_unlock",
+      "display_text": "簾幕輕啟，泉聲引路",
+      "keywords": [
+        "簾幕",
+        "引路"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "chanter_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，唸咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "onsen_ryokan_seer_ward",
+      "display_text": "屏息凝神，退避水影",
+      "keywords": [
+        "屏息",
+        "退避"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "onsen_ryokan_chanter_ward",
+      "display_text": "不答呼喚，守住心燈",
+      "keywords": [
+        "不答",
+        "心燈"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "onsen_ryokan_seer_final",
+      "display_text": "名簿合上，客人離館",
+      "keywords": [
+        "名簿",
+        "離館"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "湯側唸出還名咒的同一刻，房側的晨鐘咒也落下最後一個字。湯煙緩緩散開，哼歌聲停在最後一個音，長長地吐出一口氣，像一百年來第一次能好好呼吸。\n\n名簿上的名字一個接一個淡去，最後只剩雪江二字，化作一片花瓣落在櫃檯上。阿菊婆站在玄關，笑著說：她走了，這次是真的走了。\n\n天亮時山路重新開通，你們走出霧湯屋，身後湯煙散盡，泉水依舊溫熱。名簿翻到新的一頁，今夜的欄位空白，只等下一位真正的客人。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們在湯底石室找到了刻滿名字的石碑，也讀完了百年史的最後一頁。當全名被完整唸出，石碑上的名字一個接一個亮起，又一個接一個熄滅，像滿天星子落回山裡。\n\n雪江站在湯池邊，第一次看清自己的臉。她向你們深深鞠躬，轉身走進晨霧，木屐聲漸行漸遠，最後只剩泉聲。阿菊婆開封了百年酒甕，說這是霧湯屋真正的一百歲生日。\n\n你們離開時，阿菊婆遞上兩塊木牌，上面是你們的名字，背面刻著小字：名字完整歸還，歡迎再來。山路的霧散了，湯煙在身後升起，像有人揮手道別。"
+        }
+      ]
+    },
+    {
+      "id": "onsen_ryokan_chanter_final",
+      "display_text": "晨鐘敲響，山霧退去",
+      "keywords": [
+        "晨鐘",
+        "退去"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "湯側唸出還名咒的同一刻，房側的晨鐘咒也落下最後一個字。湯煙緩緩散開，哼歌聲停在最後一個音，長長地吐出一口氣，像一百年來第一次能好好呼吸。\n\n名簿上的名字一個接一個淡去，最後只剩雪江二字，化作一片花瓣落在櫃檯上。阿菊婆站在玄關，笑著說：她走了，這次是真的走了。\n\n天亮時山路重新開通，你們走出霧湯屋，身後湯煙散盡，泉水依舊溫熱。名簿翻到新的一頁，今夜的欄位空白，只等下一位真正的客人。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們在湯底石室找到了刻滿名字的石碑，也讀完了百年史的最後一頁。當全名被完整唸出，石碑上的名字一個接一個亮起，又一個接一個熄滅，像滿天星子落回山裡。\n\n雪江站在湯池邊，第一次看清自己的臉。她向你們深深鞠躬，轉身走進晨霧，木屐聲漸行漸遠，最後只剩泉聲。阿菊婆開封了百年酒甕，說這是霧湯屋真正的一百歲生日。\n\n你們離開時，阿菊婆遞上兩塊木牌，上面是你們的名字，背面刻著小字：名字完整歸還，歡迎再來。山路的霧散了，湯煙在身後升起，像有人揮手道別。"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "role": "seer",
+      "no": 1,
+      "room": "S1",
+      "hotspot": "p_seer_1"
+    },
+    {
+      "role": "seer",
+      "no": 2,
+      "room": "S1",
+      "hotspot": "p_seer_2"
+    },
+    {
+      "role": "seer",
+      "no": 3,
+      "room": "S2",
+      "hotspot": "p_seer_3"
+    },
+    {
+      "role": "seer",
+      "no": 4,
+      "room": "S2",
+      "hotspot": "p_seer_4"
+    },
+    {
+      "role": "seer",
+      "no": 5,
+      "room": "S3",
+      "hotspot": "p_seer_5"
+    },
+    {
+      "role": "seer",
+      "no": 6,
+      "room": "S4",
+      "hotspot": "p_seer_6"
+    },
+    {
+      "role": "seer",
+      "no": 7,
+      "room": "S5",
+      "hotspot": "p_seer_7"
+    },
+    {
+      "role": "seer",
+      "no": 8,
+      "room": "S5",
+      "hotspot": "p_seer_8"
+    },
+    {
+      "role": "seer",
+      "no": 9,
+      "room": "S6",
+      "hotspot": "p_seer_9"
+    },
+    {
+      "role": "seer",
+      "no": 10,
+      "room": "S5",
+      "hotspot": "p_seer_10"
+    },
+    {
+      "role": "seer",
+      "no": 11,
+      "room": "S6",
+      "hotspot": "p_seer_11"
+    },
+    {
+      "role": "seer",
+      "no": 12,
+      "room": "S6",
+      "hotspot": "p_seer_12"
+    },
+    {
+      "role": "seer",
+      "no": 13,
+      "room": "S7",
+      "hotspot": "p_seer_13"
+    },
+    {
+      "role": "seer",
+      "no": 14,
+      "room": "S8",
+      "hotspot": "p_seer_14"
+    },
+    {
+      "role": "seer",
+      "no": 15,
+      "room": "S8",
+      "hotspot": "p_seer_15"
+    },
+    {
+      "role": "chanter",
+      "no": 1,
+      "room": "C1",
+      "hotspot": "p_chanter_1"
+    },
+    {
+      "role": "chanter",
+      "no": 2,
+      "room": "C1",
+      "hotspot": "p_chanter_2"
+    },
+    {
+      "role": "chanter",
+      "no": 3,
+      "room": "C2",
+      "hotspot": "p_chanter_3"
+    },
+    {
+      "role": "chanter",
+      "no": 4,
+      "room": "C2",
+      "hotspot": "p_chanter_4"
+    },
+    {
+      "role": "chanter",
+      "no": 5,
+      "room": "C3",
+      "hotspot": "p_chanter_5"
+    },
+    {
+      "role": "chanter",
+      "no": 6,
+      "room": "C4",
+      "hotspot": "p_chanter_6"
+    },
+    {
+      "role": "chanter",
+      "no": 7,
+      "room": "C5",
+      "hotspot": "p_chanter_7"
+    },
+    {
+      "role": "chanter",
+      "no": 8,
+      "room": "C5",
+      "hotspot": "p_chanter_8"
+    },
+    {
+      "role": "chanter",
+      "no": 9,
+      "room": "C6",
+      "hotspot": "p_chanter_9"
+    },
+    {
+      "role": "chanter",
+      "no": 10,
+      "room": "C5",
+      "hotspot": "p_chanter_10"
+    },
+    {
+      "role": "chanter",
+      "no": 11,
+      "room": "C6",
+      "hotspot": "p_chanter_11"
+    },
+    {
+      "role": "chanter",
+      "no": 12,
+      "room": "C6",
+      "hotspot": "p_chanter_12"
+    },
+    {
+      "role": "chanter",
+      "no": 13,
+      "room": "C7",
+      "hotspot": "p_chanter_13"
+    },
+    {
+      "role": "chanter",
+      "no": 14,
+      "room": "C7",
+      "hotspot": "p_chanter_14"
+    },
+    {
+      "role": "chanter",
+      "no": 15,
+      "room": "C7",
+      "hotspot": "p_chanter_15"
+    }
+  ],
+  "hints": [
+    {
+      "until_flag": "seer_lit",
+      "when": [],
+      "levels": [
+        "見咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿石燈籠提燈，選中道具後點起點房間的濕木屐。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch1_ready",
+      "when": [
+        {
+          "has_flag": "seer_lit"
+        }
+      ],
+      "levels": [
+        "見咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 4760），開鎖拿雪江木牌，到第三間房使用。鬼逼近時唸退散咒「屏息凝神，退避水影」。"
+      ]
+    },
+    {
+      "until_flag": "seer_gate_open",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "levels": [
+        "見咒側封印門要用開封咒。",
+        "唸「湯煙散盡，木牌顯字」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch2_done",
+      "when": [
+        {
+          "has_flag": "seer_gate_open"
+        }
+      ],
+      "levels": [
+        "見咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿湯屋守則，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "seer_final_ready",
+      "when": [
+        {
+          "has_flag": "seer_ch2_done"
+        }
+      ],
+      "levels": [
+        "見咒側最深處拿終局道具並使用。",
+        "拿湯底石碑拓本到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "chanter_lit",
+      "when": [],
+      "levels": [
+        "唸咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿心燈燭台，選中道具後點起點房間的透光的門縫。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch1_ready",
+      "when": [
+        {
+          "has_flag": "chanter_lit"
+        }
+      ],
+      "levels": [
+        "唸咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 5910），開鎖拿客房木牌鑰匙，到第三間房使用。鬼逼近時唸退散咒「不答呼喚，守住心燈」。"
+      ]
+    },
+    {
+      "until_flag": "chanter_gate_open",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "levels": [
+        "唸咒側封印門要用開封咒。",
+        "唸「簾幕輕啟，泉聲引路」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch2_done",
+      "when": [
+        {
+          "has_flag": "chanter_gate_open"
+        }
+      ],
+      "levels": [
+        "唸咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿員工名冊，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "chanter_final_ready",
+      "when": [
+        {
+          "has_flag": "chanter_ch2_done"
+        }
+      ],
+      "levels": [
+        "唸咒側最深處拿終局道具並使用。",
+        "拿住客名簿到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "levels": [
+        "兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"
+      ]
+    }
+  ],
+  "taboos": [
+    {
+      "id": "curse_onsen_ryokan",
+      "words": [
+        "浴衣",
+        "早餐"
+      ],
+      "sanity_penalty": 15
+    }
+  ],
+  "story": {
+    "prologue": {
+      "title": "第一章・滿房之夜",
+      "shared_lines": [
+        "山路封閉的夜裡，你們投宿進百年溫泉旅館霧湯屋。女將阿菊婆說今夜只有你們一組客人，可是玄關的木屐有十三雙，宴會大廳擺著十幾副碗筷，住客名簿上還多了一個名字。",
+        "深夜湯煙瀰漫整棟旅館，見咒者被引向湯屋一側，唸咒者留在客房一側，兩人隔著霧氣看見彼此，聲音卻傳不過去。湯池方向傳來哼歌聲，客房走廊的門縫下有人影走動。",
+        "名簿上的名字叫雪江，入住日期是明天，退房日期是一百年前。文件警告：她每年今夜帶走一個名字，今年輪到誰，看誰先答應她的呼喚。你們必須在天亮前，弄清她到底在等什麼。"
+      ],
+      "role_intro": {
+        "seer": "你站在湯屋前廳，手裡多了一盞石燈籠提燈。木牌、石壁與湯煙裡浮現著只有你看得見的隱字，像有人一百年來一直在這裡寫信，等一個讀得懂的人。",
+        "chanter": "你留在客房一側，耳邊除了泉聲，還有一層更低的呼喚，像有人在湯煙底下輕聲說話。那是真正的雪江——她在等一個聽得見她的人。"
+      }
+    },
+    "room_whispers": {
+      "S1": "玄關的鞋櫃整齊擺著十幾雙木屐，全是濕的，像剛有人從湯屋走出來。",
+      "S2": "算盤停在一個奇怪的數字上。住客名簿自己翻了一頁，停在今天。",
+      "S3": "迴廊外的庭園霧氣瀰漫，石燈籠一盞盞亮著，照出一條通往湯屋的小徑。",
+      "S4": "前廳掛滿了木牌，每塊木牌上寫著一個名字，輕輕相撞，發出細碎的聲響。",
+      "S5": "湯池水面霧氣翻湧，看不見對岸。水聲底下，有人在輕輕哼著古老的歌。",
+      "S6": "小屋裡泉水汩汩湧出，蒸氣中瀰漫著硫磺味。牆上掛著歷代女將的照片。",
+      "S7": "私室裡點著一盞小燈，桌上放著兩副碗筷，像在等誰一起用膳。",
+      "S8": "儲藏室深處供著小小的神龕，龕前擺著百年來的木牌，整齊得像一座小小的墓園。",
+      "C1": "走廊兩側的房門全關著，門縫下透出燈光，還有人影走動的影子。",
+      "C2": "你們的客房裡，被褥已經鋪好，枕邊放著兩塊寫好名字的木牌。",
+      "C3": "大廳擺著長桌與十幾副碗筷，菜餚熱氣騰騰，卻沒有一個客人。",
+      "C4": "廚房爐火正旺，鍋裡燉著湯，香氣裡混著硫磺味。牆上掛著一排舊圍裙。",
+      "C5": "宿舍裡十幾張床鋪整齊，床頭都放著寫了名字的木牌，唯獨一張床是空的。",
+      "C6": "酒窖裡整排酒甕封著紅紙，紙上寫著年份，最早的一甕是一百年前封的。",
+      "C7": "別館是山崩那年受損的舊館，門上貼著封條，裡面卻傳來木屐走動的聲音。",
+      "H": "石室在湯池正下方，牆壁滲著溫熱的泉水，中央供著一塊刻滿名字的石碑。"
+    },
+    "flag_beats": {
+      "seer_gate_open": {
+        "mode": "curtain",
+        "title": "第二章・湯煙裡的客人",
+        "lines": [
+          "文件拼出了一百年前的那一夜：山崩埋住泉眼，初代女將霧島雪江以自己的名字向山神換泉，救下所有受困客人。名字被押進湯底，她從此只能以客人的身分，每年今夜回來住一晚。",
+          "歷代女將守著約定，每年在名簿上替她留一個位置。可是等了一百年，雪江已經忘記自己在等什麼，只記得要帶走一個名字，證明自己還被記得。阿菊婆守了六十年，記性也快被湯煙帶走了。",
+          "今年是第一百年，期滿之夜。還名的方法被拆成兩半，一半藏在湯側，一半藏在房側，必須由兩位客人同時完成。你們忽然明白：今夜被選中的不是祭品，而是還名的人。"
+        ]
+      },
+      "seer_final_ready": {
+        "mode": "monologue",
+        "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"
+      },
+      "chanter_final_ready": {
+        "mode": "monologue",
+        "text": "唸咒側的儀式就緒了。兩側接上時，任一終局咒都能結束這一切。"
+      }
+    },
+    "endings": {
+      "won": {
+        "title": "普通結局",
+        "lines": [
+          "湯側唸出還名咒的同一刻，房側的晨鐘咒也落下最後一個字。湯煙緩緩散開，哼歌聲停在最後一個音，長長地吐出一口氣，像一百年來第一次能好好呼吸。",
+          "名簿上的名字一個接一個淡去，最後只剩雪江二字，化作一片花瓣落在櫃檯上。阿菊婆站在玄關，笑著說：她走了，這次是真的走了。",
+          "天亮時山路重新開通，你們走出霧湯屋，身後湯煙散盡，泉水依舊溫熱。名簿翻到新的一頁，今夜的欄位空白，只等下一位真正的客人。"
+        ]
+      },
+      "won_hidden": {
+        "title": "隱藏真結局",
+        "lines": [
+          "你們在湯底石室找到了刻滿名字的石碑，也讀完了百年史的最後一頁。當全名被完整唸出，石碑上的名字一個接一個亮起，又一個接一個熄滅，像滿天星子落回山裡。",
+          "雪江站在湯池邊，第一次看清自己的臉。她向你們深深鞠躬，轉身走進晨霧，木屐聲漸行漸遠，最後只剩泉聲。阿菊婆開封了百年酒甕，說這是霧湯屋真正的一百歲生日。",
+          "你們離開時，阿菊婆遞上兩塊木牌，上面是你們的名字，背面刻著小字：名字完整歸還，歡迎再來。山路的霧散了，湯煙在身後升起，像有人揮手道別。"
+        ]
+      },
+      "lost": {
+        "title": "絕望結局",
+        "lines": [
+          "天亮前，你們其中一人的名字被完整地喚了出來。身體先於意識應了一聲，湯煙湧上來，木牌上的名字悄悄換成了雪江。",
+          "名簿合上時，今天的欄位只剩一個名字。阿菊婆站在櫃檯後，看著你們的眼神變得陌生——她已經不記得今夜來過客人了。",
+          "從今夜起，霧湯屋的名簿上多了一個名字，湯煙裡多了一個哼歌的聲音。明年今夜，下一組客人若聽見有人喚他們的名字，那會是你們的聲音。"
+        ]
+      }
+    }
+  }
+}

@@ -1,50 +1,113 @@
 {
   "id": "taiwan_old_house",
   "title": "台灣老宅：阿嬤的名字",
-  "subtitle": "歸鄉者與井裡的聲音",
+  "subtitle": "台灣老宅・井裡學人說話的東西",
   "lang": "zh-TW",
   "initial_sanity": 100,
   "ambience": "amb_taiwan",
-  "documents_total": 8,
-  "intro_title": "歸鄉",
-  "intro": "十年沒回老宅了。\n\n三天前你收到一封沒有署名的信，只有一句話：「妳阿嬤把名字留在屋裡，趁它還沒學會，回去拿。」\n\n阿嬤過世時，村裡沒有人記得她的全名——連戶政資料上都只剩下「林門陳氏」。雨下個不停，神明廳的香是冷的。\n\n（探索房間、收集文件拼湊真相；咒語被拆散藏在文件裡，需要你自己組合。別說禁忌詞。）",
+  "documents_total": 16,
+  "intro_title": "回老宅的那一夜",
+  "intro": "阿嬤陳阿緞過世後的第七天，你回到台南鄉下的老宅整理遺物。神明廳的香還在燒，後院那口封了六十年的井，卻在午夜傳出一個年輕女人的聲音，一字一句學著你說話。\n\n這是雙視角恐怖密室：見咒者看得見文件與咒文，唸咒者聽得見聲音與回應；單人遊玩時可隨時切換兩種視角，兩邊的房間彼此相連，線索必須拼起來才走得出去。\n\n玩法提示：咒語都藏在各房的文件裡，讀完文件再開口唸咒；影子逼近時，用退散咒自救，把它逼回原處。螢幕上標示的兩個禁忌詞絕對不要唸出聲——井裡的東西正等著學你的聲音，說出口的話，它就收下了。\n\n阿嬤生前只交代過一句：聽見井裡有人喊你，不要應；聽見有人喊阿嬤的名字，更不要回頭。今晚，你得先弄清楚，她守了一輩子的，到底是什麼。",
   "roles": [
     "seer",
     "chanter"
   ],
   "role_start_views": {
-    "seer": "altar_room",
-    "chanter": "sealed_door_hall"
+    "seer": "S1",
+    "chanter": "C1"
   },
   "views": {
-    "altar_room": {
+    "S1": {
       "title": "神明廳（見咒者）",
       "base_image": "images/altar_locked.jpg",
-      "alt_image": "images/altar_lit.jpg",
-      "alt_flag": "incense_lit",
       "hotspots": [
         {
-          "id": "light_incense",
-          "label": "冰冷的香爐",
-          "type": "use_item",
+          "id": "doc_s1",
+          "label": "阿嬤的交代",
+          "type": "inspect",
           "rect": [
-            0.43,
-            0.46,
-            0.14,
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件一・阿嬤的交代",
+          "clue_text": "阿緞留字：我走後，神明廳的香不可斷，後院的井不可開。若夜裡聽見井邊有人學你們說話，不要應聲，不要回頭。那東西學了一輩子，只差一個名字就能上岸。黑門若閉，以聲喚影；影若退開，生者才能通行。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_1",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s1",
+          "label": "神桌上的香爐",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "神桌上的香爐",
+          "clue_text": "香腳排成一個歪斜的字，看久了像「緞」。爐灰底下埋著一截紅繩，繩頭燒焦，另一端往後院的方向拖去。"
+        },
+        {
+          "id": "nav_s1_to_s2",
+          "label": "八仙桌客廳 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "p_seer_1",
+          "label": "拿起阿嬤的銅鈴",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
             0.18
           ],
-          "required_item": "老式火柴",
-          "consume_item": true,
-          "missing_item_message": "香爐冰冷，香灰結成硬塊。得先找到能點火的東西——灶腳那邊看看。",
+          "item_id": "阿嬤的銅鈴",
+          "item_label": "阿嬤的銅鈴",
           "visible_if": [
             {
-              "not_flag": "incense_lit"
+              "not_item": "阿嬤的銅鈴"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_seer_2",
+          "label": "神桌上的香爐",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "阿嬤的銅鈴",
+          "consume_item": false,
+          "missing_item_message": "需要先找到阿嬤的銅鈴。",
+          "visible_if": [
+            {
+              "not_flag": "seer_lit"
             }
           ],
           "effects": [
             {
               "action": "set_flag",
-              "key": "incense_lit",
+              "key": "seer_lit",
               "value": true
             },
             {
@@ -53,53 +116,613 @@
             },
             {
               "action": "show_toast",
-              "message": "線香燃起紅光。右側牆上的符紙，慢慢浮出血字……",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
               "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "S2": {
+      "title": "八仙桌客廳（見咒者）",
+      "base_image": "images/kitchen.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s2",
+          "label": "家族合照背面",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件二・家族合照背面",
+          "clue_text": "照片攝於民國四十八年，背面以鉛筆寫著一排名字，唯獨阿嬤身旁的位置被橡皮擦反覆擦過。擦痕底下透出三個字：林、素、秋。旁邊有人補了一行小字：她沒嫁進來，她是被娶進來的。從那年起，井水就再也沒乾過。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_2",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "inspect_talisman",
-          "label": "牆上褪色的紙",
+          "id": "prop_s2",
+          "label": "褪色的全家福",
           "type": "inspect",
           "rect": [
-            0.83,
-            0.1,
-            0.13,
-            0.45
-          ],
-          "closeup_image": "images/clue_talisman.jpg",
-          "inspect_title": "血字符咒（殘）",
-          "when": [
-            {
-              "has_flag": "incense_lit"
-            }
-          ],
-          "locked_message": "紙上的字跡暗淡模糊，像被水泡過。也許要先讓這屋子有點香火氣。",
-          "clue_text": "血字只浮現了一半：\n\n「黑門已閉，……」\n\n後半句被撕掉了。撕痕很新——是阿嬤自己撕的，她把後半句藏去了別的地方。\n\n※ 這屋子忌諱兩個詞，說出口它就會學：開門的那件東西、和拖住人的那句話。"
-        },
-        {
-          "id": "place_tablet",
-          "label": "空著的神主牌位",
-          "type": "use_item",
-          "rect": [
-            0.55,
-            0.3,
-            0.12,
+            0.62,
+            0.34,
+            0.16,
             0.2
           ],
-          "required_item": "沉香木牌",
+          "inspect_title": "褪色的全家福",
+          "clue_text": "照片裡所有人都看著鏡頭，只有年輕的阿嬤看向後院。放大細看，她的手緊緊抓著身旁空氣，像牽著一個看不見的人。"
+        },
+        {
+          "id": "nav_s2_to_s1",
+          "label": "← 神明廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S1"
+        },
+        {
+          "id": "nav_s2_to_s3",
+          "label": "阿嬤臥房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_taiwan_old_house_S2_S3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_3",
+          "label": "刻著數字的痕跡",
+          "type": "inspect",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "inspect_title": "密碼線索",
+          "clue_text": "神明廳香爐底壓著一張紙條，是阿嬤的字：井蓋的銅鎖密碼，是素秋進門那年的日子——2063。她說，記住別人的日子，比記住自己的名字更重要。",
+          "when": [
+            {
+              "has_flag": "seer_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_seer_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "2063",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "銅製門匙"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到銅製門匙。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "S3": {
+      "title": "阿嬤臥房（見咒者）",
+      "base_image": "images/grandma_room.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s3",
+          "label": "枕邊的信",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件三・枕邊的信",
+          "clue_text": "素秋：今年我八十七了，聲音啞了，學不動你了。你在井裡學我說話學了六十年，學得再像，也不是我。庚帖上的名字是我自己改的，你莫怪。我若走了，你就安安靜靜睡，別跟孩子們討名字。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_3",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s3",
+          "label": "枕邊的銀髮簪",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "枕邊的銀髮簪",
+          "clue_text": "簪頭刻著一朵秋海棠，內側有兩個小字：素秋。這不是阿嬤的東西，她卻在枕邊放了大半輩子。"
+        },
+        {
+          "id": "nav_s3_to_s2",
+          "label": "← 八仙桌客廳",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S2"
+        },
+        {
+          "id": "nav_s3_to_s4",
+          "label": "灶腳廚房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "p_seer_5",
+          "label": "枕邊的銀髮簪",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "銅製門匙",
           "consume_item": false,
-          "missing_item_message": "牌位空著，只剩一圈灰塵的形狀。原本供著的木牌不見了。",
+          "missing_item_message": "需要銅製門匙，密碼鎖後面應該有。",
           "visible_if": [
             {
-              "not_flag": "tablet_placed"
+              "not_flag": "seer_ch1_ready"
             }
           ],
           "effects": [
             {
               "action": "set_flag",
-              "key": "tablet_placed",
+              "key": "seer_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "S4": {
+      "title": "灶腳廚房（見咒者）",
+      "base_image": "images/s4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s4",
+          "label": "灶君龕下的紙",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件四・灶君龕下的紙",
+          "clue_text": "灶君龕下壓著一張泛黃的供單：每月初一十五，白粥一碗，清水一盅，送至井邊，不可回頭。供單末尾添了近年才有的字跡：她最近吃得少了，倒是學話學得勤。昨夜她學我咳嗽，學得一模一樣，我差點就應了她。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_4",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s4",
+          "label": "灶上的白粥",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "灶上的白粥",
+          "clue_text": "粥面凝著一層薄膜，膜上浮出細細的水紋，像有人在碗邊輕輕吹氣。兩雙筷子之間，擱著一小撮井邊才有的青苔。"
+        },
+        {
+          "id": "nav_s4_to_s3",
+          "label": "← 阿嬤臥房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S3"
+        },
+        {
+          "id": "nav_s4_to_s5",
+          "label": "後院井亭 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5",
+          "when": [
+            {
+              "has_flag": "seer_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「黑門已閉，以聲喚影」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_seer_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "seer_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「黑門已閉，以聲喚影」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "S5": {
+      "title": "後院井亭（見咒者）",
+      "base_image": "images/s5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s5",
+          "label": "井欄刻字拓片",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件五・井欄刻字拓片",
+          "clue_text": "拓片拓下井欄內側的刻痕：一行是「林素秋，民國四十七年臘月」，一行被鑿得只剩偏旁。拓片背面寫著：她投井那夜，陳家怕她回來討公道，連夜請人寫了庚帖，辦了冥婚，娶她的神主牌進門。娶進來了，卻沒人敢把她的名字寫上牌位。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_5",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s5",
+          "label": "壓井的石磨",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "壓井的石磨",
+          "clue_text": "石磨邊緣有一圈新鮮的水痕，像剛被從裡面推開過。符紙最底下那張，寫的不是符，是一個被反覆描摹的名字。"
+        },
+        {
+          "id": "nav_s5_to_s4",
+          "label": "← 灶腳廚房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S4"
+        },
+        {
+          "id": "nav_s5_to_s6",
+          "label": "嫁妝儲藏室 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "shadow",
+              "once_flag": "scare_taiwan_old_house_S5_S6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_seer_7",
+          "label": "拿起紅繩與米酒",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "紅繩與米酒",
+          "item_label": "紅繩與米酒",
+          "visible_if": [
+            {
+              "not_item": "紅繩與米酒"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起紅繩與米酒的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_seer_8",
+          "label": "後院井亭的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "taiwan_old_house_seer",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_seer_10",
+          "label": "後院井亭深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "taiwan_old_house_seer",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_seer",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "供桌禮單註明儀式次序：先放後院井亭的舊開關，再繫嫁妝儲藏室的舊開關，最後捧後院井亭深處的舊開關。次序錯了，井裡的聲音就會學你喊錯的那一句。"
+        }
+      ]
+    },
+    "S6": {
+      "title": "嫁妝儲藏室（見咒者）",
+      "base_image": "images/s6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s6",
+          "label": "嫁妝清單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件六・嫁妝清單",
+          "clue_text": "清單列著：紅眠床一張、梳妝台一座、銀簪一支、繡花鞋一雙，皆註明「素秋陪嫁」。清單最後一行被墨水塗掉，又在旁邊重寫：庚帖一封，名字待填。寫字的人手很抖，墨跡洇開，像寫的時候有人站在背後看。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_6",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s6",
+          "label": "樟木嫁妝箱",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "樟木嫁妝箱",
+          "clue_text": "箱裡整齊疊著嫁衣，尺寸比阿嬤年輕時還小一號。嫁衣口袋裡縫著一小包米，米粒全是黑的。"
+        },
+        {
+          "id": "nav_s6_to_s5",
+          "label": "← 後院井亭",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S5"
+        },
+        {
+          "id": "nav_s6_to_s7",
+          "label": "閣樓 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7",
+          "when": [
+            {
+              "has_flag": "seer_ch2_done"
+            },
+            {
+              "has_flag": "seer_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_seer_9",
+          "label": "嫁妝儲藏室的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "taiwan_old_house_seer",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "seer_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "seer",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_seer_11",
+          "label": "樟木嫁妝箱",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "紅繩與米酒",
+          "consume_item": false,
+          "missing_item_message": "需要紅繩與米酒。",
+          "when": [
+            {
+              "has_flag": "seer_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "seer_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "seer_ch2_done",
               "value": true
             },
             {
@@ -108,501 +731,1297 @@
             },
             {
               "action": "show_toast",
-              "message": "木牌歸位。屋裡的雨聲，忽然小了一點。",
+              "message": "儀式完成了一半，深處的門鬆動了。",
               "color": "#80ed99"
             }
-          ]
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 11
         },
         {
-          "id": "to_kitchen",
-          "label": "← 灶腳",
-          "type": "view_switch",
+          "id": "p_seer_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
           "rect": [
-            0.03,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "kitchen"
-        },
-        {
-          "id": "to_grandma",
-          "label": "阿嬤的房間 →",
-          "type": "view_switch",
-          "rect": [
-            0.81,
-            0.78,
-            0.17,
-            0.1
-          ],
-          "target_view": "grandma_room",
-          "when": [
-            {
-              "has_flag": "incense_lit"
-            }
-          ],
-          "locked_message": "房門被潮氣脹死了，推不開。屋裡太冷、太濕了——先讓神明廳有點香火。",
-          "effects": [
-            {
-              "action": "jump_scare",
-              "kind": "shadow",
-              "once_flag": "scare_tw_grandma",
-              "sanity": -5,
-              "message": "門縫裡，有人站著。……眨眼就不見了。"
-            }
-          ]
-        }
-      ]
-    },
-    "kitchen": {
-      "title": "灶腳（見咒者）",
-      "base_image": "images/kitchen.jpg",
-      "hotspots": [
-        {
-          "id": "pickup_matches",
-          "label": "灶邊的小鐵盒",
-          "type": "pickup",
-          "rect": [
-            0.28,
+            0.74,
             0.58,
-            0.11,
-            0.09
+            0.14,
+            0.14
           ],
-          "item_id": "老式火柴",
-          "item_label": "老式火柴",
+          "duration_sec": 5.0,
+          "max_db": -28.0,
           "visible_if": [
             {
-              "not_item": "老式火柴"
+              "not_flag": "seer_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "seer_silence_done",
+              "value": true
             },
             {
-              "not_flag": "incense_lit"
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
             }
           ],
-          "effects": [
+          "on_fail": [
             {
-              "action": "jump_scare",
-              "kind": "shadow",
-              "once_flag": "scare_tw_kitchen",
-              "sanity": -4,
-              "message": "灶邊的影子，剛才是不是動了一下？"
-            }
-          ]
-        },
-        {
-          "id": "pickup_hook",
-          "label": "牆上掛著的東西",
-          "type": "pickup",
-          "rect": [
-            0.68,
-            0.3,
-            0.1,
-            0.16
-          ],
-          "item_id": "鐵鉤",
-          "item_label": "鐵鉤",
-          "visible_if": [
+              "action": "modify_sanity",
+              "delta": -6
+            },
             {
-              "not_item": "鐵鉤"
-            }
-          ]
-        },
-        {
-          "id": "doc_recipe",
-          "label": "油膩的筆記本",
-          "type": "inspect",
-          "rect": [
-            0.45,
-            0.62,
-            0.14,
-            0.12
-          ],
-          "inspect_title": "文件一・阿嬤的食譜本",
-          "clue_text": "蘿蔔糕、鹹湯圓、拜拜的牲禮……最後一頁字跡忽然變了：\n\n「井水不能喝。聽到井裡有人叫你名字，不要應。應了，它就知道你回來了。」\n\n下面畫著一個小小的井，和一個叉。",
-          "effects": [
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
             {
-              "action": "collect_doc",
-              "key": "doc_tw_1",
-              "sanity": 4
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
             }
-          ]
-        },
-        {
-          "id": "doc_calendar",
-          "label": "牆上的舊日曆",
-          "type": "inspect",
-          "rect": [
-            0.12,
-            0.22,
-            0.12,
-            0.2
           ],
-          "inspect_title": "文件二・撕不完的日曆",
-          "clue_text": "日曆停在十年前的今天。每一頁的日期都被紅筆圈起來，旁邊寫著同一個字：「等」。\n\n最後一頁寫著：「它學會『等一下』那天，我就知道它在學我們說話了。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_tw_2",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "back_altar",
-          "label": "神明廳 →",
-          "type": "view_switch",
-          "rect": [
-            0.82,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "altar_room"
+          "puzzle_role": "seer",
+          "puzzle_no": 12
         }
       ]
     },
-    "grandma_room": {
-      "title": "阿嬤的房間（見咒者）",
-      "base_image": "images/grandma_room.jpg",
+    "S7": {
+      "title": "閣樓（見咒者）",
+      "base_image": "images/s7.jpg",
       "hotspots": [
         {
-          "id": "doc_letter",
-          "label": "梳妝台上的信",
+          "id": "doc_s7",
+          "label": "樑上的庚帖副本",
           "type": "inspect",
           "rect": [
-            0.2,
-            0.55,
-            0.15,
-            0.12
-          ],
-          "inspect_title": "文件三・沒有寄出的信",
-          "clue_text": "「小禾：\n\n妳看到這封信，表示我已經不在了，也表示大家開始忘記我——那是代價，我自己選的。\n\n年輕時我是乩身，井裡那個東西要借村子的水路進來，我用自己的名字把它釘在井底。名字被它含在嘴裡含了五十年，家人就一點一點忘記我。\n\n封印要血親的聲音重釘。咒語我拆成四片，藏在屋子各處，免得它偷聽學全。對聯是順序：先關門，再喚影；先退影，再通人。\n\n阿嬤」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_tw_3",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "doc_pillow",
-          "label": "枕頭下鼓鼓的",
-          "type": "inspect",
-          "rect": [
+            0.16,
             0.58,
-            0.6,
-            0.14,
-            0.1
-          ],
-          "inspect_title": "文件四・枕下紙條",
-          "clue_text": "紙條上只有四個字，墨跡很深：\n\n「以聲喚影」\n\n背面畫著一扇關上的門。",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_tw_4",
-              "sanity": 4
-            }
-          ]
-        },
-        {
-          "id": "pickup_redthread",
-          "label": "抽屜裡的紅色東西",
-          "type": "pickup",
-          "rect": [
-            0.75,
-            0.45,
-            0.1,
-            0.1
-          ],
-          "item_id": "紅線",
-          "item_label": "紅線",
-          "visible_if": [
-            {
-              "not_item": "紅線"
-            }
-          ]
-        },
-        {
-          "id": "back_altar2",
-          "label": "← 神明廳",
-          "type": "view_switch",
-          "rect": [
-            0.03,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "altar_room"
-        }
-      ]
-    },
-    "sealed_door_hall": {
-      "title": "封門走廊（唸咒者）",
-      "base_image": "images/door_locked.jpg",
-      "alt_image": "images/door_unlocked.jpg",
-      "alt_flag": "old_house_escaped",
-      "hotspots": [
-        {
-          "id": "doc_genealogy",
-          "label": "泛黃的冊子",
-          "type": "inspect",
-          "rect": [
-            0.18,
-            0.65,
             0.15,
             0.14
           ],
-          "inspect_title": "文件五・林家族譜",
-          "clue_text": "族譜上每個名字都工工整整，唯獨阿嬤那一格被水漬糊掉，只剩「林門陳氏」四個字。\n\n旁邊有人用鉛筆輕輕寫：「她叫陳阿——」後面被橡皮擦擦掉了，擦得很用力。",
+          "inspect_title": "文件七・樑上的庚帖副本",
+          "clue_text": "這是冥婚庚帖的副本：男方陳家長子，女方一欄原寫林素秋，後被紅筆劃去，改寫陳阿緞。改字處按著兩個指印，一個大，一個小。副本邊緣註明：阿緞自願頂名，守井終身；素秋無名，不得上岸，不得入祠。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_tw_5",
-              "sanity": 4
+              "key": "doc_taiwan_old_house_7",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "check_door",
-          "label": "貼滿封條的門",
+          "id": "prop_s7",
+          "label": "樑上的紅繩結",
           "type": "inspect",
           "rect": [
-            0.4,
-            0.24,
-            0.2,
-            0.46
-          ],
-          "inspect_title": "封條上的字",
-          "clue_text": "封條邊緣捲起，底下露出半行舊字：\n\n「影退門開，……」\n\n後半被封條蓋住了。門縫裡有風，風裡有很輕的、模仿人說話的聲音。"
-        },
-        {
-          "id": "to_courtyard",
-          "label": "天井 →",
-          "type": "view_switch",
-          "rect": [
-            0.81,
-            0.78,
-            0.16,
-            0.1
-          ],
-          "target_view": "courtyard"
-        }
-      ]
-    },
-    "courtyard": {
-      "title": "天井中庭（唸咒者）",
-      "base_image": "images/courtyard.jpg",
-      "hotspots": [
-        {
-          "id": "well_bucket",
-          "label": "井邊的水缸",
-          "type": "use_item",
-          "rect": [
-            0.35,
-            0.55,
+            0.62,
+            0.34,
             0.16,
             0.2
           ],
-          "required_item": "鐵鉤",
-          "consume_item": false,
-          "missing_item_message": "水缸底沉著什麼，黑黑的一塊，手搆不到。需要長一點的工具。",
+          "inspect_title": "樑上的紅繩結",
+          "clue_text": "紅繩在樑上打了六十個結，一年一個。最後一個結還沒打完，繩尾垂著，像在等一隻手來接。"
+        },
+        {
+          "id": "nav_s7_to_s6",
+          "label": "← 嫁妝儲藏室",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S6"
+        },
+        {
+          "id": "nav_s7_to_s8",
+          "label": "黑門祠堂 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "p_seer_13",
+          "label": "拿起寫著真名的庚帖",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "寫著真名的庚帖",
+          "item_label": "寫著真名的庚帖",
           "visible_if": [
             {
-              "not_flag": "tablet_found"
+              "not_item": "寫著真名的庚帖"
+            }
+          ],
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "face",
+              "once_flag": "scare_taiwan_old_house_seer_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "seer",
+          "puzzle_no": 13
+        }
+      ]
+    },
+    "S8": {
+      "title": "黑門祠堂（見咒者）",
+      "base_image": "images/s8.jpg",
+      "hotspots": [
+        {
+          "id": "doc_s8",
+          "label": "祠堂門聯殘稿",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件八・祠堂門聯殘稿",
+          "clue_text": "門聯殘稿寫著：黑門已閉，以聲喚影；影退門開，生者通行。殘稿背面是阿嬤晚年的字：她學了一輩子的聲音，最後學的是我的。她若用我的聲音喊你開門，你要記得，我從不喊你的小名。真正的我，只喊你一聲「囡仔」。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_8",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_s8",
+          "label": "漆黑的祠堂門",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "漆黑的祠堂門",
+          "clue_text": "門板上有無數指甲刮痕，全集中在門環下方，像有人蹲在門外刮了幾十年。刮痕最深處，拼出一個「秋」字。"
+        },
+        {
+          "id": "nav_s8_to_s7",
+          "label": "← 閣樓",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S7"
+        },
+        {
+          "id": "p_seer_14",
+          "label": "漆黑的祠堂門",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "寫著真名的庚帖",
+          "consume_item": false,
+          "missing_item_message": "需要寫著真名的庚帖。",
+          "visible_if": [
+            {
+              "not_flag": "seer_final_ready"
             }
           ],
           "effects": [
             {
               "action": "set_flag",
-              "key": "tablet_found",
+              "key": "seer_final_ready",
               "value": true
             },
             {
-              "action": "give_item",
-              "item": "沉香木牌"
-            },
-            {
               "action": "play_sfx",
-              "sfx": "pickup"
+              "sfx": "bell"
             },
             {
               "action": "show_toast",
-              "message": "鐵鉤勾起一塊沉香木牌，上面刻著一個被磨掉一半的名字。",
-              "color": "#80ed99"
-            },
-            {
-              "action": "jump_scare",
-              "kind": "walk",
-              "once_flag": "scare_tw_courtyard",
-              "sanity": -6,
-              "message": "井邊有人影走過——那走路的姿勢，是阿嬤。"
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
             }
-          ]
-        },
-        {
-          "id": "doc_stele",
-          "label": "牆角的石碑",
-          "type": "inspect",
-          "rect": [
-            0.68,
-            0.5,
-            0.13,
-            0.2
           ],
-          "inspect_title": "文件六・石碑拓片",
-          "clue_text": "石碑是阿嬤年輕時立的，字被雨打得很淺：\n\n「……生者通行」\n\n碑座刻著小字：「唸咒的人，站門邊；見咒的人，站神明廳。兩邊的聲音要在它學會之前接上。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_tw_6",
-              "sanity": 4
-            }
-          ]
+          "puzzle_role": "seer",
+          "puzzle_no": 14
         },
         {
-          "id": "doc_rite",
-          "label": "井欄上的黃紙",
-          "type": "inspect",
+          "id": "p_seer_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
           "rect": [
-            0.15,
-            0.45,
-            0.12,
+            0.74,
+            0.58,
+            0.14,
             0.14
           ],
-          "inspect_title": "文件七・井邊祭文",
-          "clue_text": "「祭文：以名釘之，以聲封之。\n\n若後人集齊我留下的所有字，井邊小祠的門會開——我的名字在那裡。拿回名字的人，要替我記得。\n\n記得，是最重的封印。」",
-          "effects": [
-            {
-              "action": "collect_doc",
-              "key": "doc_tw_7",
-              "sanity": 4
-            }
-          ]
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「阿緞聽令，素秋歸名」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "seer",
+          "puzzle_no": 15
         },
         {
-          "id": "hidden_shrine",
-          "label": "井邊的暗處",
+          "id": "nav_s8_to_h",
+          "label": "暗處的縫隙",
           "type": "view_switch",
           "rect": [
-            0.52,
-            0.32,
-            0.08,
+            0.5,
+            0.24,
+            0.1,
             0.14
           ],
+          "target_view": "H",
           "subtle": true,
-          "target_view": "well_shrine",
           "when": [
             {
-              "docs_at_least": 7
+              "docs_at_least": 13
             }
           ],
-          "locked_message": "井邊的暗處有什麼，但你還看不清。阿嬤留下的字，你還沒集齊。",
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
           "effects": [
             {
               "action": "play_sfx",
               "sfx": "creak"
             }
           ]
+        }
+      ]
+    },
+    "C1": {
+      "title": "封門走廊（唸咒者）",
+      "base_image": "images/door_locked.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c1",
+          "label": "走廊牆上的粉筆字",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件九・走廊牆上的粉筆字",
+          "clue_text": "牆上用粉筆寫滿同一句話，字跡從工整寫到潦草：不要應她、不要應她、不要應她。最後一行換了筆跡，寫得又輕又慢：你不應我，我就學你。學會了，我就是你了。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_9",
+              "sanity": 3
+            }
+          ]
         },
         {
-          "id": "back_hall",
+          "id": "prop_c1",
+          "label": "封門的木條與銅鈴",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "封門的木條與銅鈴",
+          "clue_text": "木條內側全是濕手印，一個疊一個，往門縫的方向爬。銅鈴裡塞著一團頭髮，髮色是年輕人的黑。"
+        },
+        {
+          "id": "nav_c1_to_c2",
+          "label": "側廂房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C2"
+        },
+        {
+          "id": "p_chanter_1",
+          "label": "拿起煤油燈",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "煤油燈",
+          "item_label": "煤油燈",
+          "visible_if": [
+            {
+              "not_item": "煤油燈"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 1
+        },
+        {
+          "id": "p_chanter_2",
+          "label": "封門的木條與銅鈴",
+          "type": "use_item",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "required_item": "煤油燈",
+          "consume_item": false,
+          "missing_item_message": "需要先找到煤油燈。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_lit"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_lit",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "光亮起來了，牆上的字跡浮現出來。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 2
+        }
+      ]
+    },
+    "C2": {
+      "title": "側廂房（唸咒者）",
+      "base_image": "images/courtyard.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c2",
+          "label": "廂房窗紙",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十・廂房窗紙",
+          "clue_text": "窗紙內側透出字跡，是用指甲劃的：嫁衣穿了，庚帖寫了，名字卻不是我的。陳家娶我進門，又怕我進門。阿緞姐，你頂了我的名，我只好借你的聲。借到最後，連我自己都分不清，我是素秋，還是阿緞。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_10",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c2",
+          "label": "新婚紅眠床",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "新婚紅眠床",
+          "clue_text": "床單下壓著一雙繡花鞋，鞋尖朝外，鞋底沾著井邊的青苔。枕頭上有一個濕濕的頭印，水還沒乾。"
+        },
+        {
+          "id": "nav_c2_to_c1",
           "label": "← 封門走廊",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "sealed_door_hall"
-        }
-      ]
-    },
-    "well_shrine": {
-      "title": "井邊小祠（隱藏）",
-      "base_image": "images/well_shrine.jpg",
-      "hotspots": [
+          "target_view": "C1"
+        },
         {
-          "id": "doc_will",
-          "label": "小祠裡的木盒",
+          "id": "nav_c2_to_c3",
+          "label": "洗身間 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "corpse",
+              "once_flag": "scare_taiwan_old_house_C2_C3",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_3",
+          "label": "刻著數字的痕跡",
           "type": "inspect",
           "rect": [
             0.42,
             0.5,
             0.16,
-            0.16
+            0.18
           ],
-          "inspect_title": "文件八・阿嬤的遺書",
-          "clue_text": "木盒裡是一張戶口名簿影本，和阿嬤的字：\n\n「我叫陳阿緞。\n\n緞子的緞。我娘說，女孩子的名字要像布一樣，柔軟但撕不破。\n\n小禾，妳唸咒的時候，心裡想著這個名字。它含了五十年，該吐出來了。」\n\n雨聲裡，有什麼東西在井底，第一次安靜下來。",
+          "inspect_title": "密碼線索",
+          "clue_text": "封門木條內側刻著四個數字，被濕手印遮住一半：5774。旁邊寫著：這是阿緞頂名那天的日子，她年年這個時候，都在井邊坐一整夜。",
+          "when": [
+            {
+              "has_flag": "chanter_lit"
+            }
+          ],
+          "locked_message": "太暗了，看不清刻痕。先讓起點的房間亮起來。",
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_code_seen",
+              "value": true
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 3
+        },
+        {
+          "id": "p_chanter_4",
+          "label": "密碼鎖",
+          "type": "keypad",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "code": "5774",
+          "hint": "輸入線索裡的 4 位數字",
+          "on_success": [
+            {
+              "action": "give_item",
+              "item": "鐵製門匙"
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "unlock"
+            },
+            {
+              "action": "show_toast",
+              "message": "鎖開了，拿到鐵製門匙。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "play_sfx",
+              "sfx": "fail"
+            },
+            {
+              "action": "show_toast",
+              "message": "密碼錯誤。回想刻痕上的數字順序。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 4
+        }
+      ]
+    },
+    "C3": {
+      "title": "洗身間（唸咒者）",
+      "base_image": "images/c3.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c3",
+          "label": "鏡背的刮痕",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十一・鏡背的刮痕",
+          "clue_text": "鏡子背面刮著一行字：她學話先學尾音，學笑先學吸氣。你若聽見自己的聲音從背後喊你，千萬不要回頭答應。答應了，她就多學會一句；學滿一百句，她就能替你走出這間屋子。阿緞守了六十年，守的就是這一百句。",
           "effects": [
             {
               "action": "collect_doc",
-              "key": "doc_tw_8",
-              "sanity": 4
+              "key": "doc_taiwan_old_house_11",
+              "sanity": 3
             }
           ]
         },
         {
-          "id": "back_courtyard",
-          "label": "← 天井",
+          "id": "prop_c3",
+          "label": "半缸黑水",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "半缸黑水",
+          "clue_text": "水面浮著幾根長髮，緩緩排成一個字，又散開。你屏住呼吸時，水底傳來和你一模一樣的呼吸聲。"
+        },
+        {
+          "id": "nav_c3_to_c2",
+          "label": "← 側廂房",
           "type": "view_switch",
           "rect": [
             0.03,
-            0.78,
-            0.16,
+            0.8,
+            0.17,
             0.1
           ],
-          "target_view": "courtyard",
+          "target_view": "C2"
+        },
+        {
+          "id": "nav_c3_to_c4",
+          "label": "書房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "p_chanter_5",
+          "label": "半缸黑水",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "鐵製門匙",
+          "consume_item": false,
+          "missing_item_message": "需要鐵製門匙，密碼鎖後面應該有。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch1_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch1_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "ghost_approach",
+              "window_sec": 30,
+              "penalty": 8,
+              "kind": "walk",
+              "message": "機關開啟的瞬間，腳步聲從背後逼近——唸退散咒自救！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 5
+        }
+      ]
+    },
+    "C4": {
+      "title": "書房（唸咒者）",
+      "base_image": "images/c4.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c4",
+          "label": "族譜夾頁",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十二・族譜夾頁",
+          "clue_text": "夾頁是陳家長子的生平：民國四十七年臘月與林氏冥婚，翌年另娶陳阿緞為妻。夾頁末尾以不同筆跡補記：素秋投井前已懷有身孕，陳家怕醜事外揚，才連夜辦了冥婚。阿緞進門後查出真相，自願改庚帖頂名，換素秋不被鎮在井底永世不得超生。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_12",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c4",
+          "label": "被撕過的族譜",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "被撕過的族譜",
+          "clue_text": "撕掉的那頁邊緣還留著半個名字，拼起來是「素秋」二字。族譜的裝訂線裡，夾著一根紅線，線頭指向後院。"
+        },
+        {
+          "id": "nav_c4_to_c3",
+          "label": "← 洗身間",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C3"
+        },
+        {
+          "id": "nav_c4_to_c5",
+          "label": "冥婚喜房 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5",
+          "when": [
+            {
+              "has_flag": "chanter_gate_open"
+            }
+          ],
+          "locked_message": "封印擋著路。先完成這一側的機關，再唸開封咒：「影退門開，生者通行」——咒語藏在文件裡，自己組合。"
+        },
+        {
+          "id": "p_chanter_6",
+          "label": "封印之門",
+          "type": "spell_gate",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "gate_flag": "chanter_gate_open",
+          "inspect_title": "封印之門",
+          "clue_text": "門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「影退門開，生者通行」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+          "open_message": "封印已開，通往深處的路暢通了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 6
+        }
+      ]
+    },
+    "C5": {
+      "title": "冥婚喜房（唸咒者）",
+      "base_image": "images/c5.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c5",
+          "label": "喜房禮單",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十三・喜房禮單",
+          "clue_text": "禮單記著冥婚當夜的儀式：迎神主牌、拜堂、入洞房、封井。禮單最後有人添了一行：新娘牌位無名，儀式未成，素秋的魂只能繞著井打轉。阿緞說，等她走後，把名字還給素秋，儀式才算走完。她等這一天，等了一輩子。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_13",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c5",
+          "label": "倒貼的喜字",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "倒貼的喜字",
+          "clue_text": "喜字背面寫滿了「秋」字，一個比一個大，最後一個大得撐破了紙。紅燭的火苗一直往井的方向偏，像有人在那邊吹氣。"
+        },
+        {
+          "id": "nav_c5_to_c4",
+          "label": "← 書房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C4"
+        },
+        {
+          "id": "nav_c5_to_c6",
+          "label": "地窖 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6",
+          "effects": [
+            {
+              "action": "jump_scare",
+              "kind": "walk",
+              "once_flag": "scare_taiwan_old_house_C5_C6",
+              "sanity": -4,
+              "message": "有什麼東西，在你轉身的時候跟上了。"
+            }
+          ]
+        },
+        {
+          "id": "p_chanter_7",
+          "label": "拿起冥婚紅蓋頭",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "冥婚紅蓋頭",
+          "item_label": "冥婚紅蓋頭",
+          "visible_if": [
+            {
+              "not_item": "冥婚紅蓋頭"
+            }
+          ],
+          "effects": [
+            {
+              "action": "ghost_approach",
+              "window_sec": 25,
+              "penalty": 8,
+              "kind": "shadow",
+              "message": "拿起冥婚紅蓋頭的瞬間，寒氣貼上後頸——退散咒！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 7
+        },
+        {
+          "id": "p_chanter_8",
+          "label": "冥婚喜房的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "taiwan_old_house_chanter",
+          "sequence_step": 1,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 8
+        },
+        {
+          "id": "p_chanter_10",
+          "label": "冥婚喜房深處的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.3,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "sequence_group": "taiwan_old_house_chanter",
+          "sequence_step": 3,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 10
+        },
+        {
+          "id": "seq_clue_chanter",
+          "label": "牆上的順序刻痕",
+          "type": "inspect",
+          "rect": [
+            0.08,
+            0.3,
+            0.13,
+            0.16
+          ],
+          "inspect_title": "順序線索",
+          "clue_text": "喜房牆上的刮痕排成一行：先揭冥婚喜房的舊開關，再點地窖的舊開關，最後插上冥婚喜房深處的舊開關。素秋說，嫁娶的次序，她等了六十年，不許再錯。"
+        }
+      ]
+    },
+    "C6": {
+      "title": "地窖（唸咒者）",
+      "base_image": "images/c6.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c6",
+          "label": "地窖牆縫的信",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十四・地窖牆縫的信",
+          "clue_text": "信是阿嬤年輕時寫的，從未寄出：素秋，我頂你的名，不是怕你，是欠你。陳家欠你的，我替他們還。你在井裡學我說話，我就年年在井邊跟你說話，說到你記得自己是誰為止。你若忘了，我就把名字還你，你若記得，就放過孩子們。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_14",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c6",
+          "label": "滲水的地窖牆",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "滲水的地窖牆",
+          "clue_text": "牆縫裡塞著六十張小紙條，每張寫著同一句話：素秋，我在。紙條的年份從民國四十八年，一路寫到今年。"
+        },
+        {
+          "id": "nav_c6_to_c5",
+          "label": "← 冥婚喜房",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C5"
+        },
+        {
+          "id": "nav_c6_to_c7",
+          "label": "黑門內側 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7",
+          "when": [
+            {
+              "has_flag": "chanter_ch2_done"
+            },
+            {
+              "has_flag": "chanter_silence_done"
+            }
+          ],
+          "locked_message": "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
+        },
+        {
+          "id": "p_chanter_9",
+          "label": "地窖的舊開關",
+          "type": "sequence",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "sequence_group": "taiwan_old_house_chanter",
+          "sequence_step": 2,
+          "sequence_total": 3,
+          "sequence_flag": "chanter_seq_done",
+          "done_message": "三個開關依序咬合，機關鬆開了。",
+          "reset_message": "順序錯了，開關全部彈回。文件裡寫了順序。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 9
+        },
+        {
+          "id": "p_chanter_11",
+          "label": "滲水的地窖牆",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "冥婚紅蓋頭",
+          "consume_item": false,
+          "missing_item_message": "需要冥婚紅蓋頭。",
+          "when": [
+            {
+              "has_flag": "chanter_seq_done"
+            }
+          ],
+          "locked_message": "機關還沒鬆開——先依文件順序扳三個舊開關。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_ch2_done"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_ch2_done",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "儀式完成了一半，深處的門鬆動了。",
+              "color": "#80ed99"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 11
+        },
+        {
+          "id": "p_chanter_12",
+          "label": "門外的腳步聲",
+          "type": "silence_trigger",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "duration_sec": 5.0,
+          "max_db": -28.0,
+          "visible_if": [
+            {
+              "not_flag": "chanter_silence_done"
+            }
+          ],
+          "on_success": [
+            {
+              "action": "set_flag",
+              "key": "chanter_silence_done",
+              "value": true
+            },
+            {
+              "action": "show_toast",
+              "message": "腳步聲遠去了，你還活著。",
+              "color": "#80ed99"
+            }
+          ],
+          "on_fail": [
+            {
+              "action": "modify_sanity",
+              "delta": -6
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "scare"
+            },
+            {
+              "action": "show_toast",
+              "message": "它聽見你了！（理智 -6）再試一次，保持安靜。",
+              "color": "#ff4d6d"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 12
+        }
+      ]
+    },
+    "C7": {
+      "title": "黑門內側（唸咒者）",
+      "base_image": "images/c7.jpg",
+      "hotspots": [
+        {
+          "id": "doc_c7",
+          "label": "門內側的刻痕",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十五・門內側的刻痕",
+          "clue_text": "刻痕是阿嬤用髮簪一筆一劃刻的：開門的咒分兩半，一半在見咒者手裡，一半在唸咒者口中。影退之前不可開門，名字歸位之前不可散席。素秋要的不是命，是名字；給她名字，她就走，搶她名字，她就留。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_15",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_c7",
+          "label": "凹陷的手印",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "凹陷的手印",
+          "clue_text": "手印比你的手小一號，指紋處嵌著青苔。你的手一貼上，門外學話的聲音立刻停了，像在等你先開口。"
+        },
+        {
+          "id": "nav_c7_to_c6",
+          "label": "← 地窖",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C6"
+        },
+        {
+          "id": "p_chanter_13",
+          "label": "拿起林素秋的銀髮簪",
+          "type": "pickup",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "item_id": "林素秋的銀髮簪",
+          "item_label": "林素秋的銀髮簪",
+          "visible_if": [
+            {
+              "not_item": "林素秋的銀髮簪"
+            }
+          ],
           "effects": [
             {
               "action": "jump_scare",
               "kind": "face",
-              "once_flag": "scare_tw_well",
-              "sanity": -6,
-              "message": "井口探出一張臉——它在學阿嬤的臉，還沒學像。"
+              "once_flag": "scare_taiwan_old_house_chanter_final",
+              "sanity": -5,
+              "message": "拿起它的瞬間，一張臉貼了上來！"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 13
+        },
+        {
+          "id": "p_chanter_14",
+          "label": "凹陷的手印",
+          "type": "use_item",
+          "rect": [
+            0.42,
+            0.5,
+            0.16,
+            0.18
+          ],
+          "required_item": "林素秋的銀髮簪",
+          "consume_item": false,
+          "missing_item_message": "需要林素秋的銀髮簪。",
+          "visible_if": [
+            {
+              "not_flag": "chanter_final_ready"
+            }
+          ],
+          "effects": [
+            {
+              "action": "set_flag",
+              "key": "chanter_final_ready",
+              "value": true
+            },
+            {
+              "action": "play_sfx",
+              "sfx": "bell"
+            },
+            {
+              "action": "show_toast",
+              "message": "這一側的儀式就緒。兩側都就緒後，任一終局咒都能結束這一切。",
+              "color": "#ffd166"
+            }
+          ],
+          "puzzle_role": "chanter",
+          "puzzle_no": 14
+        },
+        {
+          "id": "p_chanter_15",
+          "label": "終局祭壇",
+          "type": "spell_gate",
+          "rect": [
+            0.74,
+            0.58,
+            0.14,
+            0.14
+          ],
+          "gate_flag": "__won__",
+          "inspect_title": "終局祭壇",
+          "clue_text": "兩側儀式都就緒後，唸出終局咒：「庚帖焚盡，井水安眠」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+          "open_message": "一切已經結束了。",
+          "puzzle_role": "chanter",
+          "puzzle_no": 15
+        },
+        {
+          "id": "nav_c7_to_h",
+          "label": "暗處的縫隙",
+          "type": "view_switch",
+          "rect": [
+            0.5,
+            0.24,
+            0.1,
+            0.14
+          ],
+          "target_view": "H",
+          "subtle": true,
+          "when": [
+            {
+              "docs_at_least": 13
+            }
+          ],
+          "locked_message": "暗處有什麼，但你還看不清。文件集到 13 份以上再回來。",
+          "effects": [
+            {
+              "action": "play_sfx",
+              "sfx": "creak"
             }
           ]
+        }
+      ]
+    },
+    "H": {
+      "title": "井底靈位室（隱藏）",
+      "base_image": "images/well_shrine.jpg",
+      "hotspots": [
+        {
+          "id": "doc_h",
+          "label": "無字牌位後的真相",
+          "type": "inspect",
+          "rect": [
+            0.16,
+            0.58,
+            0.15,
+            0.14
+          ],
+          "inspect_title": "文件十六・無字牌位後的真相",
+          "clue_text": "牌位後藏著阿嬤最後的字：素秋投井那夜，喊的是我的名字，求我救她，我沒聽見。後來我頂她的名、守她的井，是還她這一聲。今晚若有人走到這裡，請把她的名字寫上牌位，把我的名字從庚帖上劃掉。她學了一輩子別人的聲音，只為有人終於喊對她的名字。",
+          "effects": [
+            {
+              "action": "collect_doc",
+              "key": "doc_taiwan_old_house_16",
+              "sanity": 3
+            }
+          ]
+        },
+        {
+          "id": "prop_h",
+          "label": "無字的神主牌",
+          "type": "inspect",
+          "rect": [
+            0.62,
+            0.34,
+            0.16,
+            0.2
+          ],
+          "inspect_title": "無字的神主牌",
+          "clue_text": "牌位木紋裡滲出水珠，匯成兩個字的形狀，又散開。穿嫁衣的女人緩緩抬起頭，用阿嬤年輕時的聲音說：你來還我名字了嗎？"
+        },
+        {
+          "id": "nav_h_to_s8",
+          "label": "← 黑門祠堂",
+          "type": "view_switch",
+          "rect": [
+            0.03,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "S8"
+        },
+        {
+          "id": "nav_h_to_c7",
+          "label": "黑門內側 →",
+          "type": "view_switch",
+          "rect": [
+            0.8,
+            0.8,
+            0.17,
+            0.1
+          ],
+          "target_view": "C7"
         }
       ]
     }
   },
   "spells": [
     {
-      "id": "house_part1",
+      "id": "taiwan_old_house_seer_unlock",
       "display_text": "黑門已閉，以聲喚影",
       "keywords": [
         "黑門",
         "喚影"
       ],
       "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "unlock",
       "when": [
         {
-          "has_flag": "incense_lit"
-        }
-      ],
-      "relay_window_sec": 6.0,
-      "on_complete": []
-    },
-    {
-      "id": "house_part2",
-      "display_text": "影退門開，生者通行",
-      "keywords": [
-        "影退",
-        "通行"
-      ],
-      "min_match_ratio": 0.5,
-      "required_prev_spell": "house_part1",
-      "require_different_peer": true,
-      "relay_window_sec": 6.0,
-      "when": [
-        {
-          "has_flag": "tablet_placed"
+          "has_flag": "seer_ch1_ready"
         }
       ],
       "on_complete": [
         {
           "action": "set_flag",
-          "key": "old_house_escaped",
+          "key": "seer_gate_open",
           "value": true
         },
         {
@@ -610,21 +2029,460 @@
           "sfx": "unlock"
         },
         {
+          "action": "show_toast",
+          "message": "開封咒生效，見咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "taiwan_old_house_chanter_unlock",
+      "display_text": "影退門開，生者通行",
+      "keywords": [
+        "影退",
+        "通行"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "unlock",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "set_flag",
+          "key": "chanter_gate_open",
+          "value": true
+        },
+        {
+          "action": "play_sfx",
+          "sfx": "unlock"
+        },
+        {
+          "action": "show_toast",
+          "message": "開封咒生效，唸咒側深處的門開了。",
+          "color": "#80ed99"
+        }
+      ]
+    },
+    {
+      "id": "taiwan_old_house_seer_ward",
+      "display_text": "井聲勿近，退回深處",
+      "keywords": [
+        "井聲",
+        "退回"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "taiwan_old_house_chanter_ward",
+      "display_text": "借聲者退，本名歸位",
+      "keywords": [
+        "借聲",
+        "歸位"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "ward",
+      "when": [],
+      "on_complete": [
+        {
+          "action": "dispel_ghost",
+          "sanity": 6
+        }
+      ],
+      "repeatable": true,
+      "cooldown_sec": 20
+    },
+    {
+      "id": "taiwan_old_house_seer_final",
+      "display_text": "阿緞聽令，素秋歸名",
+      "keywords": [
+        "阿緞",
+        "素秋"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "seer",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
           "action": "win_game",
-          "message": "封條應聲碎落，木門在雨聲中敞開。\n\n你走出老宅時回頭看了一眼——神明廳的香還亮著，像有人剛拜完。村裡的人還是想不起阿嬤的名字，但你記得她叫阿嬤，這就夠了。\n\n井底的聲音沒有跟出來。這一次。",
+          "message": "庚帖在神明廳前燒成灰，紅繩一結一結鬆開。井邊的聲音停了很久，最後用她自己的聲音，輕輕說了一聲謝謝。\n\n黑門緩緩開啟，影子退回井底，井水第一次映出完整的月亮。你們走出老宅時，天邊已經泛白，香爐裡的香剛好燒完。\n\n阿嬤守了一輩子的秘密，終於有人替她說完。只是從那天起，每年臘月，你都會夢見一口井，井邊坐著兩個女人，一個穿嫁衣，一個在替她梳頭。",
           "hidden_when": [
             {
-              "docs_at_least": 8
+              "docs_at_least": 16
             }
           ],
-          "hidden_message": "封條碎落的瞬間，你在心裡唸出那個名字：陳阿緞。\n\n井底傳來一聲很長的嘆息，像含了五十年的東西終於吐出來。雨停了。\n\n隔天，戶政事務所的資料不知怎地恢復了：陳阿緞，民國二十八年生。村裡的老人忽然都想起來了——「阿緞啊，她年輕時可是乩身呢。」\n\n你把木牌擦乾淨，重新供上神明廳。這次，牌位上刻的是全名。"
+          "hidden_message": "你們走進井底靈位室，把「林素秋」三個字一筆一劃寫上無字牌位，再把庚帖上「陳阿緞」的名字輕輕劃掉。穿嫁衣的女人站起來，頭髮不再滴水。\n\n她用自己的聲音說：阿緞姐，我聽見了。她喊的不是討命，是告別。井水緩緩退去，露出井底六十張寫著「素秋，我在」的紙條，一張張浮上水面。\n\n天亮時，老宅的井第一次見底，井底開著一朵秋海棠。族譜上被撕掉的那一頁，你們親手補了回去：林素秋，陳家媳婦，名正言順，回家了。"
         }
+      ]
+    },
+    {
+      "id": "taiwan_old_house_chanter_final",
+      "display_text": "庚帖焚盡，井水安眠",
+      "keywords": [
+        "庚帖",
+        "安眠"
+      ],
+      "min_match_ratio": 0.5,
+      "role": "chanter",
+      "kind": "final",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "on_complete": [
+        {
+          "action": "win_game",
+          "message": "庚帖在神明廳前燒成灰，紅繩一結一結鬆開。井邊的聲音停了很久，最後用她自己的聲音，輕輕說了一聲謝謝。\n\n黑門緩緩開啟，影子退回井底，井水第一次映出完整的月亮。你們走出老宅時，天邊已經泛白，香爐裡的香剛好燒完。\n\n阿嬤守了一輩子的秘密，終於有人替她說完。只是從那天起，每年臘月，你都會夢見一口井，井邊坐著兩個女人，一個穿嫁衣，一個在替她梳頭。",
+          "hidden_when": [
+            {
+              "docs_at_least": 16
+            }
+          ],
+          "hidden_message": "你們走進井底靈位室，把「林素秋」三個字一筆一劃寫上無字牌位，再把庚帖上「陳阿緞」的名字輕輕劃掉。穿嫁衣的女人站起來，頭髮不再滴水。\n\n她用自己的聲音說：阿緞姐，我聽見了。她喊的不是討命，是告別。井水緩緩退去，露出井底六十張寫著「素秋，我在」的紙條，一張張浮上水面。\n\n天亮時，老宅的井第一次見底，井底開著一朵秋海棠。族譜上被撕掉的那一頁，你們親手補了回去：林素秋，陳家媳婦，名正言順，回家了。"
+        }
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "role": "seer",
+      "no": 1,
+      "room": "S1",
+      "hotspot": "p_seer_1"
+    },
+    {
+      "role": "seer",
+      "no": 2,
+      "room": "S1",
+      "hotspot": "p_seer_2"
+    },
+    {
+      "role": "seer",
+      "no": 3,
+      "room": "S2",
+      "hotspot": "p_seer_3"
+    },
+    {
+      "role": "seer",
+      "no": 4,
+      "room": "S2",
+      "hotspot": "p_seer_4"
+    },
+    {
+      "role": "seer",
+      "no": 5,
+      "room": "S3",
+      "hotspot": "p_seer_5"
+    },
+    {
+      "role": "seer",
+      "no": 6,
+      "room": "S4",
+      "hotspot": "p_seer_6"
+    },
+    {
+      "role": "seer",
+      "no": 7,
+      "room": "S5",
+      "hotspot": "p_seer_7"
+    },
+    {
+      "role": "seer",
+      "no": 8,
+      "room": "S5",
+      "hotspot": "p_seer_8"
+    },
+    {
+      "role": "seer",
+      "no": 9,
+      "room": "S6",
+      "hotspot": "p_seer_9"
+    },
+    {
+      "role": "seer",
+      "no": 10,
+      "room": "S5",
+      "hotspot": "p_seer_10"
+    },
+    {
+      "role": "seer",
+      "no": 11,
+      "room": "S6",
+      "hotspot": "p_seer_11"
+    },
+    {
+      "role": "seer",
+      "no": 12,
+      "room": "S6",
+      "hotspot": "p_seer_12"
+    },
+    {
+      "role": "seer",
+      "no": 13,
+      "room": "S7",
+      "hotspot": "p_seer_13"
+    },
+    {
+      "role": "seer",
+      "no": 14,
+      "room": "S8",
+      "hotspot": "p_seer_14"
+    },
+    {
+      "role": "seer",
+      "no": 15,
+      "room": "S8",
+      "hotspot": "p_seer_15"
+    },
+    {
+      "role": "chanter",
+      "no": 1,
+      "room": "C1",
+      "hotspot": "p_chanter_1"
+    },
+    {
+      "role": "chanter",
+      "no": 2,
+      "room": "C1",
+      "hotspot": "p_chanter_2"
+    },
+    {
+      "role": "chanter",
+      "no": 3,
+      "room": "C2",
+      "hotspot": "p_chanter_3"
+    },
+    {
+      "role": "chanter",
+      "no": 4,
+      "room": "C2",
+      "hotspot": "p_chanter_4"
+    },
+    {
+      "role": "chanter",
+      "no": 5,
+      "room": "C3",
+      "hotspot": "p_chanter_5"
+    },
+    {
+      "role": "chanter",
+      "no": 6,
+      "room": "C4",
+      "hotspot": "p_chanter_6"
+    },
+    {
+      "role": "chanter",
+      "no": 7,
+      "room": "C5",
+      "hotspot": "p_chanter_7"
+    },
+    {
+      "role": "chanter",
+      "no": 8,
+      "room": "C5",
+      "hotspot": "p_chanter_8"
+    },
+    {
+      "role": "chanter",
+      "no": 9,
+      "room": "C6",
+      "hotspot": "p_chanter_9"
+    },
+    {
+      "role": "chanter",
+      "no": 10,
+      "room": "C5",
+      "hotspot": "p_chanter_10"
+    },
+    {
+      "role": "chanter",
+      "no": 11,
+      "room": "C6",
+      "hotspot": "p_chanter_11"
+    },
+    {
+      "role": "chanter",
+      "no": 12,
+      "room": "C6",
+      "hotspot": "p_chanter_12"
+    },
+    {
+      "role": "chanter",
+      "no": 13,
+      "room": "C7",
+      "hotspot": "p_chanter_13"
+    },
+    {
+      "role": "chanter",
+      "no": 14,
+      "room": "C7",
+      "hotspot": "p_chanter_14"
+    },
+    {
+      "role": "chanter",
+      "no": 15,
+      "room": "C7",
+      "hotspot": "p_chanter_15"
+    }
+  ],
+  "hints": [
+    {
+      "until_flag": "seer_lit",
+      "when": [],
+      "levels": [
+        "見咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿阿嬤的銅鈴，選中道具後點起點房間的神桌上的香爐。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch1_ready",
+      "when": [
+        {
+          "has_flag": "seer_lit"
+        }
+      ],
+      "levels": [
+        "見咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 2063），開鎖拿銅製門匙，到第三間房使用。鬼逼近時唸退散咒「井聲勿近，退回深處」。"
+      ]
+    },
+    {
+      "until_flag": "seer_gate_open",
+      "when": [
+        {
+          "has_flag": "seer_ch1_ready"
+        }
+      ],
+      "levels": [
+        "見咒側封印門要用開封咒。",
+        "唸「黑門已閉，以聲喚影」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "seer_ch2_done",
+      "when": [
+        {
+          "has_flag": "seer_gate_open"
+        }
+      ],
+      "levels": [
+        "見咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿紅繩與米酒，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "seer_final_ready",
+      "when": [
+        {
+          "has_flag": "seer_ch2_done"
+        }
+      ],
+      "levels": [
+        "見咒側最深處拿終局道具並使用。",
+        "拿寫著真名的庚帖到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "chanter_lit",
+      "when": [],
+      "levels": [
+        "唸咒側起點房間有工具，拿起來用在房裡的物件上。",
+        "拿煤油燈，選中道具後點起點房間的封門的木條與銅鈴。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch1_ready",
+      "when": [
+        {
+          "has_flag": "chanter_lit"
+        }
+      ],
+      "levels": [
+        "唸咒側第二間房有密碼線索，密碼鎖後是鑰匙道具。",
+        "看刻痕線索（密碼 5774），開鎖拿鐵製門匙，到第三間房使用。鬼逼近時唸退散咒「借聲者退，本名歸位」。"
+      ]
+    },
+    {
+      "until_flag": "chanter_gate_open",
+      "when": [
+        {
+          "has_flag": "chanter_ch1_ready"
+        }
+      ],
+      "levels": [
+        "唸咒側封印門要用開封咒。",
+        "唸「影退門開，生者通行」（選單輸入或語音）。"
+      ]
+    },
+    {
+      "until_flag": "chanter_ch2_done",
+      "when": [
+        {
+          "has_flag": "chanter_gate_open"
+        }
+      ],
+      "levels": [
+        "唸咒側深處：拿儀式道具、看順序刻痕、扳三個開關。",
+        "拿冥婚紅蓋頭，依刻痕順序扳開關，再用道具完成儀式；同房還有安靜挑戰。"
+      ]
+    },
+    {
+      "until_flag": "chanter_final_ready",
+      "when": [
+        {
+          "has_flag": "chanter_ch2_done"
+        }
+      ],
+      "levels": [
+        "唸咒側最深處拿終局道具並使用。",
+        "拿林素秋的銀髮簪到最後一間房使用，兩側都就緒後唸任一終局咒。"
+      ]
+    },
+    {
+      "until_flag": "",
+      "when": [
+        {
+          "has_flag": "seer_final_ready"
+        },
+        {
+          "has_flag": "chanter_final_ready"
+        }
+      ],
+      "levels": [
+        "兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"
       ]
     }
   ],
   "taboos": [
     {
-      "id": "curse_key",
+      "id": "curse_taiwan_old_house",
       "words": [
         "鑰匙",
         "等一下"
@@ -634,66 +2492,77 @@
   ],
   "story": {
     "prologue": {
-      "title": "序章・林家古厝《七日冥婚》",
+      "title": "第一章・井邊的聲音",
       "shared_lines": [
-        "農曆七月十四，子時剛過。台北近郊山坳裡的百年三合院「林家古厝」被濃霧吞沒，手機訊號在跨過紅磚門檻的那一刻徹底歸零。",
-        "三十年前，林家么女林素秋在出嫁前夕失蹤於後院古井旁。村裡老人說，只要紅漆大門在午夜自己反鎖，屋裡的香爐就會等著「新姑爺」親手點香。",
-        "記住——這棟屋子會聽見你說的每一個字。千萬別在黑暗裡說出禁忌之詞。"
+        "阿嬤陳阿緞過世後的第七天，老宅的香自己燃了起來，後院封了六十年的井，傳出一個年輕女人學人說話的聲音。",
+        "家族裡沒人敢提那口井，也沒人敢提合照裡被擦掉的那個位置。只有阿嬤生前年年在井邊坐一整夜，對著井水說話，像在陪一個老朋友。",
+        "今晚，你們一個看得見咒文，一個聽得見回聲。黑門已經閉上，在弄清楚阿嬤守的是什麼之前，誰也走不出這間老宅。"
       ],
       "role_intro": {
-        "seer": "【你的身分：民俗紀實攝影師】你獨自拿著手電筒困在古厝內，唯一能倚靠的是耳機裡斷斷續續的對講機電流聲。用光束仔細搜尋每個角落——別放過任何反光與刻痕。",
-        "chanter": "【你的身分：道壇法師學徒】你在山腳車內守著老式無線電與祖傳科儀冊。你看不見屋裡的模樣，只能透過隊友的描述判斷陣眼，並在關鍵時刻親口唸出正確咒語破除封印。"
+        "seer": "你是見咒者。你看得見文件裡藏的咒、符紙底下的字、牌位後面的真相。井裡的東西學不了你的眼睛，只能學你的聲音——所以讀的時候，千萬不要唸出聲。",
+        "chanter": "你是唸咒者。你的聲音能喚影、能退影，也能把名字喊回它該在的地方。但井裡的東西正一句一句學你，你說的每一句話，都可能被它收走。"
       }
     },
     "room_whispers": {
-      "altar_room": "正廳裡瀰漫著陳年線香與潮濕檀木味……神明桌上的香爐冰冷，但剛才是不是有誰在牌位後面眨了眼？",
-      "sealed_door_hall": "厚重的紅木大門被七道泛黃符紙封死，門縫外傳來極輕的指甲刮擦聲——不，那聲音是從門內側傳來的。",
-      "courtyard": "天井裡的雨積成一面黑鏡。抬頭看去，二樓木窗似乎站著一抹紅影，等手電筒照過去時，只剩晃動的竹影。",
-      "grandma_room": "阿嬤的紅眠床掛著褪色蚊帳，梳妝台上的鏡子蒙了灰，卻清楚印著一雙比你小上一號的繡花鞋印。",
-      "kitchen": "古早大灶早就冷了，鐵鍋裡卻還溫熱著一碗紅棗蓮子湯——那是古禮裡給新郎壓驚用的。",
-      "well_shrine": "後院古井旁的土地公石龕歪了一角，井口綁著褪色紅線，線的另一頭垂進漆黑無底的井水裡。"
+      "S1": "香灰是新的，可是這間屋子明明七天沒人進來過。神桌下有什麼東西，剛才輕輕敲了三下。",
+      "S2": "全家福裡阿嬤站在最邊邊，臉被水漬泡糊了。只有她身旁那個空位，乾淨得像剛有人坐過。",
+      "S3": "棉被摺得整整齊齊，枕邊放著一支舊髮簪。床底下傳來翻身的聲音，可是床上沒有人。",
+      "S4": "大灶的灰還是溫的，鍋裡煮著一碗白粥。碗邊擺了兩雙筷子，一雙朝外，一雙朝井的方向。",
+      "S5": "井蓋上壓著石磨，石磨上貼滿褪色的符。井底有人用阿嬤年輕時的聲音，輕輕喊了你的小名。",
+      "S6": "樟木箱一字排開，箱蓋上都貼著紅紙，寫著同一個日子。最裡面那箱，紅紙是新的。",
+      "S7": "閣樓的樑上掛滿乾掉的艾草，風從瓦縫鑽進來，艾草卻往同一個方向倒。像有人剛從那裡走過去。",
+      "S8": "祠堂的門漆成全黑，門環冰得刺骨。門縫裡透出井水的腥氣，還有一個女人哼嫁娶調的聲音。",
+      "C1": "走廊盡頭的門被木條封死，木條上釘著銅鈴。你一走近，銅鈴自己響了一聲。",
+      "C2": "這間房從沒人住過，床卻鋪得像新婚夜。蚊帳裡坐著一個人影，你眨眼，她就不見了。",
+      "C3": "浴缸裡有半缸黑水，水面映出的不是天花板，是井口的天空。你的倒影慢了半拍才跟上。",
+      "C4": "書桌上攤著族譜，族譜裡有一頁被整頁撕掉。撕口很新，像是今晚才撕的。",
+      "C5": "喜字倒貼在牆上，紅燭燒了一半，燭淚流成兩行。供桌上兩杯酒，一杯滿，一杯空。",
+      "C6": "地窖的牆滲著水，水痕爬成井欄的形狀。黑暗裡有人數數，數到六十，又從頭數起。",
+      "C7": "門的這一側沒有門環，只有一個凹陷的手印。你把手放上去，門外立刻有人用你的聲音說話。",
+      "H": "井底竟然有一間小室，供著一塊無字的神主牌。牌位前坐著一個穿嫁衣的女人，背對著你，頭髮滴著水。"
     },
     "flag_beats": {
-      "incense_lit": {
-        "mode": "monologue",
-        "text": "香灰無風自落，在供桌上排成一串殘缺的生辰八字……等等，那竟然是你的出生年月日。"
-      },
-      "doc_tw_2": {
-        "mode": "monologue",
-        "text": "符紙背面的硃砂小字寫著：「非為索命，唯求焚契歸名。」原來林素秋不是在找替死鬼，她在求一個能幫她毀掉冥婚庚帖的人。"
-      },
-      "tablet_placed": {
+      "seer_gate_open": {
         "mode": "curtain",
-        "title": "中章轉折・古井下的婚契",
+        "title": "第二章・被頂替的名字",
         "lines": [
-          "紅線從井底拉上來的不是屍骨，而是一個浸滿井水的漆木嫁妝盒，裡頭壓著一張被黑釘貫穿的紅紙庚帖。",
-          "原來當年林家為了替病重的長子沖喜，強行將素秋許配給早夭的富家子，她寧死不從，才在出嫁前夜投井。",
-          "若現在直接破門逃走，怨氣會永遠跟著你們；若能在井邊土地公龕前完成超渡咒儀並焚毀庚帖，或許能真正終結這場輪迴……"
+          "文件一頁頁拼起來，真相浮出水面：林素秋投井那年，陳家連夜辦了冥婚，娶她的神主牌進門，卻不敢把她的名字寫上牌位。",
+          "隔年嫁進來的陳阿緞查出一切，自願改了庚帖，頂上素秋的名字，換她不被鎮在井底。從此素秋無名，只能在井裡學阿緞說話，一學就是六十年。",
+          "阿緞守井終身，不是怕她回來討命，是欠她一聲沒聽見的求救。如今阿緞走了，井裡的聲音開始學你們——她要的，恐怕不只是名字了。"
         ]
+      },
+      "seer_final_ready": {
+        "mode": "monologue",
+        "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"
+      },
+      "chanter_final_ready": {
+        "mode": "monologue",
+        "text": "唸咒側的儀式就緒了。兩側接上時，任一終局咒都能結束這一切。"
       }
     },
     "endings": {
       "won": {
-        "title": "普通結局・紅門之外",
+        "title": "普通結局",
         "lines": [
-          "大門鎖舌彈開的瞬間，你們衝進冰冷的山霧裡頭也不回。身後三合院的紅燈籠一盞接一盞熄滅。",
-          "回到市區後，你整理相機記憶卡，卻發現最後一張照片裡，你的肩膀上搭著一隻戴著銀鐲的蒼白手掌。",
-          "你活下來了——但七天後的子時，紅門還會再為你打開。"
+          "庚帖在神明廳前燒成灰，紅繩一結一結鬆開。井邊的聲音停了很久，最後用她自己的聲音，輕輕說了一聲謝謝。",
+          "黑門緩緩開啟，影子退回井底，井水第一次映出完整的月亮。你們走出老宅時，天邊已經泛白，香爐裡的香剛好燒完。",
+          "阿嬤守了一輩子的秘密，終於有人替她說完。只是從那天起，每年臘月，你都會夢見一口井，井邊坐著兩個女人，一個穿嫁衣，一個在替她梳頭。"
         ]
       },
       "won_hidden": {
-        "title": "隱藏真結局・焚契歸名",
+        "title": "隱藏真結局",
         "lines": [
-          "隨著最後一句超渡咒文在古井旁落下，浸水的紅紙庚帖竟憑空燃起淡青色火光，化作細雪般的灰燼飄向夜空。",
-          "正廳裡所有歪斜的牌位同時歸正。霧氣散盡時，紅木大門自行敞開，門檻上只留下一枚乾乾淨淨的平安符。",
-          "晨光穿透山坳，耳機裡傳來遠方早市的喧囂——林素秋終於不必再等任何人了。"
+          "你們走進井底靈位室，把「林素秋」三個字一筆一劃寫上無字牌位，再把庚帖上「陳阿緞」的名字輕輕劃掉。穿嫁衣的女人站起來，頭髮不再滴水。",
+          "她用自己的聲音說：阿緞姐，我聽見了。她喊的不是討命，是告別。井水緩緩退去，露出井底六十張寫著「素秋，我在」的紙條，一張張浮上水面。",
+          "天亮時，老宅的井第一次見底，井底開著一朵秋海棠。族譜上被撕掉的那一頁，你們親手補了回去：林素秋，陳家媳婦，名正言順，回家了。"
         ]
       },
       "lost": {
-        "title": "絕望結局・神桌新位",
+        "title": "絕望結局",
         "lines": [
-          "手電筒的光束徹底熄滅，耳機裡只剩下嗩吶與銅鑼由遠而近的喜樂聲。",
-          "你聽見自己不受控制地念出禁忌之詞，大門緩緩合上。隔天清晨，路過山坳的採筍人只看見古厝正廳的供桌上，多了一塊墨跡未乾的新牌位。"
+          "你應了井裡的聲音。它學會了最後一句，帶著你的聲音、你的臉，從黑門裡走了出去。",
+          "老宅的香還在燒，井蓋重新壓上了石磨。只是從今晚起，井邊坐著的人換了——你坐在井邊，年年在臘月對著井水說話，學一個再也回不來的人。",
+          "村裡人說，陳家老宅的井又開始學人說話了。這次學的，是一個年輕人的聲音，喊著阿嬤的名字，一喊就是一整夜。"
         ]
       }
     }
