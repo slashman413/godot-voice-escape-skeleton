@@ -12,7 +12,14 @@ signal message_received(from_peer_id: int, payload: Dictionary)
 ## only a room code to exchange. Players may still paste their own
 ## relay URL; it is remembered in user://settings.cfg and wins.
 const DEFAULT_RELAY_URL := "wss://voice-escape-relay.slashman413.workers.dev"
-const ROOM_CODE_ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L
+## Room codes are 6 digits: phones pop a big numeric keypad, the code is
+## easy to read aloud / remember, and the relay accepts any
+## [A-Za-z0-9_-]{1,32} room name, so this needs no relay change and
+## pre-2026-12-30 alphanumeric codes still join when pasted/typed.
+## 10^6 codes: collisions only matter between *concurrent* rooms, and a
+## collision just lands in a full/stranger room the player can retry.
+const ROOM_CODE_LENGTH := 6
+const GAME_PAGE_URL := "https://slashman413.itch.io/voice-escape-v2"
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0, 15.0, 30.0]
 const MAX_QUEUED_INTENTS := 20
 
@@ -33,10 +40,85 @@ var connected_peers: Array[int] = []
 
 
 static func generate_room_code() -> String:
-	var code := ""
-	for i in 6:
-		code += ROOM_CODE_ALPHABET[randi() % ROOM_CODE_ALPHABET.length()]
-	return code
+	# Leading zeros are fine ("012345"); display groups them 012 345.
+	return "%06d" % (randi() % 1000000)
+
+
+## "123456" -> "123 456" for reading aloud; anything else unchanged.
+static func format_room_code(code: String) -> String:
+	var clean := clean_room_code(code)
+	if clean.length() == ROOM_CODE_LENGTH and clean.is_valid_int():
+		return clean.substr(0, 3) + " " + clean.substr(3, 3)
+	return clean
+
+
+## Accept whatever a phone player actually produces: bare digits,
+## "123 456" / "123-456", lowercase old alphanumeric codes, a pasted
+## invite message, or a share link carrying ?room= / #room= / /room/.
+## Returns only [A-Z0-9] (max 12), "" when nothing code-like is found.
+static func clean_room_code(raw: String) -> String:
+	var s := raw.strip_edges()
+	if s.is_empty():
+		return ""
+	# 1. Link / invite markers win over any other digits in the text.
+	var marker := RegEx.new()
+	# Separator after 房號 is punctuation only: a loose [^A-Za-z0-9]*
+	# would let "房號會自動填好…https://…" capture "https" as the code.
+	marker.compile("(?i)(?:[?&#]room=|/room/)([A-Za-z0-9]{4,12})|房號[\\s:：]*([A-Za-z0-9]{4,12})")
+	var m := marker.search(s)
+	if m != null:
+		var hit := m.get_string(1) if not m.get_string(1).is_empty() else m.get_string(2)
+		return hit.to_upper()
+	# 2. Grouped digits as displayed: 123 456 / 123-456.
+	var grouped := RegEx.new()
+	grouped.compile("([0-9]{3})[\\s\\-]([0-9]{3})(?![0-9])")
+	m = grouped.search(s)
+	if m != null:
+		return m.get_string(1) + m.get_string(2)
+	# 3. Pasted prose with a standalone 6-digit code somewhere in it.
+	if s.length() > 12 or s.contains(" ") or s.contains("\n"):
+		var standalone := RegEx.new()
+		standalone.compile("(?<![0-9A-Za-z])([0-9]{6})(?![0-9A-Za-z])")
+		m = standalone.search(s)
+		if m != null:
+			return m.get_string(1)
+	# 4. Bare typing: keep code characters only, force uppercase.
+	var out := ""
+	for ch in s.to_upper():
+		if (ch >= "0" and ch <= "9") or (ch >= "A" and ch <= "Z"):
+			out += ch
+			if out.length() >= 12:
+				break
+	return out
+
+
+## Room code carried by the page URL (?room=123456 or #room=123456),
+## for share-link auto-fill. Checks the game frame itself, the parent
+## page (same-origin embeds), and the referrer (itch.io iframe), in
+## that order; whichever source the host forwards, we pick it up.
+static func url_room_code() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var found := str(JavaScriptBridge.eval("""
+(function(){
+  var parts=[];
+  try{ parts.push(window.location.search||''); parts.push(window.location.hash||''); }catch(e){}
+  try{ parts.push(window.parent.location.search||''); parts.push(window.parent.location.hash||''); }catch(e){}
+  try{ parts.push(document.referrer||''); }catch(e){}
+  return parts.join(' ');
+})()
+"""))
+	# clean_room_code's marker rule needs ?room=/#room= intact; the
+	# joined string keeps them, and a bare referrer without a code
+	# yields letters from the URL, so only trust marker matches here.
+	var marker := RegEx.new()
+	marker.compile("(?i)[?&#]room=([A-Za-z0-9]{4,12})")
+	var m := marker.search(found)
+	return m.get_string(1).to_upper() if m != null else ""
+
+
+static func invite_link(code: String) -> String:
+	return GAME_PAGE_URL + "?room=" + clean_room_code(code)
 
 
 ## Accept what players actually paste: bare host, https://, trailing
@@ -77,7 +159,7 @@ func saved_relay_url() -> String:
 func saved_room_code() -> String:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://settings.cfg") == OK:
-		return str(cfg.get_value("multiplayer", "room_code", ""))
+		return clean_room_code(str(cfg.get_value("multiplayer", "room_code", "")))
 	return ""
 
 
@@ -90,12 +172,23 @@ func _save_connection() -> void:
 
 
 func invite_text() -> String:
-	return "Voice Escape 雙人連線：選單→雙人連線→加入房間，房號 %s（中繼 %s）" % [room_code, _relay_url]
+	return build_invite(room_code, _relay_url)
+
+
+static func build_invite(raw_code: String, relay_url: String) -> String:
+	var code := clean_room_code(raw_code)
+	var text := "Voice Escape 雙人連線邀請\n房號：%s\n點連結開啟遊戲，選單→雙人連線，房號會自動填好，按「加入房間」：\n%s\n（若沒自動填，輸入 6 位數字房號 %s 即可）" % [
+		format_room_code(code), invite_link(code), code]
+	# Only mention the relay when it is not the built-in public one;
+	# with the default, the guest needs zero setup beyond the code.
+	if not relay_url.is_empty() and relay_url != DEFAULT_RELAY_URL:
+		text += "\n中繼伺服器：%s（在雙人連線欄位填一次）" % relay_url
+	return text
 
 
 func connect_room(relay_base_url: String, target_room_code: String) -> Error:
 	var clean_base := normalize_relay_url(relay_base_url)
-	var clean_room := target_room_code.strip_edges().to_upper()
+	var clean_room := clean_room_code(target_room_code)
 	if clean_base.is_empty() or clean_room.is_empty():
 		EventBus.connection_status_changed.emit("雙人連線：請先填中繼伺服器網址與房號")
 		return ERR_INVALID_PARAMETER
@@ -124,7 +217,7 @@ func _open_socket() -> Error:
 		_schedule_reconnect("連線失敗")
 		return err
 	_was_open = false
-	EventBus.connection_status_changed.emit("連線中…房號 %s" % room_code)
+	EventBus.connection_status_changed.emit("連線中…房號 %s" % format_room_code(room_code))
 	EventBus.game_log_appended.emit("[NET] Connecting to %s" % full_url)
 	return OK
 
@@ -217,7 +310,7 @@ func _schedule_reconnect(reason: String) -> void:
 	_reconnect_attempt += 1
 	_reconnect_timer = delay
 	EventBus.connection_status_changed.emit(
-		"斷線了，%d 秒後自動重連（第 %d/%d 次）房號 %s" % [int(delay), _reconnect_attempt, RECONNECT_DELAYS.size(), room_code])
+		"斷線了，%d 秒後自動重連（第 %d/%d 次）房號 %s" % [int(delay), _reconnect_attempt, RECONNECT_DELAYS.size(), format_room_code(room_code)])
 
 
 func _process(delta: float) -> void:
@@ -280,7 +373,7 @@ func _handle_raw_packet(raw_text: String) -> void:
 			EventBus.peer_connected.emit(joined_id)
 			_refresh_status_label()
 			if joined_id != local_peer_id:
-				EventBus.toast_requested.emit("隊友加入了房間 %s" % room_code, Color.html("#80ed99"))
+				EventBus.toast_requested.emit("隊友加入了房間 %s" % format_room_code(room_code), Color.html("#80ed99"))
 			if is_host() and joined_id != local_peer_id:
 				GameState.sync_full_state_to_peer(joined_id)
 		"peer_left":
@@ -316,10 +409,10 @@ func _refresh_status_label() -> void:
 	var role_zh := "見咒者" if GameState.local_role == "seer" else "唸咒者"
 	if connected_peers.size() >= 2:
 		EventBus.connection_status_changed.emit(
-			"房號 %s｜2 人已連線｜你是%s" % [room_code, role_zh])
+			"房號 %s｜2 人已連線｜你是%s" % [format_room_code(room_code), role_zh])
 	elif is_host():
 		EventBus.connection_status_changed.emit(
-			"房號 %s｜你是房主（%s），等隊友加入…" % [room_code, role_zh])
+			"房號 %s｜你是房主（%s），等隊友加入…" % [format_room_code(room_code), role_zh])
 	else:
 		EventBus.connection_status_changed.emit(
-			"房號 %s｜已連線，你是%s" % [room_code, role_zh])
+			"房號 %s｜已連線，你是%s" % [format_room_code(room_code), role_zh])

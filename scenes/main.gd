@@ -35,6 +35,8 @@ var _mp_create_btn: Button
 var _mp_join_btn: Button
 var _mp_leave_btn: Button
 var _mp_copy_btn: Button
+var _mp_copy_code_btn: Button
+var _room_input_cleaning: bool = false
 
 var _inventory_box: HFlowContainer
 var _right_h: BoxContainer
@@ -104,6 +106,7 @@ func _ready() -> void:
 	if not _tutorial_shown:
 		_tutorial_shown = true
 		_show_toast("目標：16 間房、16 份文件。見咒/唸咒各有 3 句咒語（開封、退散自救、終局），不必前後配合；鬼魂逼近時自己唸退散咒。微光處可調查，右上切換視角，卡住按「提示」。別說禁忌詞。", Color.html("#f4d58d"), 10.0)
+	_apply_url_room_code()
 
 
 
@@ -742,58 +745,104 @@ func _build_immersive_ui() -> void:
 	)
 	p_row.add_child(imp_btn)
 
-	# Multiplayer: one-tap create / join. Relay URL is remembered, so
-	# after the first setup both players only exchange the 6-char code.
+	# Multiplayer: one-tap create / join. Room codes are 6 digits so
+	# phones pop a numeric keypad; the input is full-width and huge,
+	# paste of a whole invite/link auto-extracts the code, and a
+	# ?room= share link pre-fills it (see _apply_url_room_code).
 	var mp_title := Label.new()
 	mp_title.text = "雙人連線（房主＝見咒者，隊友＝唸咒者）"
 	mp_title.add_theme_font_size_override("font_size", 20)
+	mp_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mp_title.modulate = Color.html("#f4d58d")
 	dv.add_child(mp_title)
 	var mp_hint := Label.new()
-	mp_hint.text = "1. 房主按「建立房間」→ 把房號傳給隊友　2. 隊友輸入房號按「加入房間」。斷線會自動重連，進度不遺失。語音通話請另開 LINE／Discord（遊戲內只有唸咒辨識）。"
+	mp_hint.text = "房主按「建立房間」→ 分享邀請連結給隊友；隊友點連結房號自動填好，或輸入 6 位數字房號按「加入房間」。斷線會自動重連。語音通話請另開 LINE／Discord。"
 	mp_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(mp_hint)
 
+	var room_lbl := Label.new()
+	room_lbl.text = "房號（6 位數字）"
+	room_lbl.modulate = Color.html("#a7c4bc")
+	dv.add_child(room_lbl)
+	_room_input = LineEdit.new()
+	_room_input.placeholder_text = "123456"
+	_room_input.text = NetworkManager.saved_room_code()
+	_room_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_room_input.custom_minimum_size = Vector2(10, 78)
+	_room_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# No max_length: pasting a whole invite must not truncate before
+	# clean_room_code extracts the code from it.
+	_room_input.max_length = 0
+	_room_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	_room_input.add_theme_font_size_override("font_size", 42)
+	var room_sb := StyleBoxFlat.new()
+	room_sb.bg_color = Color(0.02, 0.02, 0.03, 0.96)
+	room_sb.border_color = Color.html("#b88b5a")
+	room_sb.set_border_width_all(2)
+	room_sb.set_corner_radius_all(10)
+	room_sb.set_content_margin_all(10)
+	_room_input.add_theme_stylebox_override("normal", room_sb)
+	_room_input.add_theme_stylebox_override("focus", room_sb)
+	_room_input.add_theme_color_override("font_placeholder_color", Color(0.55, 0.52, 0.46, 0.8))
+	_room_input.text_changed.connect(_on_room_input_changed)
+	_room_input.text_submitted.connect(func(_t: String) -> void: _connect_mp(false))
+	dv.add_child(_room_input)
+	WebTextInputScript.attach(_room_input, "輸入 6 位數字房號（貼上邀請也可以）", true, {
+		"inputmode": "numeric",
+		"pattern": "[0-9]*",
+		"autocomplete": "one-time-code",
+		"autocapitalize": "characters",
+		"font_size": 38,
+		"letter_spacing": 0.3,
+		"align_center": true,
+		"ok_label": "加入房間",
+		"clean": "room_code",
+	})
+
 	var mp_row := HBoxContainer.new()
-	mp_row.add_theme_constant_override("separation", 8)
+	mp_row.add_theme_constant_override("separation", 10)
 	dv.add_child(mp_row)
 	_mp_create_btn = Button.new()
 	_mp_create_btn.text = "建立房間"
+	_mp_create_btn.custom_minimum_size = Vector2(10, 66)
+	_mp_create_btn.add_theme_font_size_override("font_size", 23)
 	_mp_create_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mp_create_btn.pressed.connect(func() -> void:
 		_room_input.text = NetworkManager.generate_room_code()
 		_connect_mp(true))
 	mp_row.add_child(_mp_create_btn)
-	_room_input = LineEdit.new()
-	_room_input.placeholder_text = "房號"
-	_room_input.text = NetworkManager.saved_room_code()
-	_room_input.custom_minimum_size = Vector2(120, 52)
-	_room_input.max_length = 12
-	mp_row.add_child(_room_input)
-	WebTextInputScript.attach(_room_input, "房間代碼")
 	_mp_join_btn = Button.new()
 	_mp_join_btn.text = "加入房間"
+	_mp_join_btn.custom_minimum_size = Vector2(10, 66)
+	_mp_join_btn.add_theme_font_size_override("font_size", 23)
 	_mp_join_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mp_join_btn.pressed.connect(func() -> void: _connect_mp(false))
 	mp_row.add_child(_mp_join_btn)
 
-	var mp_row2 := HBoxContainer.new()
-	mp_row2.add_theme_constant_override("separation", 8)
-	dv.add_child(mp_row2)
+	# Share gets its own full-width row: three buttons in one row
+	# overflowed a 390px phone (drawer min width 470 > viewport).
 	_mp_copy_btn = Button.new()
-	_mp_copy_btn.text = "複製邀請（房號＋中繼）"
+	_mp_copy_btn.text = "分享邀請（連結＋房號）"
+	_mp_copy_btn.custom_minimum_size = Vector2(10, 58)
 	_mp_copy_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mp_copy_btn.pressed.connect(func() -> void:
-		var code := _room_input.text.strip_edges().to_upper()
-		if code.is_empty():
-			code = NetworkManager.generate_room_code()
-			_room_input.text = code
-		var invite := "Voice Escape 雙人連線：選單→雙人連線→加入房間，房號 %s（中繼 %s）" % [code, NetworkManager.normalize_relay_url(_relay_input.text)]
-		DisplayServer.clipboard_set(invite)
-		_show_toast("邀請已複製，房號 %s，貼給隊友即可" % code, Color.html("#80ed99")))
-	mp_row2.add_child(_mp_copy_btn)
+	_mp_copy_btn.pressed.connect(_share_mp_invite)
+	dv.add_child(_mp_copy_btn)
+	var mp_row2 := HBoxContainer.new()
+	mp_row2.add_theme_constant_override("separation", 10)
+	dv.add_child(mp_row2)
+	_mp_copy_code_btn = Button.new()
+	_mp_copy_code_btn.text = "複製房號"
+	_mp_copy_code_btn.custom_minimum_size = Vector2(10, 58)
+	_mp_copy_code_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mp_copy_code_btn.pressed.connect(func() -> void:
+		var code := _ensure_room_code()
+		DisplayServer.clipboard_set(code)
+		_show_toast("房號 %s 已複製" % NetworkManager.format_room_code(code), Color.html("#80ed99")))
+	mp_row2.add_child(_mp_copy_code_btn)
 	_mp_leave_btn = Button.new()
 	_mp_leave_btn.text = "離開房間"
+	_mp_leave_btn.custom_minimum_size = Vector2(10, 58)
+	_mp_leave_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mp_leave_btn.pressed.connect(func() -> void:
 		NetworkManager.disconnect_room()
 		_show_toast("已離開房間，回到單機模式", Color.html("#ffd166")))
@@ -890,6 +939,60 @@ func _build_immersive_ui() -> void:
 	add_child(_zip_dialog)
 
 
+## Live-clean the room input: uppercase, code characters only, and a
+## pasted invite/link collapses to just its code. Idempotent, so
+## programmatic sets (create / URL fill) pass through unchanged.
+func _on_room_input_changed(new_text: String) -> void:
+	if _room_input_cleaning:
+		return
+	var clean := NetworkManager.clean_room_code(new_text)
+	if clean != new_text:
+		_room_input_cleaning = true
+		_room_input.text = clean
+		_room_input.caret_column = clean.length()
+		_room_input_cleaning = false
+
+
+func _ensure_room_code() -> String:
+	var code := NetworkManager.clean_room_code(_room_input.text)
+	if code.is_empty():
+		code = NetworkManager.generate_room_code()
+	_room_input.text = code
+	return code
+
+
+## Share-sheet on phones (LINE etc.) when available; clipboard copy
+## of the same invite text everywhere else / on share failure.
+func _share_mp_invite() -> void:
+	var code := _ensure_room_code()
+	var relay := NetworkManager.normalize_relay_url(_relay_input.text)
+	var invite := NetworkManager.build_invite(code, relay)
+	if OS.has_feature("web"):
+		var shared := bool(JavaScriptBridge.eval("""
+(function(){
+  if(!navigator.share) return false;
+  navigator.share({title:'Voice Escape 雙人連線', text:%s, url:%s}).catch(function(){});
+  return true;
+})()
+""" % [JSON.stringify(invite), JSON.stringify(NetworkManager.invite_link(code))]))
+		if shared:
+			_show_toast("房號 %s，選隊友傳送邀請" % NetworkManager.format_room_code(code), Color.html("#80ed99"))
+			return
+	DisplayServer.clipboard_set(invite)
+	_show_toast("邀請已複製，房號 %s，貼給隊友即可" % NetworkManager.format_room_code(code), Color.html("#80ed99"))
+
+
+## ?room=123456 share link: pre-fill and open the drawer so joining
+## is one tap. No-op on desktop / when the host forwards no code.
+func _apply_url_room_code() -> void:
+	var code := NetworkManager.url_room_code()
+	if code.is_empty() or _room_input == null:
+		return
+	_room_input.text = code
+	_menu_drawer.visible = true
+	_show_toast("已從邀請連結填入房號 %s，按「加入房間」即可" % NetworkManager.format_room_code(code), Color.html("#80ed99"), 8.0)
+
+
 func _connect_mp(is_create: bool) -> void:
 	var url := NetworkManager.normalize_relay_url(_relay_input.text)
 	_relay_input.text = url
@@ -897,12 +1000,19 @@ func _connect_mp(is_create: bool) -> void:
 		_conn_status_label.text = "還缺中繼伺服器網址：請填自架 relay 的 wss:// 網址（填一次會記住，之後只要交換房號）"
 		_show_toast("請先填中繼伺服器網址", Color.html("#ff4d6d"))
 		return
-	if _room_input.text.strip_edges().is_empty():
-		_room_input.text = NetworkManager.generate_room_code()
-	NetworkManager.connect_room(url, _room_input.text)
+	var code := NetworkManager.clean_room_code(_room_input.text)
+	if is_create and code.is_empty():
+		code = NetworkManager.generate_room_code()
+	if not is_create and (code.length() < 4 or (code.is_valid_int() and code.length() != NetworkManager.ROOM_CODE_LENGTH)):
+		# Never silently invent a code on join: the guest would sit
+		# alone in a fresh room thinking they had joined.
+		_show_toast("請輸入隊友給的 6 位數字房號（貼上整段邀請也可以）", Color.html("#ff4d6d"))
+		return
+	_room_input.text = code
+	NetworkManager.connect_room(url, code)
 	if is_create:
 		DisplayServer.clipboard_set(NetworkManager.invite_text())
-		_show_toast("房號 %s 已建立，邀請已複製，傳給隊友加入" % NetworkManager.room_code, Color.html("#80ed99"), 6.0)
+		_show_toast("房號 %s 已建立，邀請已複製，傳給隊友加入" % NetworkManager.format_room_code(NetworkManager.room_code), Color.html("#80ed99"), 6.0)
 	_menu_drawer.visible = false
 
 
@@ -916,6 +1026,8 @@ func _refresh_mp_buttons() -> void:
 		_mp_leave_btn.disabled = not active
 	if _mp_copy_btn != null:
 		_mp_copy_btn.disabled = false
+	if _mp_copy_code_btn != null:
+		_mp_copy_code_btn.disabled = false
 
 
 ## Layered hints: pack["hints"] = [{when:[...], until_flag, levels:[l1,l2,l3]}]

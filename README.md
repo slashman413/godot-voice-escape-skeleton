@@ -19,15 +19,16 @@ itch.io 免費遊玩：https://slashman413.itch.io/voice-escape-v2 （瀏覽器�
 
 ## 手機支援
 - 響應式縮放：字體與觸控目標在手機上保持可讀（≥16 物理 px、按鈕 ≥48px）。
-- 原生 DOM 文字輸入覆蓋層（`ui/WebTextInput.gd`）：觸控裝置點輸入框彈出原生鍵盤，支援注音／拼音 IME；咒語、密碼鎖、relay 網址、房間代碼皆適用。
+- 原生 DOM 文字輸入覆蓋層（`ui/WebTextInput.gd`）：觸控裝置點輸入框彈出原生鍵盤，支援注音／拼音 IME；咒語、密碼鎖、relay 網址、房號皆適用。房號輸入專用大字體＋數字鍵盤（inputmode=numeric），貼上整段邀請自動抽房號。
 - 場景縮放：雙指 pinch（1–2.5x）＋拖曳平移，桌機滾輪縮放，另有 ＋／－／1x 按鈕；熱點座標跟隨縮放。
 - 字體大小設定：選單小／中／大／特大，存 `user://settings.cfg`。
 
 ## 雙人連線
-- 玩法：選單→「雙人連線」。房主按「建立房間」自動產生 6 碼房號並複製邀請，傳給隊友；隊友輸入房號按「加入房間」。房主＝見咒者、隊友＝唸咒者，連線中視角固定（單機才可切換）。
+- 玩法：選單→「雙人連線」。房主按「建立房間」自動產生 **6 位數字房號**（顯示分組如 `123 456`）並複製邀請；「分享邀請」走手機分享選單（LINE 等）傳連結＋房號，隊友點 `?room=123456` 連結房號自動填好、選單自動打開，按「加入房間」即可；手動輸入也是全寬大字體框＋數字鍵盤，貼上整段邀請／連結會自動抽出房號。房主＝見咒者、隊友＝唸咒者，連線中視角固定（單機才可切換）。
+- 房號格式：2026-12-30 起新房號為 6 位純數字（手機好打、好唸；10⁶ 組，碰撞只影響同時在線的房間、重試即可）。relay 接受 `[A-Za-z0-9_-]{1,32}` 任意房名，**不需改 relay**；舊版英數房號（如 `ABC123`）貼上邀請或桌面輸入仍可加入（手機數字鍵盤打不了字母，請用貼上）。加入時房號空白／位數不對會擋下，不會誤建新房。
 - 狀態同步：房主權威（host-authoritative）。加入／重連時房主送完整快照（場景包、旗標、道具、理智、已唸咒語、鬼魂逼近倒數）；隊友的調查、唸咒、禁忌詞都以 intent 送房主判定後廣播，兩邊畫面一致。
 - 斷線重連：異常斷線自動重連（2/4/8/15/30 秒退避），斷線期間的操作排隊、重連後送出；角色與進度保留。房主離線時隊友自動接手主持。房間上限 2 人，第三人會被拒絕（room full）。
-- 中繼伺服器（relay）：**公開 relay 已部署**（2026-12-30，Cloudflare Worker `wss://voice-escape-relay.slashman413.workers.dev`，Durable Objects SQLite 免費額度），已內建於 `autoload/NetworkManager.gd` 的 `DEFAULT_RELAY_URL`，玩家零設定一鍵建房／加入、只要交換 6 碼房號。想自架見 `relay-server/README.md`；遊戲內填自架網址會記住並優先使用。
+- 中繼伺服器（relay）：**公開 relay 已部署**（2026-12-30，Cloudflare Worker `wss://voice-escape-relay.slashman413.workers.dev`，Durable Objects SQLite 免費額度），已內建於 `autoload/NetworkManager.gd` 的 `DEFAULT_RELAY_URL`，玩家零設定一鍵建房／加入、只要交換 6 位數字房號。想自架見 `relay-server/README.md`；遊戲內填自架網址會記住並優先使用。
 - 語音：遊戲內語音＝唸咒辨識（Web Speech API，Chrome/Edge，zh-TW，右上「開啟語音唸咒」；不支援的瀏覽器可打字模擬）。**沒有內建雙人語音通話**，請另開 LINE／Discord 通話溝通（與唸咒辨識可同時使用）。
 - 驗證：`tests/mp_test.tscn` 雙 Godot headless client 對本機 relay 全流程（建房／加入／快照／語音咒文／禁忌／重連／佇列／host 遷移）＋ relay 協定測試，2026-12-30 全 PASS。公開 relay 已以雙 WebSocket client 實測 7/7 PASS（建房／加入／轉發／room full／host 遷移，2026-12-30）。瀏覽器實機（itch iframe + wss + 麥克風權限）尚未實測。
 
