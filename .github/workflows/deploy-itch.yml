@@ -7,6 +7,10 @@ on:
 
 concurrency:
   group: deploy-itch
+  # Keep false on purpose: cancelling mid-butler-push can leave the itch
+  # channel processing a partial build and the next push then fails with
+  # "latest build is still processing". Queued runs are ~1 min with cache,
+  # so correctness beats saving a CI run.
   cancel-in-progress: false
 
 jobs:
@@ -50,6 +54,17 @@ jobs:
           ./godot --headless --import || true
           ./godot --headless --export-release "Web" build/web/index.html
           ls -lh build/web
+          # pck size guard: ~15.7MB at 6 packs (2026-12-30). Warn past
+          # 20MB, fail past 30MB so asset growth is a conscious decision
+          # (split packs / on-demand download) instead of silent bloat.
+          pck_bytes=$(stat -c%s build/web/index.pck)
+          echo "index.pck bytes: $pck_bytes"
+          if [ "$pck_bytes" -gt 31457280 ]; then
+            echo "::error::index.pck over 30MB; trim assets or split packs before deploying"
+            exit 1
+          elif [ "$pck_bytes" -gt 20971520 ]; then
+            echo "::warning::index.pck over 20MB; consider asset trim or on-demand packs"
+          fi
 
       - name: Push to itch.io
         env:

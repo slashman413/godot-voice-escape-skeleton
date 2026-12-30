@@ -29,12 +29,13 @@ itch.io 免費遊玩：https://slashman413.itch.io/voice-escape-v2 （瀏覽器�
 - 狀態同步：房主權威（host-authoritative）。加入／重連時房主送完整快照（場景包、旗標、道具、理智、已唸咒語、鬼魂逼近倒數）；隊友的調查、唸咒、禁忌詞都以 intent 送房主判定後廣播，兩邊畫面一致。
 - 斷線重連：異常斷線自動重連（2/4/8/15/30 秒退避），斷線期間的操作排隊、重連後送出；角色與進度保留。房主離線時隊友自動接手主持。房間上限 2 人，第三人會被拒絕（room full）。
 - 中繼伺服器（relay）：**公開 relay 已部署**（2026-12-30，Cloudflare Worker `wss://voice-escape-relay.slashman413.workers.dev`，Durable Objects SQLite 免費額度），已內建於 `autoload/NetworkManager.gd` 的 `DEFAULT_RELAY_URL`，玩家零設定一鍵建房／加入、只要交換 6 位數字房號。想自架見 `relay-server/README.md`；遊戲內填自架網址會記住並優先使用。
-- 語音：遊戲內語音＝唸咒辨識（Web Speech API，Chrome/Edge，zh-TW，右上「開啟語音唸咒」；不支援的瀏覽器可打字模擬）。**沒有內建雙人語音通話**，請另開 LINE／Discord 通話溝通（與唸咒辨識可同時使用）。
-- 驗證：`tests/mp_test.tscn` 雙 Godot headless client 對本機 relay 全流程（建房／加入／快照／語音咒文／禁忌／重連／佇列／host 遷移）＋ relay 協定測試，2026-12-30 全 PASS。公開 relay 已以雙 WebSocket client 實測 7/7 PASS（建房／加入／轉發／room full／host 遷移，2026-12-30）。瀏覽器實機（itch iframe + wss + 麥克風權限）尚未實測。
+- 語音唸咒：Web Speech API（Chrome/Edge，zh-TW，右上「開啟語音唸咒」；不支援的瀏覽器可打字模擬）。
+- 對講機語音訊息：雙人連線且隊友在房時，右下出現大按鈕「按住說話」——按住錄音、放開送出，**最多 10 秒**（到時自動送出），隊友自動播放。MediaRecorder 錄製（opus/webm，Safari 為 mp4/AAC，24kbps 單聲道），10 秒約 30KB，base64 分 16K 字元 chunk 經現有 relay 轉發（`cmd:"voice_msg"`，不經房主判定、不儲存，relay 不需改版）；接收端驗證大小／時長／mime 上限，播放佇列最多 3 則。錄音或播放期間唸咒辨識自動暫停、結束自動恢復，避免自己的話或隊友的聲音觸發咒語／禁忌詞。需允許麥克風權限；itch 內嵌畫面被擋時改全螢幕或外部瀏覽器。桌面版不支援錄音。
+- 驗證：`tests/mp_test.tscn` 雙 Godot headless client 對本機 relay 全流程（建房／加入／快照／語音咒文／禁忌／重連／佇列／host 遷移）＋ relay 協定測試，2026-12-30 全 PASS。公開 relay 已以雙 WebSocket client 實測 7/7 PASS（建房／加入／轉發／room full／host 遷移，2026-12-30）。瀏覽器實機（itch iframe + wss + 麥克風權限）尚未實測，檢查清單見 `docs/e2e-checklist.md`；語音辨識重啟已加退避與權限被拒引導，避免 iframe 擋麥克風時卡死。
 
 ## 開發與部署
 - Godot 4.3，Web 匯出（`export_presets.cfg`：thread support OFF、自訂暗黑 HTML shell、COOP/COEP 關閉；`vram_texture_compression/for_mobile` 必須保持 `false`，設 `true` 無頭匯出會失敗）。
-- CI 自動部署：push 到 `main` 觸發 `.github/workflows/deploy-itch.yml`，快取 Godot 4.3＋匯出模板＋butler，匯出後 butler 推到 itch.io `slashman413/voice-escape-v2:html5`。concurrency 排隊（`cancel-in-progress: false`，避免 butler 上傳中被取消留下 processing 中的半成品）。
+- CI 自動部署：push 到 `main` 觸發 `.github/workflows/deploy-itch.yml`，快取 Godot 4.3＋匯出模板＋butler，匯出後 butler 推到 itch.io `slashman413/voice-escape-v2:html5`。concurrency 排隊（`cancel-in-progress: false`，避免 butler 上傳中被取消留下 processing 中的半成品）。CI 含 pck 體積警戒（>20MB 警告、>30MB 失敗；6 包時約 15.7MB），新增劇本包前先評估拆包／按需下載。
 - 內建中文字型 `assets/fonts/DroidSansFallbackFull.ttf`，網頁版中文不變方框。
 
 ## 版本沿革

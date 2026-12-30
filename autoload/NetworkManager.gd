@@ -6,6 +6,9 @@ extends Node
 ## disconnect stops it), role retained across reconnects/host migration.
 
 signal message_received(from_peer_id: int, payload: Dictionary)
+## Walkie-talkie voice chunks bypass GameState (they are not game
+## intents and must not be host-judged); WalkieTalkie listens here.
+signal voice_payload_received(from_peer_id: int, payload: Dictionary)
 
 ## Public relay (Cloudflare Worker voice-escape-relay, deployed
 ## 2026-12-30): every player gets one-tap create/join with zero setup,
@@ -282,6 +285,17 @@ func broadcast_from_host(payload: Dictionary) -> void:
 		_send_relay("others", payload)
 
 
+## Voice-message chunk to the partner, whichever side we are on.
+## Returns false when offline so the caller can tell the player the
+## clip was not delivered (voice is never queued for reconnect:
+## a stale clip arriving minutes later helps nobody).
+func send_voice_payload(payload: Dictionary) -> bool:
+	if not is_online():
+		return false
+	_send_relay("others", payload)
+	return true
+
+
 func send_from_host_to_peer(target_peer_id: int, payload: Dictionary) -> void:
 	if not is_host() or not is_online():
 		return
@@ -394,8 +408,11 @@ func _handle_raw_packet(raw_text: String) -> void:
 			var from_id := int(msg.get("from", 0))
 			var payload: Variant = msg.get("payload", {})
 			if typeof(payload) == TYPE_DICTIONARY:
-				message_received.emit(from_id, payload)
-				GameState.handle_network_message(from_id, payload)
+				if str(payload.get("cmd", "")) == "voice_msg":
+					voice_payload_received.emit(from_id, payload)
+				else:
+					message_received.emit(from_id, payload)
+					GameState.handle_network_message(from_id, payload)
 
 
 func _update_peer_list(raw_peers: Variant) -> void:

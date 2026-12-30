@@ -33,5 +33,6 @@ TLS 反向代理（Caddy/Nginx/Cloudflare Tunnel），把 `wss://你的網域`
   `peer_joined` / `peer_left`（含新 `host_id`，房主離線自動遷移）。
 - 送出 `{type:"relay", target:"host"|"others"|<peer_id>, payload:{...}}`，
   對方收到 `{type:"relay", from:<peer_id>, payload}`。
+- 對講機語音訊息走同一轉發：payload `{cmd:"voice_msg", id, seq, total, mime, dur_ms, data}`（base64 分 16K 字元 chunk，10 秒 opus 約 3 chunk），target `others`；relay 不需改版、不儲存。
 - 房間滿 2 人時第三人以 close code 1008 `room full` 拒絕；
   Node 版另有 15 秒 ping 心跳清除死連線，釋放座位給重連。

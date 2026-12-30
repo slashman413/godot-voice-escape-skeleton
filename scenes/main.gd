@@ -16,6 +16,12 @@ const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
 const WebTextInputScript = preload("res://ui/WebTextInput.gd")
 
 var _mic_capture: MicCapture
+var _walkie: WalkieTalkie
+var _walkie_btn: Button
+# Spell STT paused while the walkie-talkie records/plays, resumed
+# after (own voice / partner playback must not trigger spells).
+var _stt_paused_by_walkie: bool = false
+var _stt_resume_after_walkie: bool = false
 var _web_stt: WebSpeechSTTProvider
 var _mock_stt: MockSTTProvider
 var _spell_matcher: SpellMatcher
@@ -214,6 +220,10 @@ func _setup_voice_pipeline() -> void:
 	add_child(_mock_stt)
 	_spell_matcher = SpellMatcher.new()
 	add_child(_spell_matcher)
+	_walkie = WalkieTalkie.new()
+	add_child(_walkie)
+	_walkie.busy_changed.connect(_on_walkie_busy_changed)
+	_walkie.state_changed.connect(func(_st: String) -> void: _refresh_walkie_button())
 
 	_web_stt.transcript_ready.connect(func(t: String, f: bool) -> void: _spell_matcher.process_transcript(t, f))
 	_mock_stt.transcript_ready.connect(func(t: String, f: bool) -> void: _spell_matcher.process_transcript(t, f, "manual"))
@@ -224,7 +234,10 @@ func _connect_events() -> void:
 		_conn_status_label.text = t
 		if _conn_pill != null:
 			_conn_pill.text = t
-		_refresh_mp_buttons())
+		_refresh_mp_buttons()
+		_refresh_walkie_button())
+	EventBus.peer_connected.connect(func(_id: int) -> void: _refresh_walkie_button())
+	EventBus.peer_disconnected.connect(func(_id: int) -> void: _refresh_walkie_button())
 	EventBus.voice_engine_status_changed.connect(func(t: String) -> void: _voice_status_lbl.text = t)
 	EventBus.voice_engine_stopped.connect(func(_r: String) -> void: _reset_voice_button())
 	EventBus.item_selection_cleared.connect(func() -> void:
@@ -448,6 +461,9 @@ func _reset_voice_button() -> void:
 
 
 func _on_toggle_voice() -> void:
+	if _walkie != null and _walkie.is_busy() and not _voice_active:
+		_show_toast("對講機使用中，語音訊息結束後再開唸咒辨識", Color.html("#ffd166"))
+		return
 	if not _voice_active:
 		var started := _web_stt.start_listening(str(GameState.active_pack.get("lang", "zh-TW")))
 		if not started:
@@ -457,9 +473,79 @@ func _on_toggle_voice() -> void:
 		_voice_btn.text = "● 停止語音監聽"
 		_voice_btn.modulate = Color(1.0, 0.55, 0.55)
 	else:
+		# Turning STT off while the walkie has it paused: cancel the
+		# pending auto-resume too.
+		_stt_resume_after_walkie = false
+		_stt_paused_by_walkie = false
 		_reset_voice_button()
 		_web_stt.stop_listening()
 		_voice_status_lbl.text = "語音狀態：已停止"
+
+
+## Pause spell recognition while recording/playing a voice message;
+## resume it afterwards if it was on. Without this, talking to your
+## partner (or their voice from your speakers) could cast spells or
+## hit taboo words.
+func _on_walkie_busy_changed(busy: bool) -> void:
+	if busy:
+		if _voice_active and not _stt_paused_by_walkie:
+			_stt_paused_by_walkie = true
+			_stt_resume_after_walkie = true
+			_web_stt.stop_listening()
+			_voice_status_lbl.text = "語音狀態：對講機使用中，唸咒辨識暫停"
+	elif _stt_paused_by_walkie:
+		_stt_paused_by_walkie = false
+		if _stt_resume_after_walkie and _voice_active:
+			_stt_resume_after_walkie = false
+			if not _web_stt.start_listening(str(GameState.active_pack.get("lang", "zh-TW"))):
+				_reset_voice_button()
+	_refresh_walkie_button()
+
+
+func _refresh_walkie_button() -> void:
+	if _walkie_btn == null or _walkie == null:
+		return
+	var in_room := NetworkManager.is_session_active()
+	_walkie_btn.visible = in_room
+	if not in_room:
+		return
+	var partner_here := NetworkManager.is_online() and NetworkManager.connected_peers.size() >= 2
+	_walkie_btn.disabled = not partner_here and not _walkie.is_busy()
+	match _walkie.state:
+		"requesting":
+			_walkie_btn.text = "開啟麥克風…"
+			_walkie_btn.modulate = Color(1.0, 0.85, 0.45)
+		"recording":
+			_walkie_btn.text = "● 錄音中 %.0f 秒\n放開送出（上限 10 秒）" % ceilf(_walkie.record_elapsed_sec())
+			_walkie_btn.modulate = Color(1.0, 0.45, 0.45)
+		"sending":
+			_walkie_btn.text = "送出中…"
+			_walkie_btn.modulate = Color(1.0, 0.85, 0.45)
+		"playing":
+			_walkie_btn.text = "▶ 隊友語音\n播放中"
+			_walkie_btn.modulate = Color(0.65, 0.95, 0.75)
+		_:
+			_walkie_btn.text = "按住說話\n對講機 ≤10 秒" if partner_here else "對講機\n等隊友加入"
+			_walkie_btn.modulate = Color(1, 1, 1)
+
+
+func _process(_delta: float) -> void:
+	# Recording countdown on the button (1s granularity is enough).
+	if _walkie != null and _walkie.state == "recording":
+		_refresh_walkie_button()
+
+
+## Finger/mouse sliding off the button must still end the recording.
+func _input(event: InputEvent) -> void:
+	if _walkie == null or _walkie.state not in ["requesting", "recording"]:
+		return
+	var released := false
+	if event is InputEventMouseButton:
+		released = not event.pressed
+	elif event is InputEventScreenTouch:
+		released = not event.pressed
+	if released:
+		_walkie.stop_recording(true)
 
 
 func _build_immersive_ui() -> void:
@@ -629,6 +715,23 @@ func _build_immersive_ui() -> void:
 	_inventory_box.add_theme_constant_override("separation", 8)
 	inv_h.add_child(_inventory_box)
 
+	# Push-to-talk walkie-talkie: big thumb target, only in a room.
+	_walkie_btn = Button.new()
+	_walkie_btn.text = "按住說話\n對講機 ≤10 秒"
+	_walkie_btn.custom_minimum_size = Vector2(168, 92)
+	_walkie_btn.add_theme_font_size_override("font_size", 21)
+	_walkie_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_walkie_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_walkie_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_walkie_btn.offset_left = -188
+	_walkie_btn.offset_top = -196
+	_walkie_btn.offset_right = -20
+	_walkie_btn.offset_bottom = -104
+	_walkie_btn.visible = false
+	_walkie_btn.button_down.connect(func() -> void: _walkie.start_recording())
+	_walkie_btn.button_up.connect(func() -> void: _walkie.stop_recording(true))
+	add_child(_walkie_btn)
+
 	# 4. Modals (Inspect, Keypad, Silence Challenge, Outcome)
 	add_child(InspectModalScript.new())
 	add_child(KeypadModalScript.new())
@@ -756,7 +859,7 @@ func _build_immersive_ui() -> void:
 	mp_title.modulate = Color.html("#f4d58d")
 	dv.add_child(mp_title)
 	var mp_hint := Label.new()
-	mp_hint.text = "房主按「建立房間」→ 分享邀請連結給隊友；隊友點連結房號自動填好，或輸入 6 位數字房號按「加入房間」。斷線會自動重連。語音通話請另開 LINE／Discord。"
+	mp_hint.text = "房主按「建立房間」→ 分享邀請連結給隊友；隊友點連結房號自動填好，或輸入 6 位數字房號按「加入房間」。斷線會自動重連。雙人對話用右下對講機：按住說話、放開送出，最多 10 秒（需允許麥克風）。"
 	mp_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dv.add_child(mp_hint)
 
@@ -844,6 +947,7 @@ func _build_immersive_ui() -> void:
 	_mp_leave_btn.custom_minimum_size = Vector2(10, 58)
 	_mp_leave_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mp_leave_btn.pressed.connect(func() -> void:
+		_walkie.cancel_all()
 		NetworkManager.disconnect_room()
 		_show_toast("已離開房間，回到單機模式", Color.html("#ffd166")))
 	mp_row2.add_child(_mp_leave_btn)
