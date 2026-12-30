@@ -3,6 +3,10 @@
 極簡 WebSocket 房間轉發：`/room/<房號>`，每房上限 2 人，先到者為房主。
 遊戲狀態由房主判定，relay 只轉發訊息，不存任何資料。
 
+**公開 relay 已部署**（2026-12-30）：`wss://voice-escape-relay.slashman413.workers.dev`
+（Cloudflare Worker + Durable Object `ROOMS`→`RoomRelay`，SQLite 免費額度），
+已內建遊戲 `DEFAULT_RELAY_URL`，玩家免設定。以下為自架方式。
+
 ## 方式一：Cloudflare Worker（推薦，免費、自帶 wss）
 ```sh
 cd relay-server/cloudflare-worker

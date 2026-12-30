@@ -7,10 +7,11 @@ extends Node
 
 signal message_received(from_peer_id: int, payload: Dictionary)
 
-## Fill this in once a public relay is deployed (wss://...) and every
-## player gets one-tap create/join with zero setup. Empty = players paste
-## their own relay URL once; it is remembered in user://settings.cfg.
-const DEFAULT_RELAY_URL := ""
+## Public relay (Cloudflare Worker voice-escape-relay, deployed
+## 2026-12-30): every player gets one-tap create/join with zero setup,
+## only a room code to exchange. Players may still paste their own
+## relay URL; it is remembered in user://settings.cfg and wins.
+const DEFAULT_RELAY_URL := "wss://voice-escape-relay.slashman413.workers.dev"
 const ROOM_CODE_ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/I/L
 const RECONNECT_DELAYS := [2.0, 4.0, 8.0, 15.0, 30.0]
 const MAX_QUEUED_INTENTS := 20
