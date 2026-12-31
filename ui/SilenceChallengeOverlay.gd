@@ -109,8 +109,12 @@ func _process(delta: float) -> void:
 		return
 	_elapsed += delta
 	# No mic data at all after a grace period -> honest fallback, never auto-pass.
-	if not _mic_seen and not _fallback_mode and _elapsed > 2.5:
-		_enter_fallback("未收到麥克風訊號")
+	if not _mic_seen and not _fallback_mode:
+		if _elapsed > 2.5:
+			_enter_fallback("未收到麥克風訊號")
+		else:
+			_timer_label.text = "正在連線麥克風…（剩餘 %.1f 秒）" % maxf(0.0, _remaining)
+		return
 	if _fallback_mode and not _holding:
 		_timer_label.text = "剩餘安靜時間：%.1f 秒（按住按鈕繼續）" % maxf(0.0, _remaining)
 		return

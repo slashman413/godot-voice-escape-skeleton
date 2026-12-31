@@ -88,7 +88,7 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 					NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "whisper"})
 					var total := GameState.docs_total()
 					if total > 0:
-						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": "收集文件 %d / %d（理智 +%d）" % [GameState.doc_count() + 1, total, int(delta)], "color": "#a7c4bc"})
+						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": "收集文件 %d / %d（理智 +%d）" % [GameState.doc_count(), total, int(delta)], "color": "#a7c4bc"})
 			"jump_scare":
 				var once_key := str(eff.get("once_flag", ""))
 				if once_key.is_empty() or not GameState.has_flag(once_key):

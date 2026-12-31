@@ -108,7 +108,7 @@ static func _valid_mime(mime: String) -> bool:
 	if mime.length() > 64:
 		return false
 	var re := RegEx.new()
-	re.compile("^audio/[A-Za-z0-9.+-]+(;codecs=[A-Za-z0-9.,+-]+)?$")
+	re.compile("^audio/[A-Za-z0-9.+-]+(;\\s*codecs=\"?[A-Za-z0-9.,+-]+\"?)?$")
 	return re.search(mime) != null
 
 
