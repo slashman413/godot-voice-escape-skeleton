@@ -64,7 +64,7 @@ func _run() -> void:
 	var sb_low := main_inst._sanity_bar.get_theme_stylebox("fill") as StyleBoxFlat
 	_check(sb_low != null and sb_low.bg_color.is_equal_approx(Color.html("#c1292e")),
 		"Sanity 20 -> danger crimson bar (#c1292e)")
-	_check(main_inst._sanity_value_label.text.begins_with("⚠"),
+	_check(main_inst._sanity_value_label.text.begins_with("[!]"),
 		"Sanity 20 adds non-color warning symbol: " + main_inst._sanity_value_label.text)
 
 	# Check InspectModal open -> tween -> close
@@ -118,6 +118,37 @@ func _run() -> void:
 		var kw := keypad_modal._panel.custom_minimum_size.x
 		_check(iw > 0.0 and iw <= float(res.x), "InspectModal fits %dx%d (w=%.0f)" % [res.x, res.y, iw])
 		_check(kw > 0.0 and kw <= float(res.x), "KeypadModal fits %dx%d (w=%.0f)" % [res.x, res.y, kw])
+
+	# 5. Collapsible top-left HUD info card + compact backpack popup
+	_check(main_inst._hud_details != null and main_inst._hud_toggle_btn != null, "Collapsible top-left HUD mounted")
+	main_inst._set_hud_expanded(false, false)
+	await get_tree().process_frame
+	_check(not main_inst._hud_details.visible and main_inst._hud_chip_label.visible,
+		"Top-left HUD collapses to compact chip")
+	_check(main_inst._hud_toggle_btn.text == "展開", "Collapsed toggle button says 展開")
+	main_inst._set_hud_expanded(true, false)
+	await get_tree().process_frame
+	_check(main_inst._hud_details.visible and not main_inst._hud_chip_label.visible,
+		"Top-left HUD expands cleanly")
+
+	_check(main_inst._bag_btn != null and main_inst._inv_popup != null, "Backpack button & popup mounted")
+	_check(not main_inst._inv_popup.visible, "Backpack popup starts collapsed")
+	main_inst._rebuild_inventory(["銅製門匙", "紫外線手電筒", "紅繩"])
+	await get_tree().process_frame
+	_check(main_inst._bag_label.text == "包包(3)", "Backpack label shows item count: " + main_inst._bag_label.text)
+	main_inst._set_bag_open(true, false)
+	await get_tree().process_frame
+	_check(main_inst._inv_popup.visible and main_inst._bag_icon.is_open, "Backpack popup opens cleanly")
+	main_inst._set_bag_open(false, false)
+	await get_tree().process_frame
+	_check(not main_inst._inv_popup.visible and not main_inst._bag_icon.is_open, "Backpack popup closes cleanly")
+
+	# 6. Verify no missing-glyph tofu chars remain in StoryBeatOverlay button text
+	var sbo := StoryBeatOverlay.new()
+	main_inst.add_child(sbo)
+	await get_tree().process_frame
+	_check(not sbo._continue_btn.text.contains("▶"), "StoryBeatOverlay uses supported arrow instead of ▶")
+	sbo.queue_free()
 
 	main_inst.queue_free()
 	await get_tree().process_frame

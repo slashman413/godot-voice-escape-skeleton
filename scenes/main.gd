@@ -15,6 +15,7 @@ const ScareOverlayScript = preload("res://ui/ScareOverlay.gd")
 const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
 const WebTextInputScript = preload("res://ui/WebTextInput.gd")
 const WalkieIconScript = preload("res://ui/WalkieIcon.gd")
+const BagIconScript = preload("res://ui/BagIcon.gd")
 
 var _mic_capture: MicCapture
 var _walkie: WalkieTalkie
@@ -47,11 +48,23 @@ var _mp_copy_btn: Button
 var _mp_copy_code_btn: Button
 var _room_input_cleaning: bool = false
 
-var _inventory_box: HFlowContainer
+var _inventory_box: VBoxContainer
+var _inv_popup: PanelContainer
+var _inv_scroll: ScrollContainer
+var _bag_btn: Button
+var _bag_icon: BagIcon
+var _bag_label: Label
+var _hud_left: PanelContainer
+var _hud_details: VBoxContainer
+var _hud_toggle_btn: Button
+var _hud_chip_label: Label
+var _hud_expanded: bool = true
+var _hud_auto_collapsed: bool = false
 var _right_h: BoxContainer
 var _menu_btn: Button
 var _outcome_card: PanelContainer
 var _selected_item_label: Label
+var _held_pill: PanelContainer
 
 # Collapsible Menu / Multiplayer / Debug Drawer
 var _menu_drawer: PanelContainer
@@ -156,6 +169,14 @@ func _apply_responsive_scale() -> void:
 	if _role_btn != null:
 		var rl := "見咒者" if GameState.local_role == "seer" else "唸咒者"
 		_role_btn.text = rl if compact else "視角：%s" % rl
+	if _hud_left != null:
+		if narrow and not _hud_auto_collapsed:
+			_hud_auto_collapsed = true
+			_set_hud_expanded(false, false)
+	if _inv_scroll != null:
+		_inv_scroll.custom_minimum_size = Vector2(minf(280.0, vp.x - 48.0), 0.0)
+	if _inv_popup != null:
+		_inv_popup.custom_minimum_size.x = minf(300.0, vp.x - 36.0)
 
 func _create_horror_theme() -> Theme:
 	var t := Theme.new()
@@ -266,8 +287,9 @@ func _connect_events() -> void:
 	EventBus.role_changed.connect(_on_role_changed)
 	EventBus.sanity_changed.connect(func(v: float) -> void:
 		_sanity_bar.value = v
-		var warn_pfx := "⚠ " if v < 35.0 else ""
+		var warn_pfx := "[!] " if v < 35.0 else ""
 		_sanity_value_label.text = "%s%d / 100" % [warn_pfx, int(round(v))]
+		_update_hud_chip()
 		var fill_sb := StyleBoxFlat.new()
 		fill_sb.set_corner_radius_all(5)
 		if v >= 60.0:
@@ -281,6 +303,7 @@ func _connect_events() -> void:
 	EventBus.inventory_changed.connect(_rebuild_inventory)
 	EventBus.state_flag_changed.connect(func(_k: StringName, _v: Variant) -> void:
 		_update_docs_label()
+		_update_hud_chip()
 		if _ghost_warn_label != null:
 			_ghost_warn_label.visible = GameState.has_flag("ghost_approaching"))
 	EventBus.toast_requested.connect(_show_toast)
@@ -403,13 +426,56 @@ func _on_role_changed(role_id: String) -> void:
 	_role_btn.text = label_zh if get_viewport().get_visible_rect().size.x < 1100.0 else "視角：%s" % label_zh
 
 
+func _set_hud_expanded(expanded: bool, with_sfx: bool = true) -> void:
+	_hud_expanded = expanded
+	if _hud_details != null:
+		_hud_details.visible = expanded
+	if _hud_chip_label != null:
+		_hud_chip_label.visible = not expanded
+	if _hud_toggle_btn != null:
+		_hud_toggle_btn.text = "收起" if expanded else "展開"
+	if with_sfx:
+		AudioManager.play_ui_sfx("ui_open" if expanded else "ui_close", -16.0)
+
+
+func _update_hud_chip() -> void:
+	if _hud_chip_label == null:
+		return
+	var san_i := int(round(GameState.sanity))
+	var warn := "[!] " if san_i < 35 else ""
+	var total := GameState.docs_total()
+	if total > 0:
+		_hud_chip_label.text = "%s理智 %d  ｜  文件 %d/%d" % [warn, san_i, GameState.doc_count(), total]
+	else:
+		_hud_chip_label.text = "%s理智 %d" % [warn, san_i]
+
+
+func _set_bag_open(open: bool, with_sfx: bool = true) -> void:
+	if _inv_popup != null:
+		_inv_popup.visible = open
+	if _bag_icon != null:
+		_bag_icon.is_open = open
+	if with_sfx:
+		AudioManager.play_ui_sfx("ui_open" if open else "ui_close", -15.0)
+
+
 func _rebuild_inventory(items: Array) -> void:
+	if _bag_icon != null:
+		_bag_icon.has_items = not items.is_empty()
+	if _bag_label != null:
+		_bag_label.text = "包包(%d)" % items.size() if not items.is_empty() else "包包"
+	if _held_pill != null:
+		_held_pill.visible = not _room_view.selected_item.is_empty() and items.has(_room_view.selected_item)
 	for c in _inventory_box.get_children():
 		_inventory_box.remove_child(c)
 		c.free()
+	if _inv_scroll != null:
+		var row_h := mini(items.size(), 5) * 56
+		_inv_scroll.custom_minimum_size.y = maxf(48.0, float(row_h))
 	if items.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "尚未拾取道具"
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_lbl.modulate = Color(0.75, 0.72, 0.68, 0.75)
 		_inventory_box.add_child(empty_lbl)
 		return
@@ -417,13 +483,18 @@ func _rebuild_inventory(items: Array) -> void:
 		var item_id := str(item_var)
 		var btn := Button.new()
 		btn.custom_minimum_size.y = 48
-		btn.text = "✦ %s" % item_id
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.text = "● %s" % item_id
 		if item_id == _room_view.selected_item:
 			btn.modulate = Color(1.0, 0.85, 0.45)
 		btn.pressed.connect(func() -> void:
 			_room_view.selected_item = item_id
 			_selected_item_label.text = "手持：%s" % item_id
+			if _held_pill != null:
+				_held_pill.visible = true
 			AudioManager.play_ui_sfx("ui_click", -14.0)
+			_set_bag_open(false, false)
+			_rebuild_inventory(GameState.inventory)
 		)
 		_inventory_box.add_child(btn)
 
@@ -450,7 +521,7 @@ func _show_outcome(outcome_type: String, msg: String) -> void:
 
 func _reset_voice_button() -> void:
 	_voice_active = false
-	_voice_btn.text = "🎙 開啟語音唸咒"
+	_voice_btn.text = "開啟語音唸咒"
 	_voice_btn.modulate = Color(1, 1, 1)
 
 
@@ -524,7 +595,7 @@ func _refresh_walkie_button() -> void:
 			border = Color.html("#ffc857")
 		"playing":
 			icon_state = "playing"
-			status = "▶ 隊友播放中"
+			status = ">> 隊友播放中"
 			border = Color.html("#7be495")
 		_:
 			if not partner_here:
@@ -589,22 +660,51 @@ func _build_immersive_ui() -> void:
 	top_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_margin.add_child(top_hbox)
 
-	# Top-Left: Title + Sanity + Taboo pill
+	# Top-Left: Collapsible Info Card (Title + Sanity + Status)
 	var hud_left := PanelContainer.new()
+	_hud_left = hud_left
+	hud_left.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	top_hbox.add_child(hud_left)
 	var left_v := VBoxContainer.new()
 	left_v.add_theme_constant_override("separation", 6)
 	hud_left.add_child(left_v)
 
+	var header_h := HBoxContainer.new()
+	header_h.add_theme_constant_override("separation", 10)
+	left_v.add_child(header_h)
+
+	var header_text_v := VBoxContainer.new()
+	header_text_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_text_v.add_theme_constant_override("separation", 2)
+	header_h.add_child(header_text_v)
+
 	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 22)
+	_title_label.add_theme_font_size_override("font_size", 20)
 	_title_label.modulate = Color.html("#f4d58d")
 	_title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left_v.add_child(_title_label)
+	header_text_v.add_child(_title_label)
+
+	_hud_chip_label = Label.new()
+	_hud_chip_label.text = "理智 100"
+	_hud_chip_label.add_theme_font_size_override("font_size", 15)
+	_hud_chip_label.modulate = Color.html("#a7c4bc")
+	_hud_chip_label.visible = false
+	header_text_v.add_child(_hud_chip_label)
+
+	_hud_toggle_btn = Button.new()
+	_hud_toggle_btn.text = "收起"
+	_hud_toggle_btn.custom_minimum_size = Vector2(64, 40)
+	_hud_toggle_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hud_toggle_btn.pressed.connect(func() -> void: _set_hud_expanded(not _hud_expanded))
+	header_h.add_child(_hud_toggle_btn)
+
+	_hud_details = VBoxContainer.new()
+	_hud_details.add_theme_constant_override("separation", 6)
+	left_v.add_child(_hud_details)
 
 	var stat_row := HFlowContainer.new()
 	stat_row.add_theme_constant_override("separation", 12)
-	left_v.add_child(stat_row)
+	_hud_details.add_child(stat_row)
 
 	var san_lbl := Label.new()
 	san_lbl.text = "理智"
@@ -634,15 +734,15 @@ func _build_immersive_ui() -> void:
 	_voice_status_lbl.add_theme_font_size_override("font_size", 16)
 	_voice_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_voice_status_lbl.modulate = Color(0.82, 0.80, 0.74, 0.9)
-	left_v.add_child(_voice_status_lbl)
+	_hud_details.add_child(_voice_status_lbl)
 	_conn_pill = Label.new()
 	_conn_pill.text = "單機模式"
 	_conn_pill.add_theme_font_size_override("font_size", 16)
 	_conn_pill.modulate = Color.html("#a7c4bc")
 	_conn_pill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	left_v.add_child(_conn_pill)
+	_hud_details.add_child(_conn_pill)
 	_ghost_warn_label = Label.new()
-	_ghost_warn_label.text = "⚠ 鬼魂逼近中！唸退散咒自救（見咒/唸咒任一句）"
+	_ghost_warn_label.text = "[!] 鬼魂逼近中！唸退散咒自救（見咒/唸咒任一句）"
 	_ghost_warn_label.modulate = Color.html("#ff4d6d")
 	_ghost_warn_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ghost_warn_label.visible = false
@@ -662,7 +762,7 @@ func _build_immersive_ui() -> void:
 	top_hbox.add_child(right_h)
 
 	_role_btn = Button.new()
-	_role_btn.text = "👁 視角：見咒者"
+	_role_btn.text = "視角：見咒者"
 	_role_btn.pressed.connect(func() -> void:
 		if NetworkManager.is_session_active():
 			_show_toast("雙人連線中視角固定：房主見咒者、隊友唸咒者。離開房間後可單人切換。", Color.html("#ffd166"))
@@ -673,20 +773,20 @@ func _build_immersive_ui() -> void:
 	right_h.add_child(_role_btn)
 
 	_voice_btn = Button.new()
-	_voice_btn.text = "🎙 開啟語音唸咒"
+	_voice_btn.text = "開啟語音唸咒"
 	_voice_btn.pressed.connect(_on_toggle_voice)
 	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_voice_btn)
 
 	_hint_btn = Button.new()
-	_hint_btn.text = "💡 提示"
+	_hint_btn.text = "提示"
 	_hint_btn.pressed.connect(_show_layered_hint)
 	_hint_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_hint_btn)
 
 	var menu_btn := Button.new()
 	_menu_btn = menu_btn
-	menu_btn.text = "☰ 選單 / 連線 / 換場景"
+	menu_btn.text = "選單 / 連線 / 換場景"
 	menu_btn.pressed.connect(func() -> void:
 		_menu_drawer.visible = not _menu_drawer.visible
 		AudioManager.play_ui_sfx("ui_open" if _menu_drawer.visible else "ui_close", -15.0))
@@ -722,21 +822,68 @@ func _build_immersive_ui() -> void:
 	_toast_timer.timeout.connect(func() -> void: _toast_panel.visible = false)
 	add_child(_toast_timer)
 
-	var inv_panel := PanelContainer.new()
-	inv_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	bot_v.add_child(inv_panel)
-	var inv_h := HBoxContainer.new()
-	inv_h.add_theme_constant_override("separation", 14)
-	inv_panel.add_child(inv_h)
+	_inv_popup = PanelContainer.new()
+	_inv_popup.visible = false
+	_inv_popup.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_inv_popup.custom_minimum_size = Vector2(260, 0)
+	bot_v.add_child(_inv_popup)
+	var pop_v := VBoxContainer.new()
+	pop_v.add_theme_constant_override("separation", 8)
+	_inv_popup.add_child(pop_v)
+	var pop_head := HBoxContainer.new()
+	pop_v.add_child(pop_head)
+	var pop_title := Label.new()
+	pop_title.text = "背包物品"
+	pop_title.modulate = Color.html("#f4d58d")
+	pop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pop_head.add_child(pop_title)
+	var pop_close := Button.new()
+	pop_close.text = "×"
+	pop_close.custom_minimum_size = Vector2(40, 36)
+	pop_close.pressed.connect(func() -> void: _set_bag_open(false))
+	pop_head.add_child(pop_close)
+	_inv_scroll = ScrollContainer.new()
+	_inv_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_inv_scroll.custom_minimum_size = Vector2(240, 48)
+	pop_v.add_child(_inv_scroll)
+	_inventory_box = VBoxContainer.new()
+	_inventory_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inventory_box.add_theme_constant_override("separation", 6)
+	_inv_scroll.add_child(_inventory_box)
 
+	var inv_bar := HBoxContainer.new()
+	inv_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	inv_bar.add_theme_constant_override("separation", 10)
+	bot_v.add_child(inv_bar)
+
+	_bag_btn = Button.new()
+	_bag_btn.text = ""
+	_bag_btn.tooltip_text = "開啟 / 收起背包物品"
+	_bag_btn.custom_minimum_size = Vector2(82, 82)
+	_bag_btn.pressed.connect(func() -> void: _set_bag_open(not _inv_popup.visible))
+	inv_bar.add_child(_bag_btn)
+	_bag_icon = BagIconScript.new()
+	_bag_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bag_icon.offset_bottom = -20
+	_bag_btn.add_child(_bag_icon)
+	_bag_label = Label.new()
+	_bag_label.text = "包包"
+	_bag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_label.add_theme_font_size_override("font_size", 14)
+	_bag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bag_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_bag_label.offset_top = -22
+	_bag_label.offset_bottom = -2
+	_bag_btn.add_child(_bag_label)
+
+	_held_pill = PanelContainer.new()
+	_held_pill.visible = false
+	_held_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inv_bar.add_child(_held_pill)
 	_selected_item_label = Label.new()
 	_selected_item_label.text = "手持：無"
 	_selected_item_label.modulate = Color.html("#f4d58d")
-	inv_h.add_child(_selected_item_label)
-
-	_inventory_box = HFlowContainer.new()
-	_inventory_box.add_theme_constant_override("separation", 8)
-	inv_h.add_child(_inventory_box)
+	_held_pill.add_child(_selected_item_label)
 
 	# Push-to-talk walkie-talkie: big icon thumb target (124x124, well
 	# over the 96px minimum so it is easy to hit on phones), only in
@@ -836,7 +983,7 @@ func _build_immersive_ui() -> void:
 	d_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	d_head.add_child(d_title)
 	var d_close := Button.new()
-	d_close.text = "✕ 回遊戲"
+	d_close.text = "× 回遊戲"
 	d_close.pressed.connect(func() -> void: _menu_drawer.visible = false)
 	d_head.add_child(d_close)
 

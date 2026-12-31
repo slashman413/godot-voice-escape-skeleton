@@ -83,7 +83,7 @@ func _build_ui() -> void:
 	vbox.add_child(_body_label)
 
 	_continue_btn = Button.new()
-	_continue_btn.text = "繼續 ▶"
+	_continue_btn.text = "繼續 →"
 	_continue_btn.custom_minimum_size = Vector2(160, 54)
 	_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_continue_btn.pressed.connect(_advance_page)
@@ -222,7 +222,7 @@ func _render_current_page() -> void:
 	var txt := _active_pages[_page_index]
 	_body_label.text = txt
 	_body_label.visible_ratio = 0.0
-	_continue_btn.text = "進入現場 ▶" if _page_index == _active_pages.size() - 1 else "下一段 ▶"
+	_continue_btn.text = "進入現場 →" if _page_index == _active_pages.size() - 1 else "下一段 →"
 
 	if _type_tween and _type_tween.is_valid():
 		_type_tween.kill()
