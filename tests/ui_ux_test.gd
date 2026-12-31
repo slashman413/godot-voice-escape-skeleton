@@ -136,9 +136,16 @@ func _run() -> void:
 	main_inst._rebuild_inventory(["銅製門匙", "紫外線手電筒", "紅繩"])
 	await get_tree().process_frame
 	_check(main_inst._bag_label.text == "包包(3)", "Backpack label shows item count: " + main_inst._bag_label.text)
+	GameState.inventory = ["銅製門匙", "紫外線手電筒", "紅繩"]
+	main_inst._rebuild_inventory(GameState.inventory)
+	main_inst._apply_responsive_scale()
 	main_inst._set_bag_open(true, false)
 	await get_tree().process_frame
 	_check(main_inst._inv_popup.visible and main_inst._bag_icon.is_open, "Backpack popup opens cleanly")
+	_check(main_inst._inv_scroll.custom_minimum_size.y >= 100.0,
+		"Backpack scroll area keeps non-zero height after responsive resize (h=%.0f)" % main_inst._inv_scroll.custom_minimum_size.y)
+	_check(main_inst._inventory_box.get_child_count() == 3,
+		"Backpack renders all 3 item buttons (got %d)" % main_inst._inventory_box.get_child_count())
 	main_inst._set_bag_open(false, false)
 	await get_tree().process_frame
 	_check(not main_inst._inv_popup.visible and not main_inst._bag_icon.is_open, "Backpack popup closes cleanly")

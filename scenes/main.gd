@@ -174,7 +174,8 @@ func _apply_responsive_scale() -> void:
 			_hud_auto_collapsed = true
 			_set_hud_expanded(false, false)
 	if _inv_scroll != null:
-		_inv_scroll.custom_minimum_size = Vector2(minf(280.0, vp.x - 48.0), 0.0)
+		_inv_scroll.custom_minimum_size.x = minf(280.0, vp.x - 48.0)
+		_update_inv_scroll_height()
 	if _inv_popup != null:
 		_inv_popup.custom_minimum_size.x = minf(300.0, vp.x - 36.0)
 
@@ -418,7 +419,10 @@ func _update_room_header() -> void:
 		return
 	var views: Dictionary = pack.get("views", {})
 	var v_title := str(views.get(GameState.current_view_id, {}).get("title", ""))
-	_title_label.text = "%s  ｜  %s" % [str(pack.get("title", "")), v_title]
+	if _hud_expanded:
+		_title_label.text = "%s  ｜  %s" % [str(pack.get("title", "")), v_title]
+	else:
+		_title_label.text = v_title if not v_title.is_empty() else str(pack.get("title", ""))
 
 
 func _on_role_changed(role_id: String) -> void:
@@ -434,6 +438,7 @@ func _set_hud_expanded(expanded: bool, with_sfx: bool = true) -> void:
 		_hud_chip_label.visible = not expanded
 	if _hud_toggle_btn != null:
 		_hud_toggle_btn.text = "收起" if expanded else "展開"
+	_update_room_header()
 	if with_sfx:
 		AudioManager.play_ui_sfx("ui_open" if expanded else "ui_close", -16.0)
 
@@ -450,7 +455,19 @@ func _update_hud_chip() -> void:
 		_hud_chip_label.text = "%s理智 %d" % [warn, san_i]
 
 
+func _update_inv_scroll_height() -> void:
+	if _inv_scroll == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var max_h := maxf(112.0, vp.y * 0.40) if vp.y > 100.0 else 220.0
+	var count := maxi(1, GameState.inventory.size())
+	var desired := float(mini(count, 5)) * 56.0
+	_inv_scroll.custom_minimum_size.y = minf(desired, max_h)
+
+
 func _set_bag_open(open: bool, with_sfx: bool = true) -> void:
+	if open:
+		_update_inv_scroll_height()
 	if _inv_popup != null:
 		_inv_popup.visible = open
 	if _bag_icon != null:
@@ -469,9 +486,7 @@ func _rebuild_inventory(items: Array) -> void:
 	for c in _inventory_box.get_children():
 		_inventory_box.remove_child(c)
 		c.free()
-	if _inv_scroll != null:
-		var row_h := mini(items.size(), 5) * 56
-		_inv_scroll.custom_minimum_size.y = maxf(48.0, float(row_h))
+	_update_inv_scroll_height()
 	if items.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.text = "尚未拾取道具"
@@ -675,6 +690,7 @@ func _build_immersive_ui() -> void:
 
 	var header_text_v := VBoxContainer.new()
 	header_text_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_text_v.custom_minimum_size.x = 180
 	header_text_v.add_theme_constant_override("separation", 2)
 	header_h.add_child(header_text_v)
 
