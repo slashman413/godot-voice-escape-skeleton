@@ -158,7 +158,8 @@ def eff(action, **kw):
 RECTS = {  # spread hotspots so glints don't stack
     "doc": [0.16, 0.58, 0.15, 0.14], "prop": [0.62, 0.34, 0.16, 0.2],
     "puzzle": [0.42, 0.5, 0.16, 0.18], "puzzle2": [0.74, 0.58, 0.14, 0.14],
-    "seq": [0.3, 0.3, 0.13, 0.16], "back": [0.03, 0.8, 0.17, 0.1],
+    "seq": [0.3, 0.3, 0.13, 0.16], "seq3": [0.58, 0.08, 0.13, 0.14],
+    "silence": [0.08, 0.08, 0.15, 0.15], "final_pickup": [0.22, 0.3, 0.15, 0.16], "back": [0.03, 0.8, 0.17, 0.1],
     "next": [0.8, 0.8, 0.17, 0.1], "hidden": [0.5, 0.24, 0.1, 0.14],
 }
 
@@ -218,7 +219,7 @@ def build_pack(pid, content):
             when = locked = None
             if i == 3:  # into ch2: unlock spell gate
                 when = [{"has_flag": f"{pre}_gate_open"}]
-                locked = f"封印擋著路。先完成這一側的機關，再唸開封咒：「{spells_c[f'{pre}_unlock']['text']}」——咒語藏在文件裡，自己組合。"
+                locked = "封印擋著路。先完成這一側的機關——開封咒藏在文件裡，自己組合，卡住就看提示。"
             if i == 5:  # into ch3
                 when = [{"has_flag": f"{pre}_ch2_done"}, {"has_flag": f"{pre}_silence_done"}]
                 locked = "門後的氣息太重。先完成順序機關與安靜挑戰，再往深處走。"
@@ -260,7 +261,7 @@ def build_pack(pid, content):
         # 6 spell gate (unlock spell)
         add(R[3], puzzle(pre, 6, R[3], hs(f"p_{pre}_6", "封印之門", "spell_gate", RECTS["puzzle"],
             gate_flag=f"{pre}_gate_open", inspect_title="封印之門",
-            clue_text=f"門上刻著殘句，完整的開封咒藏在文件裡。\n\n（唸出「{spells_c[f'{pre}_unlock']['text']}」即可開封——單人切換視角自己唸也行，雙人不必等對方。）",
+            clue_text="門上刻著殘句，完整的開封咒藏在文件裡。\n\n（單人切換視角自己唸也行，雙人不必等對方；卡住就看提示的最後一階。）",
             open_message="封印已開，通往深處的路暢通了。")))
         # 7 pickup ritual item (ghost approaches again)
         add(R[4], puzzle(pre, 7, R[4], hs(f"p_{pre}_7", f"拿起{ritual}", "pickup", RECTS["puzzle"],
@@ -274,7 +275,7 @@ def build_pack(pid, content):
         for i in range(3):
             add(seq_rooms[i], puzzle(pre, 8 + i, seq_rooms[i], hs(
                 f"p_{pre}_{8+i}", seq_labels[i], "sequence",
-                RECTS["seq"] if i != 1 else RECTS["puzzle2"],
+                RECTS["seq"] if i == 0 else (RECTS["puzzle2"] if i == 1 else RECTS["seq3"]),
                 sequence_group=f"{pid}_{pre}", sequence_step=i + 1, sequence_total=3,
                 sequence_flag=f"{pre}_seq_done",
                 done_message="三個開關依序咬合，機關鬆開了。",
@@ -295,7 +296,7 @@ def build_pack(pid, content):
                      eff("play_sfx", sfx="bell"),
                      eff("show_toast", message="儀式完成了一半，深處的門鬆動了。", color="#80ed99")])))
         # 12 silence challenge
-        add(R[5], puzzle(pre, 12, R[5], hs(f"p_{pre}_12", "門外的腳步聲", "silence_trigger", RECTS["puzzle2"],
+        add(R[5], puzzle(pre, 12, R[5], hs(f"p_{pre}_12", "門外的腳步聲", "silence_trigger", RECTS["silence"],
             duration_sec=5.0, max_db=-28.0,
             visible_if=[{"not_flag": f"{pre}_silence_done"}],
             on_success=[eff("set_flag", key=f"{pre}_silence_done", value=True),
@@ -303,7 +304,7 @@ def build_pack(pid, content):
             on_fail=[eff("modify_sanity", delta=-6), eff("play_sfx", sfx="scare"),
                      eff("show_toast", message="它聽見你了！（理智 -6）再試一次，保持安靜。", color="#ff4d6d")])))
         # 13 pickup final item / 14 use it -> final_ready
-        add(R[6], puzzle(pre, 13, R[6], hs(f"p_{pre}_13", f"拿起{final_item}", "pickup", RECTS["puzzle"],
+        add(R[6], puzzle(pre, 13, R[6], hs(f"p_{pre}_13", f"拿起{final_item}", "pickup", RECTS["final_pickup"] if R[6] == keys[-1] else RECTS["puzzle"],
             item_id=final_item, item_label=final_item, visible_if=[{"not_item": final_item}],
             effects=[eff("jump_scare", kind="face", face_index=3, role=pre,
                          moment="final_key_item",
@@ -320,7 +321,7 @@ def build_pack(pid, content):
         # 15 final spell gate
         add(last, puzzle(pre, 15, last, hs(f"p_{pre}_15", "終局祭壇", "spell_gate", RECTS["puzzle2"],
             gate_flag="__won__", inspect_title="終局祭壇",
-            clue_text=f"兩側儀式都就緒後，唸出終局咒：「{spells_c[f'{pre}_final']['text']}」\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局。）",
+            clue_text="兩側儀式都就緒後，唸出終局咒——咒文藏在文件裡。\n\n（見咒/唸咒任一句終局咒都能完成，不必前後配合；文件集滿 16 份有隱藏結局；卡住看提示最後一階。）",
             open_message="一切已經結束了。")))
 
     chain("seer", [f"S{i}" for i in range(1, 9)])
@@ -388,7 +389,8 @@ def build_pack(pid, content):
                  [f"{side}側最深處拿終局道具並使用。", f"拿{items[f'{pre}_final']}到最後一間房使用，兩側都就緒後唸任一終局咒。"]),
         ]
     hints.append(hint("", [{"has_flag": "seer_final_ready"}, {"has_flag": "chanter_final_ready"}],
-                      ["兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。"]))
+                      ["兩側儀式就緒，唸任一終局咒。文件 16 份全滿是隱藏結局，隱藏房在最後兩間房的暗處（13 份文件開啟）。",
+                       f"終局咒（任一）：見咒「{spells_c['seer_final']['text']}」／唸咒「{spells_c['chanter_final']['text']}」。"]))
 
     pack = {
         "id": pid, "title": content["title"], "subtitle": content["subtitle"],
@@ -408,6 +410,12 @@ def build_pack(pid, content):
             "flag_beats": {
                 "seer_gate_open": {"mode": "curtain", "title": story_c["mid_title"],
                                    "lines": story_c["mid"]},
+                "chanter_gate_open": {"mode": "monologue",
+                                      "text": "唸咒側的封印鬆開了。深處的氣息比想像中更近——但路，通了。"},
+                "seer_ch2_done": {"mode": "monologue",
+                                  "text": "儀式完成了一半。門後有什麼在等你把最後一步走完。"},
+                "chanter_ch2_done": {"mode": "monologue",
+                                     "text": "唸咒側的儀式完成了一半。安靜下來——最深處只剩最後一件事。"},
                 "seer_final_ready": {"mode": "monologue",
                                      "text": "見咒側的儀式就緒了。只差唸咒側——或者，你自己切換過去完成它。"},
                 "chanter_final_ready": {"mode": "monologue",

@@ -130,7 +130,12 @@ func execute_effects_on_host(actor_peer_id: int, effects: Array) -> void:
 						NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "unlock"})
 						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("done_message", "順序對了，機關鬆動了。")), "color": "#80ed99"})
 					else:
-						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": str(eff.get("step_message", "有反應……（%d/%d）")) % [prog, total] if str(eff.get("step_message", "")).contains("%") else str(eff.get("step_message", "有反應……")), "color": "#ffd166"})
+						var step_msg := str(eff.get("step_message", ""))
+						if step_msg.is_empty():
+							step_msg = "有反應……（%d/%d）" % [prog, total]
+						elif step_msg.contains("%"):
+							step_msg = step_msg % [prog, total]
+						NetworkManager.broadcast_from_host({"cmd": "state_toast", "message": step_msg, "color": "#ffd166"})
 				else:
 					NetworkManager.broadcast_from_host({"cmd": "state_flag", "key": prog_key, "value": 0})
 					NetworkManager.broadcast_from_host({"cmd": "state_sfx", "sfx": "fail"})
