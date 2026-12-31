@@ -155,12 +155,12 @@ def eff(action, **kw):
     e = {"action": action}; e.update(kw); return e
 
 
-RECTS = {  # spread hotspots so glints don't stack
+RECTS = {  # spread hotspots inside HUD safe area (avoid top HUD & bottom-right walkie)
     "doc": [0.16, 0.58, 0.15, 0.14], "prop": [0.62, 0.34, 0.16, 0.2],
     "puzzle": [0.42, 0.5, 0.16, 0.18], "puzzle2": [0.74, 0.58, 0.14, 0.14],
-    "seq": [0.3, 0.3, 0.13, 0.16], "seq3": [0.58, 0.08, 0.13, 0.14],
-    "silence": [0.08, 0.08, 0.15, 0.15], "final_pickup": [0.22, 0.3, 0.15, 0.16], "back": [0.03, 0.8, 0.17, 0.1],
-    "next": [0.8, 0.8, 0.17, 0.1], "hidden": [0.5, 0.24, 0.1, 0.14],
+    "seq": [0.3, 0.3, 0.13, 0.16], "seq3": [0.46, 0.28, 0.13, 0.15],
+    "silence": [0.06, 0.36, 0.14, 0.15], "final_pickup": [0.22, 0.3, 0.15, 0.16], "back": [0.03, 0.8, 0.17, 0.1],
+    "next": [0.72, 0.82, 0.15, 0.1], "hidden": [0.5, 0.24, 0.1, 0.14],
 }
 
 

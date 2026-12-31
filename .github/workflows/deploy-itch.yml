@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate pack integrity (hotspots, HUD safe area, spells, assets)
+        run: python3 tests/hotspot_overlap_check.py
+
       - name: Cache Godot 4.3 + export templates + butler
         id: cache-tools
         uses: actions/cache@v4
