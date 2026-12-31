@@ -53,9 +53,10 @@ func _start_web_mic() -> void:
 			window._godotMicError = '此瀏覽器不支援麥克風擷取';
 			return;
 		}
-		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } })
+		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } })
 		.then(function(stream) {
 			const ctx = new (window.AudioContext || window.webkitAudioContext)();
+			if (ctx.state === 'suspended') { ctx.resume().catch(function() {}); }
 			const src = ctx.createMediaStreamSource(stream);
 			const analyser = ctx.createAnalyser();
 			analyser.fftSize = 2048;

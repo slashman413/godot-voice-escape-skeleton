@@ -50,6 +50,7 @@ var _duck_until_ms: int = 0           # BGM held near-silent until this time
 var _duck_release_ms: int = 0         # ...then fades back over ~1.5s
 var _next_evt_ms: int = 0
 var _last_evt: String = ""
+var _silence_mute: bool = false
 
 
 func _ready() -> void:
@@ -80,6 +81,8 @@ func _ready() -> void:
 	_evt_player = _make_player("OneShotPlayer")
 	_evt_player.bus = "OneShot"
 	EventBus.sanity_changed.connect(_on_sanity_changed)
+	EventBus.silence_challenge_started.connect(_on_silence_started)
+	EventBus.silence_challenge_ended.connect(_on_silence_ended)
 
 
 func _make_player(player_name: String) -> AudioStreamPlayer:
@@ -173,6 +176,8 @@ func _layer_target(layer: String) -> float:
 
 
 func _duck_factor() -> float:
+	if _silence_mute:
+		return 0.0
 	var now := Time.get_ticks_msec()
 	if now < _duck_until_ms:
 		return 0.0
@@ -185,20 +190,37 @@ func _process(delta: float) -> void:
 	if not _started:
 		return
 	var duck := _duck_factor()
-	# ambience ducks with the BGM, leaving only room tone
-	_amb_player.volume_db = lerpf(-48.0, AMBIENCE_DB, duck)
+	# ambience ducks with the BGM; during silence challenge drop all the way to SILENT_DB
+	var floor_db := SILENT_DB if _silence_mute else -48.0
+	var fade_rate := 120.0 if _silence_mute else 14.0
+	_amb_player.volume_db = lerpf(floor_db, AMBIENCE_DB, duck)
+	if _silence_mute and _heart_player.playing:
+		_heart_player.volume_db = SILENT_DB
 	for layer in LAYERS:
 		var target := _layer_target(layer)
 		if duck < 1.0:
-			target = lerpf(-48.0, target, duck)
+			target = lerpf(floor_db, target, duck)
 		# smooth ~2.5s crossfades between sanity bands
-		_layer_db[layer] = move_toward(_layer_db[layer], target, delta * 14.0)
+		_layer_db[layer] = move_toward(_layer_db[layer], target, delta * fade_rate)
 		(_layer_players[layer] as AudioStreamPlayer).volume_db = _layer_db[layer]
 	_maybe_random_event()
 
 
 ## Called by ScareOverlay: pull all music/ambience out, wait in near-silence,
 ## then the caller fires the sting + visual. Release is automatic.
+func _on_silence_started(_d: float, _m: float, _s: Array, _f: Array) -> void:
+	_silence_mute = true
+	if _sfx_player.playing:
+		_sfx_player.stop()
+	if _evt_player.playing:
+		_evt_player.stop()
+
+
+func _on_silence_ended(_success: bool) -> void:
+	_silence_mute = false
+	_on_sanity_changed(_sanity)
+
+
 func scare_duck_and_wait() -> void:
 	if not _started:
 		return

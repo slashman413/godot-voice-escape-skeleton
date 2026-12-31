@@ -2,8 +2,27 @@ class_name WebSpeechSTTProvider
 extends STTProvider
 
 var _is_listening: bool = false
+var _resume_after_silence: bool = false
+var _last_lang: String = "zh-TW"
 var _js_on_result: Variant = null
 var _js_on_status: Variant = null
+
+
+func _ready() -> void:
+	EventBus.silence_challenge_started.connect(_on_silence_started)
+	EventBus.silence_challenge_ended.connect(_on_silence_ended)
+
+
+func _on_silence_started(_d: float, _m: float, _s: Array, _f: Array) -> void:
+	if _is_listening:
+		_resume_after_silence = true
+		stop_listening()
+
+
+func _on_silence_ended(_success: bool) -> void:
+	if _resume_after_silence:
+		_resume_after_silence = false
+		start_listening(_last_lang)
 
 
 func is_supported() -> bool:
@@ -22,6 +41,7 @@ func start_listening(lang: String = "zh-TW") -> bool:
 	if _is_listening:
 		return true
 
+	_last_lang = lang
 	_is_listening = true
 	_js_on_result = JavaScriptBridge.create_callback(_on_js_result)
 	_js_on_status = JavaScriptBridge.create_callback(_on_js_status)

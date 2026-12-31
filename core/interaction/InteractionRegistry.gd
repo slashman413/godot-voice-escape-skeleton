@@ -99,7 +99,7 @@ static func execute_hotspot(hotspot: Dictionary, pack: Dictionary, selected_item
 				_dispatch_effects_if_any(hotspot.get("effects", []))
 
 		"silence_trigger":
-			AudioManager.play_sfx("scare")
+			# Do not blast scare SFX right as mic opens (speaker bleed trips mic).
 			EventBus.silence_challenge_started.emit(
 				float(hotspot.get("duration_sec", 5.0)),
 				float(hotspot.get("max_db", -28.0)),

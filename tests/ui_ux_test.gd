@@ -157,6 +157,54 @@ func _run() -> void:
 	_check(not sbo._continue_btn.text.contains("▶"), "StoryBeatOverlay uses supported arrow instead of ▶")
 	sbo.queue_free()
 
+	# 7. SilenceChallengeOverlay ambient calibration, spike tolerance, sustained fail & manual fallback
+	var sco: SilenceChallengeOverlay = null
+	for c in main_inst.get_children():
+		if c is SilenceChallengeOverlay:
+			sco = c
+			break
+	_check(sco != null, "SilenceChallengeOverlay mounted in main")
+	if sco != null:
+		var sco_results: Array = []
+		var on_sco_end := func(ok: bool) -> void: sco_results.append(ok)
+		EventBus.silence_challenge_ended.connect(on_sco_end)
+		# 7a: Ambient floor at -24 dB (previously instant-failed -28 dB) calibrates and passes
+		sco._start(1.0, -28.0, [], [])
+		for _i in range(9):
+			sco._on_mic_db(-24.0, false)
+			sco._process(0.1)
+		_check(not sco._calibrating and sco._effective_max_db >= -13.0,
+			"Silence challenge adapts threshold to ambient floor (eff=%.1f)" % sco._effective_max_db)
+		for _i in range(12):
+			sco._on_mic_db(-24.0, false)
+			sco._process(0.1)
+		_check(sco_results.size() == 1 and sco_results[0] == true,
+			"Silence challenge passes in steady -24 dB ambient noise")
+		# 7b: Single brief spike does not instant-fail; sustained loud noise fails
+		sco._start(1.5, -28.0, [], [])
+		for _i in range(9):
+			sco._on_mic_db(-45.0, false)
+			sco._process(0.1)
+		sco._on_mic_db(-10.0, true)
+		sco._process(0.15)
+		_check(sco._active, "Brief 0.15s noise spike does not instant-fail silence challenge")
+		sco._on_mic_db(-10.0, true)
+		sco._process(0.35)
+		_check(sco_results.size() == 2 and sco_results[1] == false,
+			"Sustained loud noise fails silence challenge")
+		# 7c: Manual fallback mode works even when mic is active and ignores mic noise
+		sco._start(0.5, -28.0, [], [])
+		sco._on_mic_db(-40.0, false)
+		sco._enter_fallback("manual")
+		_check(sco._fallback_mode and sco._hold_btn.visible, "Manual fallback switches to hold-button mode")
+		sco._holding = true
+		for _i in range(6):
+			sco._on_mic_db(-5.0, true)
+			sco._process(0.1)
+		_check(sco_results.size() == 3 and sco_results[2] == true,
+			"Manual fallback ignores mic noise and passes when held")
+		EventBus.silence_challenge_ended.disconnect(on_sco_end)
+
 	main_inst.queue_free()
 	await get_tree().process_frame
 	print("[ui-ux] FAILS=%d" % _fails)
