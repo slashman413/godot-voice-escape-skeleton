@@ -170,6 +170,8 @@ func _create_horror_theme() -> Theme:
 	panel_sb.set_border_width_all(1)
 	panel_sb.set_corner_radius_all(10)
 	panel_sb.set_content_margin_all(14)
+	panel_sb.shadow_color = Color(0, 0, 0, 0.55)
+	panel_sb.shadow_size = 10
 	t.set_stylebox("panel", "PanelContainer", panel_sb)
 
 	var btn_norm := StyleBoxFlat.new()
@@ -186,11 +188,22 @@ func _create_horror_theme() -> Theme:
 	btn_hover.bg_color = Color(0.20, 0.15, 0.13, 0.94)
 	btn_hover.border_color = Color(0.96, 0.80, 0.48, 0.95)
 
+	var btn_pressed := btn_norm.duplicate()
+	btn_pressed.bg_color = Color(0.08, 0.06, 0.07, 0.96)
+	btn_pressed.border_color = Color(0.96, 0.80, 0.48, 1.0)
+	var btn_disabled := btn_norm.duplicate()
+	btn_disabled.bg_color = Color(0.07, 0.07, 0.08, 0.55)
+	btn_disabled.border_color = Color(0.40, 0.35, 0.28, 0.25)
+	var btn_focus := btn_hover.duplicate()
+	btn_focus.set_border_width_all(2)
 	t.set_stylebox("normal", "Button", btn_norm)
 	t.set_stylebox("hover", "Button", btn_hover)
-	t.set_stylebox("pressed", "Button", btn_hover)
+	t.set_stylebox("pressed", "Button", btn_pressed)
+	t.set_stylebox("disabled", "Button", btn_disabled)
+	t.set_stylebox("focus", "Button", btn_focus)
 	t.set_color("font_color", "Button", Color.html("#f2e8cf"))
 	t.set_color("font_hover_color", "Button", Color.html("#fff8e8"))
+	t.set_color("font_disabled_color", "Button", Color(0.65, 0.62, 0.58, 0.5))
 
 	var bar_bg := StyleBoxFlat.new()
 	bar_bg.bg_color = Color(0.08, 0.06, 0.07, 0.9)
@@ -253,7 +266,17 @@ func _connect_events() -> void:
 	EventBus.role_changed.connect(_on_role_changed)
 	EventBus.sanity_changed.connect(func(v: float) -> void:
 		_sanity_bar.value = v
-		_sanity_value_label.text = "%d / 100" % int(round(v))
+		var warn_pfx := "⚠ " if v < 35.0 else ""
+		_sanity_value_label.text = "%s%d / 100" % [warn_pfx, int(round(v))]
+		var fill_sb := StyleBoxFlat.new()
+		fill_sb.set_corner_radius_all(5)
+		if v >= 60.0:
+			fill_sb.bg_color = Color.html("#4ea898")
+		elif v >= 35.0:
+			fill_sb.bg_color = Color.html("#e09f3e")
+		else:
+			fill_sb.bg_color = Color.html("#c1292e")
+		_sanity_bar.add_theme_stylebox_override("fill", fill_sb)
 	)
 	EventBus.inventory_changed.connect(_rebuild_inventory)
 	EventBus.state_flag_changed.connect(func(_k: StringName, _v: Variant) -> void:
@@ -400,7 +423,7 @@ func _rebuild_inventory(items: Array) -> void:
 		btn.pressed.connect(func() -> void:
 			_room_view.selected_item = item_id
 			_selected_item_label.text = "手持：%s" % item_id
-			AudioManager.play_sfx("click")
+			AudioManager.play_ui_sfx("ui_click", -14.0)
 		)
 		_inventory_box.add_child(btn)
 
@@ -427,7 +450,7 @@ func _show_outcome(outcome_type: String, msg: String) -> void:
 
 func _reset_voice_button() -> void:
 	_voice_active = false
-	_voice_btn.text = "開啟語音唸咒"
+	_voice_btn.text = "🎙 開啟語音唸咒"
 	_voice_btn.modulate = Color(1, 1, 1)
 
 
@@ -639,7 +662,7 @@ func _build_immersive_ui() -> void:
 	top_hbox.add_child(right_h)
 
 	_role_btn = Button.new()
-	_role_btn.text = "視角：見咒者"
+	_role_btn.text = "👁 視角：見咒者"
 	_role_btn.pressed.connect(func() -> void:
 		if NetworkManager.is_session_active():
 			_show_toast("雙人連線中視角固定：房主見咒者、隊友唸咒者。離開房間後可單人切換。", Color.html("#ffd166"))
@@ -650,21 +673,23 @@ func _build_immersive_ui() -> void:
 	right_h.add_child(_role_btn)
 
 	_voice_btn = Button.new()
-	_voice_btn.text = "開啟語音唸咒"
+	_voice_btn.text = "🎙 開啟語音唸咒"
 	_voice_btn.pressed.connect(_on_toggle_voice)
 	_voice_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_voice_btn)
 
 	_hint_btn = Button.new()
-	_hint_btn.text = "提示"
+	_hint_btn.text = "💡 提示"
 	_hint_btn.pressed.connect(_show_layered_hint)
 	_hint_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(_hint_btn)
 
 	var menu_btn := Button.new()
 	_menu_btn = menu_btn
-	menu_btn.text = "選單 / 連線 / 換場景"
-	menu_btn.pressed.connect(func() -> void: _menu_drawer.visible = not _menu_drawer.visible)
+	menu_btn.text = "☰ 選單 / 連線 / 換場景"
+	menu_btn.pressed.connect(func() -> void:
+		_menu_drawer.visible = not _menu_drawer.visible
+		AudioManager.play_ui_sfx("ui_open" if _menu_drawer.visible else "ui_close", -15.0))
 	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	right_h.add_child(menu_btn)
 

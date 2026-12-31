@@ -20,6 +20,23 @@ Note: the two Freesound clips were taken from the site's 128 kbps
 preview stream (the original download requires an account); the
 preview is the same CC0 sound.
 
+
+## UI Interface sound effects (CC0)
+
+All UI interaction clips below are from **Kenney Interface Sounds**
+(packaged for Godot by Calinou), released under **CC0 1.0** (public domain):
+commercial use allowed, modification allowed, no attribution required.
+Converted to mono Ogg Vorbis (`assets/audio/ui_*.ogg`, ~44 KB total).
+
+| In-game file | Source clip | Author | Source |
+|---|---|---|---|
+| `assets/audio/ui_click.ogg` | `click_002.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+| `assets/audio/ui_open.ogg` | `open_001.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+| `assets/audio/ui_close.ogg` | `close_001.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+| `assets/audio/ui_confirm.ogg` | `confirmation_001.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+| `assets/audio/ui_error.ogg` | `error_006.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+| `assets/audio/ui_hover.ogg` | `tick_001.wav` | Kenney | https://github.com/Calinou/kenney-interface-sounds |
+
 ## Everything else
 
 All other audio (BGM layers, ambience, stingers, one-shots) is

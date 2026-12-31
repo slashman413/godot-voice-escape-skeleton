@@ -32,6 +32,7 @@ var bgm_enabled: bool = true:
 			_play_layers()
 
 var _sfx_player: AudioStreamPlayer
+var _ui_player: AudioStreamPlayer  # dedicated UI feedback player (never cuts scares)
 var _voice_player: AudioStreamPlayer  # ghost moan/roar, overlays the sting
 var _amb_player: AudioStreamPlayer
 var _heart_player: AudioStreamPlayer
@@ -53,6 +54,7 @@ var _last_evt: String = ""
 
 func _ready() -> void:
 	_sfx_player = _make_player("SfxPlayer")
+	_ui_player = _make_player("UiSfxPlayer")
 	_voice_player = _make_player("GhostVoicePlayer")
 	_amb_player = _make_player("AmbiencePlayer")
 	_amb_player.volume_db = AMBIENCE_DB
@@ -247,6 +249,18 @@ func _on_sanity_changed(value: float) -> void:
 			_heart_player.volume_db = lerpf(-9.0, -20.0, clampf(value / 35.0, 0.0, 1.0))
 	elif _heart_player.playing:
 		_heart_player.stop()
+
+
+
+## Dedicated UI feedback SFX (CC0 Kenney Interface Sounds). Uses its own
+## player so hover/click/modal cues never cut off horror stingers or voices.
+func play_ui_sfx(cue: String, volume_db: float = -14.0) -> void:
+	var stream := _stream_for(cue)
+	if stream == null or _ui_player == null:
+		return
+	_ui_player.volume_db = volume_db
+	_ui_player.stream = stream
+	_ui_player.play()
 
 
 func play_sfx(name_or_path: String) -> void:

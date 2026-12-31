@@ -1,0 +1,125 @@
+extends Node
+## Automated Godot 4.3 UI/UX, CC0 audio asset, theme, modal tween/shake,
+## sanity color grading, and multi-resolution layout verification.
+
+var _fails: int = 0
+
+
+func _check(cond: bool, msg: String) -> void:
+	if cond:
+		print("[ui-ux] PASS ", msg)
+	else:
+		print("[ui-ux] FAIL ", msg)
+		_fails += 1
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	# 1. Verify all 6 CC0 Kenney UI audio streams load cleanly
+	for cue in ["ui_click", "ui_open", "ui_close", "ui_confirm", "ui_error", "ui_hover"]:
+		var p := "res://assets/audio/%s.ogg" % cue
+		_check(ResourceLoader.exists(p), "CC0 SFX exists: " + p)
+		var stream := ResourceLoader.load(p)
+		_check(stream is AudioStream, "CC0 SFX loads as AudioStream: " + cue)
+
+	# 2. Verify dedicated UI SFX player does not share _sfx_player
+	AudioManager.play_ui_sfx("ui_click", -14.0)
+	_check(AudioManager._ui_player != null and AudioManager._ui_player != AudioManager._sfx_player,
+		"AudioManager uses dedicated _ui_player")
+
+	# 3. Instantiate Main scene and test Theme + Sanity bar + Modals + RoomView shake
+	var main_scene := load("res://scenes/main.tscn") as PackedScene
+	_check(main_scene != null, "scenes/main.tscn loads")
+	var main_inst := main_scene.instantiate()
+	add_child(main_inst)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	# Check Theme has all 5 button states (normal, hover, pressed, disabled, focus)
+	var th: Theme = main_inst.theme
+	_check(th != null, "Main scene has custom Theme")
+	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_check(th.has_stylebox(st, "Button"), "Theme defines Button stylebox: " + st)
+
+	# Check Sanity color grading + non-color-only warning symbol
+	EventBus.sanity_changed.emit(85.0)
+	await get_tree().process_frame
+	var sb_high := main_inst._sanity_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	_check(sb_high != null and sb_high.bg_color.is_equal_approx(Color.html("#4ea898")),
+		"Sanity 85 -> calm teal-gold bar (#4ea898)")
+	_check(main_inst._sanity_value_label.text == "85 / 100",
+		"Sanity 85 label clean: " + main_inst._sanity_value_label.text)
+
+	EventBus.sanity_changed.emit(45.0)
+	await get_tree().process_frame
+	var sb_mid := main_inst._sanity_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	_check(sb_mid != null and sb_mid.bg_color.is_equal_approx(Color.html("#e09f3e")),
+		"Sanity 45 -> warning amber bar (#e09f3e)")
+
+	EventBus.sanity_changed.emit(20.0)
+	await get_tree().process_frame
+	var sb_low := main_inst._sanity_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	_check(sb_low != null and sb_low.bg_color.is_equal_approx(Color.html("#c1292e")),
+		"Sanity 20 -> danger crimson bar (#c1292e)")
+	_check(main_inst._sanity_value_label.text.begins_with("⚠"),
+		"Sanity 20 adds non-color warning symbol: " + main_inst._sanity_value_label.text)
+
+	# Check InspectModal open -> tween -> close
+	var inspect_modal: InspectModal = null
+	var keypad_modal: KeypadModal = null
+	for c in main_inst.get_children():
+		if c is InspectModal:
+			inspect_modal = c
+		elif c is KeypadModal:
+			keypad_modal = c
+	_check(inspect_modal != null and keypad_modal != null, "InspectModal & KeypadModal mounted")
+
+	EventBus.inspect_requested.emit("測試文件", "這是一份測試文件內容。", null)
+	await get_tree().process_frame
+	_check(inspect_modal.visible, "InspectModal opens on inspect_requested")
+	_check(inspect_modal._pop_tween != null, "InspectModal triggers pop-in tween")
+	inspect_modal._close()
+	_check(not inspect_modal.visible, "InspectModal closes cleanly")
+
+	# Check KeypadModal wrong code shakes & stays open, correct code closes
+	EventBus.keypad_requested.emit("test_pad", {"label": "測試密碼鎖", "code": "1234", "on_success": [], "on_fail": []})
+	await get_tree().process_frame
+	_check(keypad_modal.visible, "KeypadModal opens on keypad_requested")
+	keypad_modal._input_edit.text = "9999"
+	keypad_modal._submit()
+	await get_tree().process_frame
+	_check(keypad_modal.visible, "KeypadModal stays open on wrong code for instant retry")
+	_check(keypad_modal._shake_tween != null, "KeypadModal triggers trauma shake on wrong code")
+	keypad_modal._input_edit.text = "1234"
+	keypad_modal._submit()
+	await get_tree().process_frame
+	_check(not keypad_modal.visible, "KeypadModal closes on correct code")
+
+	# Check RoomView trauma shake respects horror_fx_enabled
+	var rv: RoomView = main_inst._room_view
+	rv.horror_fx_enabled = false
+	rv._shake_trauma = 0.0
+	EventBus.scare_triggered.emit(0.9)
+	_check(is_equal_approx(rv._shake_trauma, 0.0), "RoomView shake disabled when horror_fx_enabled=false")
+	rv.horror_fx_enabled = true
+	EventBus.scare_triggered.emit(0.9)
+	_check(rv._shake_trauma >= 0.85, "RoomView trauma shake activates when horror_fx_enabled=true")
+
+	# 4. Multi-resolution layout check (Desktop HD, FHD, Mobile Portrait, Mobile Landscape)
+	for res in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(390, 844), Vector2i(844, 390)]:
+		get_tree().root.size = res
+		inspect_modal._fit_panel()
+		keypad_modal._fit_panel()
+		await get_tree().process_frame
+		var iw := inspect_modal._panel.custom_minimum_size.x
+		var kw := keypad_modal._panel.custom_minimum_size.x
+		_check(iw > 0.0 and iw <= float(res.x), "InspectModal fits %dx%d (w=%.0f)" % [res.x, res.y, iw])
+		_check(kw > 0.0 and kw <= float(res.x), "KeypadModal fits %dx%d (w=%.0f)" % [res.x, res.y, kw])
+
+	main_inst.queue_free()
+	await get_tree().process_frame
+	print("[ui-ux] FAILS=%d" % _fails)
+	get_tree().quit(1 if _fails > 0 else 0)

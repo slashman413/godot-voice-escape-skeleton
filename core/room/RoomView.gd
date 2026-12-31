@@ -37,6 +37,8 @@ var _pinch_mid: Vector2 = Vector2.ZERO
 var _drag_moved: float = 0.0
 var _suppress_click_until: int = 0
 var _font_scale: float = 1.0
+var _shake_trauma: float = 0.0
+var _last_hover_sfx_ms: int = -1000
 
 
 func _ready() -> void:
@@ -250,8 +252,12 @@ func _update_horror_fx(now: int) -> void:
 	if now >= _next_jitter_ms:
 		_jitter_until_ms = now + 160
 		_next_jitter_ms = now + int(randf_range(18000.0, 40000.0))
-	_photo_rect.position = Vector2(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5)) \
-		if now < _jitter_until_ms else Vector2.ZERO
+	var offset := Vector2(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5)) if now < _jitter_until_ms else Vector2.ZERO
+	if _shake_trauma > 0.001:
+		var s := _shake_trauma * _shake_trauma * 10.0
+		offset += Vector2(randf_range(-s, s), randf_range(-s * 0.7, s * 0.7))
+		_shake_trauma = maxf(0.0, _shake_trauma - 0.03)
+	_photo_rect.position = offset
 
 
 func _build_whisper_cue() -> void:
@@ -445,7 +451,11 @@ func _spawn_diegetic_hotspot(hs: Dictionary, pack: Dictionary) -> void:
 	var whisper_text := str(hs.get("hover_hint", hs.get("label", "調查")))
 	btn.mouse_entered.connect(func() -> void:
 		entry["hovered"] = true
-		_show_whisper(whisper_text))
+		_show_whisper(whisper_text)
+		var now_h := Time.get_ticks_msec()
+		if now_h - _last_hover_sfx_ms > 180:
+			_last_hover_sfx_ms = now_h
+			AudioManager.play_ui_sfx("ui_hover", -22.0))
 	btn.mouse_exited.connect(func() -> void:
 		entry["hovered"] = false
 		_hide_whisper())
@@ -468,6 +478,8 @@ func _on_sanity_changed(new_sanity: float) -> void:
 
 
 func _on_scare_triggered(intensity: float) -> void:
+	if horror_fx_enabled:
+		_shake_trauma = minf(1.0, _shake_trauma + clampf(intensity, 0.35, 1.0))
 	_scare_rect.color = Color(0.85, 0.04, 0.08, clampf(intensity * 0.58, 0.18, 0.68))
 	var tw := create_tween()
 	tw.tween_property(_scare_rect, "color:a", 0.0, 0.7)
