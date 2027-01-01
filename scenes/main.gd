@@ -16,6 +16,7 @@ const StoryBeatOverlayScript = preload("res://ui/StoryBeatOverlay.gd")
 const WebTextInputScript = preload("res://ui/WebTextInput.gd")
 const WalkieIconScript = preload("res://ui/WalkieIcon.gd")
 const BagIconScript = preload("res://ui/BagIcon.gd")
+const TouchScrollScript = preload("res://ui/TouchScrollContainer.gd")
 
 var _mic_capture: MicCapture
 var _walkie: WalkieTalkie
@@ -50,7 +51,7 @@ var _room_input_cleaning: bool = false
 
 var _inventory_box: VBoxContainer
 var _inv_popup: PanelContainer
-var _inv_scroll: ScrollContainer
+var _inv_scroll: TouchScrollContainer
 var _bag_btn: Button
 var _bag_icon: BagIcon
 var _bag_label: Label
@@ -82,6 +83,8 @@ var _log_box: RichTextLabel
 var _zip_dialog: FileDialog
 
 var _outcome_panel: Control
+var _outcome_title: Label
+var _outcome_scroll: TouchScrollContainer
 var _outcome_label: Label
 var _toast_timer: Timer
 var _sanity_value_label: Label
@@ -153,10 +156,15 @@ func _apply_responsive_scale() -> void:
 	var narrow := vp.x < 700.0
 	if _toast_label != null:
 		_toast_label.custom_minimum_size.x = minf(760.0, vp.x - 56.0)
-	if _outcome_label != null:
-		_outcome_label.custom_minimum_size.x = minf(620.0, vp.x - 80.0)
 	if _outcome_card != null:
-		_outcome_card.custom_minimum_size = Vector2(minf(460.0, vp.x - 32.0), 220)
+		var ow := minf(620.0, vp.x - 32.0)
+		var oh := minf(480.0, vp.y - 32.0)
+		_outcome_card.custom_minimum_size = Vector2(ow, oh)
+		_outcome_card.size = Vector2(ow, oh)
+	if _outcome_scroll != null:
+		_outcome_scroll.custom_minimum_size = Vector2(minf(572.0, vp.x - 76.0), maxf(96.0, minf(300.0, vp.y - 180.0)))
+	if _outcome_label != null:
+		_outcome_label.custom_minimum_size.x = minf(556.0, vp.x - 92.0)
 	if _menu_drawer != null:
 		_menu_drawer.custom_minimum_size = Vector2(minf(680.0, vp.x - 24.0), minf(560.0, vp.y - 24.0))
 	if _right_h != null:
@@ -499,10 +507,13 @@ func _rebuild_inventory(items: Array) -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size.y = 48
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.mouse_filter = Control.MOUSE_FILTER_PASS
 		btn.text = "● %s" % item_id
 		if item_id == _room_view.selected_item:
 			btn.modulate = Color(1.0, 0.85, 0.45)
 		btn.pressed.connect(func() -> void:
+			if _inv_scroll != null and _inv_scroll.was_just_dragged():
+				return
 			_room_view.selected_item = item_id
 			_selected_item_label.text = "手持：%s" % item_id
 			if _held_pill != null:
@@ -526,11 +537,20 @@ func _show_toast(msg: String, color: Color, duration_sec: float = 4.5) -> void:
 
 func _show_outcome(outcome_type: String, msg: String) -> void:
 	var head := "【脫逃成功】"
+	var col := Color.html("#80ed99")
 	if outcome_type == "won_hidden":
 		head = "【隱藏結局】"
+		col = Color.html("#f4d58d")
 	elif outcome_type != "won":
 		head = "【挑戰失敗】"
-	_outcome_label.text = head + "\n\n" + msg
+		col = Color.html("#ff4d6d")
+	if _outcome_title != null:
+		_outcome_title.text = head
+		_outcome_title.modulate = col
+	_outcome_label.text = msg
+	if _outcome_scroll != null:
+		_outcome_scroll.scroll_vertical = 0
+	_apply_responsive_scale()
 	_outcome_panel.visible = true
 
 
@@ -858,8 +878,7 @@ func _build_immersive_ui() -> void:
 	pop_close.custom_minimum_size = Vector2(40, 36)
 	pop_close.pressed.connect(func() -> void: _set_bag_open(false))
 	pop_head.add_child(pop_close)
-	_inv_scroll = ScrollContainer.new()
-	_inv_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_inv_scroll = TouchScrollScript.new()
 	_inv_scroll.custom_minimum_size = Vector2(240, 48)
 	pop_v.add_child(_inv_scroll)
 	_inventory_box = VBoxContainer.new()
@@ -953,21 +972,49 @@ func _build_immersive_ui() -> void:
 	_outcome_panel.add_child(outcome_center)
 	var outcome_card := PanelContainer.new()
 	_outcome_card = outcome_card
-	outcome_card.custom_minimum_size = Vector2(460, 220)
+	outcome_card.custom_minimum_size = Vector2(560, 320)
 	outcome_center.add_child(outcome_card)
 	var ov := VBoxContainer.new()
-	ov.add_theme_constant_override("separation", 14)
+	ov.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ov.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ov.add_theme_constant_override("separation", 10)
 	outcome_card.add_child(ov)
+	_outcome_title = Label.new()
+	_outcome_title.text = "【脫逃成功】"
+	_outcome_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outcome_title.add_theme_font_size_override("font_size", 24)
+	ov.add_child(_outcome_title)
+	_outcome_scroll = TouchScrollScript.new()
+	_outcome_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outcome_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_outcome_scroll.custom_minimum_size = Vector2(520, 160)
+	ov.add_child(_outcome_scroll)
 	_outcome_label = Label.new()
-	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_outcome_label.custom_minimum_size = Vector2(620, 0)
-	_outcome_label.add_theme_font_size_override("font_size", 24)
-	ov.add_child(_outcome_label)
+	_outcome_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outcome_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_outcome_label.custom_minimum_size = Vector2(500, 0)
+	_outcome_label.add_theme_font_size_override("font_size", 20)
+	_outcome_scroll.add_child(_outcome_label)
+	var out_btns := HBoxContainer.new()
+	out_btns.add_theme_constant_override("separation", 10)
+	ov.add_child(out_btns)
 	var replay_btn := Button.new()
 	replay_btn.text = "重新遊玩本場景包"
+	replay_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	replay_btn.custom_minimum_size.y = 48
 	replay_btn.pressed.connect(_replay_current_pack)
-	ov.add_child(replay_btn)
+	out_btns.add_child(replay_btn)
+	var switch_btn := Button.new()
+	switch_btn.text = "切換劇本 / 選單"
+	switch_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	switch_btn.custom_minimum_size.y = 48
+	switch_btn.pressed.connect(func() -> void:
+		_outcome_panel.visible = false
+		_menu_drawer.visible = true
+	)
+	out_btns.add_child(switch_btn)
 	add_child(_outcome_panel)
 
 	# 5. Collapsible Menu / Multiplayer / Voice Simulation Drawer (hidden by default!)
@@ -979,8 +1026,7 @@ func _build_immersive_ui() -> void:
 	_menu_drawer.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_menu_drawer)
 
-	var drawer_scroll := ScrollContainer.new()
-	drawer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var drawer_scroll := TouchScrollScript.new()
 	_menu_drawer.add_child(drawer_scroll)
 	var dv := VBoxContainer.new()
 	dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL

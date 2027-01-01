@@ -205,6 +205,32 @@ func _run() -> void:
 			"Manual fallback ignores mic noise and passes when held")
 		EventBus.silence_challenge_ended.disconnect(on_sco_end)
 
+	# 8. Outcome modal bounded + scrollable on mobile landscape, inventory buttons pass drag, SpellMatcher splits/punctuation
+	get_tree().root.size = Vector2i(844, 390)
+	var long_ending := "你推開古宅大門走進清晨的霧裡。\n\n".repeat(16)
+	main_inst._show_outcome("won", long_ending)
+	await get_tree().process_frame
+	_check(main_inst._outcome_panel.visible and main_inst._outcome_scroll is TouchScrollContainer,
+		"Outcome modal opens with TouchScrollContainer")
+	_check(main_inst._outcome_card.custom_minimum_size.y <= 390.0,
+		"Outcome card height stays bounded inside 844x390 mobile viewport (h=%.0f)" % main_inst._outcome_card.custom_minimum_size.y)
+	main_inst._outcome_panel.visible = false
+
+	var first_inv_btn := main_inst._inventory_box.get_child(0) as Button
+	_check(first_inv_btn != null and first_inv_btn.mouse_filter == Control.MOUSE_FILTER_PASS,
+		"Inventory buttons use MOUSE_FILTER_PASS so touch drag scrolls smoothly")
+
+	var sm := SpellMatcher.new()
+	sm.configure_from_pack({"spells": [{"id": "s_test", "keywords": ["黑門", "喚影"], "min_match_ratio": 0.5}], "taboos": []})
+	_check(sm._normalize("「黑門請開，喚影歸位！」") == "黑門請開喚影歸位",
+		"SpellMatcher strips CJK punctuation cleanly")
+	sm.process_transcript("黑門請開", true, "voice")
+	_check(sm._recent_chunks.size() == 1, "SpellMatcher buffers first 4-char ASR chunk")
+	var combined_after := sm._build_combined_text() + sm._normalize("喚影歸位")
+	_check(sm._score_spell(combined_after, sm.active_spells[0]) >= 0.99,
+		"SpellMatcher combines split 4-char chunks into full spell match")
+	sm.free()
+
 	main_inst.queue_free()
 	await get_tree().process_frame
 	print("[ui-ux] FAILS=%d" % _fails)

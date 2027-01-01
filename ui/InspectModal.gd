@@ -5,6 +5,8 @@ extends Control
 
 var _title_label: Label
 var _image_rect: TextureRect
+const TouchScrollScript = preload("res://ui/TouchScrollContainer.gd")
+var _body_scroll: TouchScrollContainer
 var _body_label: RichTextLabel
 var _close_btn: Button
 var _panel: PanelContainer
@@ -31,13 +33,21 @@ func _ready() -> void:
 	_image_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	vbox.add_child(_image_rect)
 
+	_body_scroll = TouchScrollScript.new()
+	_body_scroll.custom_minimum_size = Vector2(560, 105)
+	_body_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(_body_scroll)
+
 	_body_label = RichTextLabel.new()
-	_body_label.custom_minimum_size = Vector2(560, 105)
+	_body_label.fit_content = true
+	_body_label.scroll_active = false
+	_body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_body_label.add_theme_font_size_override("normal_font_size", 20)
 	_body_label.add_theme_constant_override("line_separation", 7)
 	_body_label.add_theme_color_override("default_color", Color.html("#ede3ce"))
-	_body_label.scroll_active = true
-	vbox.add_child(_body_label)
+	_body_scroll.add_child(_body_label)
 
 	_close_btn = Button.new()
 	_close_btn.text = "關閉特寫（Esc）"
@@ -108,6 +118,8 @@ func _build_centered_panel(min_size: Vector2) -> VBoxContainer:
 func _on_inspect_requested(title: String, clue_text: String, tex: Texture2D) -> void:
 	_title_label.text = title
 	_body_label.text = clue_text
+	if _body_scroll != null:
+		_body_scroll.scroll_vertical = 0
 	_image_rect.texture = tex
 	_image_rect.visible = tex != null
 	visible = true
@@ -136,8 +148,8 @@ func _fit_panel() -> void:
 		_panel.custom_minimum_size = Vector2(minf(640.0, vp.x - 24.0), minf(520.0, vp.y - 24.0))
 	if _image_rect != null:
 		_image_rect.custom_minimum_size = Vector2(minf(600.0, vp.x - 64.0), clampf(vp.y * 0.34, 150.0, 290.0))
-	if _body_label != null:
-		_body_label.custom_minimum_size = Vector2(minf(600.0, vp.x - 64.0), clampf(vp.y * 0.26, 110.0, 220.0))
+	if _body_scroll != null:
+		_body_scroll.custom_minimum_size = Vector2(minf(600.0, vp.x - 64.0), clampf(vp.y * 0.26, 110.0, 220.0))
 
 
 func set_font_scale(s: float) -> void:
